@@ -351,4 +351,5 @@
     ];
   };
 
+  security.pki.certificates = [ "REMOVED-CA" ];
 }
