@@ -114,7 +114,11 @@
   programs.appimage.binfmt = true;
 
   # Install GUI apps
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    # Add a simple Enterprise policy: trust whatever the OS trusts
+    policies.Certificates.ImportEnterpriseRoots = true;
+  };
   programs.thunderbird.enable = true;
 
   # Allow unfree packages
@@ -351,5 +355,13 @@
     ];
   };
 
-  security.pki.certificates = [ "REMOVED-CA" ];
+  security.pki.certificates = [
+    # Proxmox CA certificate
+''REMOVED-CA''
+
+# FreeIPA CA certificate
+''REMOVED-CA''
+
+# Pihole CA certificate
+''REMOVED-CA'' ];
 }
