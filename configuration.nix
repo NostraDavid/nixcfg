@@ -16,7 +16,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Enable the Flakes feature and the accompanying new nix command-line tool
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = ["nix-command" "flakes"];
   environment.variables.EDITOR = "vim";
   environment.variables.VISUAL = "vim";
 
@@ -120,6 +120,234 @@
     policies.Certificates.ImportEnterpriseRoots = true;
   };
   programs.thunderbird.enable = true;
+  programs.starship = {
+    enable = true;
+
+    settings = {
+      "$schema" = "https://starship.rs/config-schema.json";
+
+      format = "$git_branch$git_commit$git_state$git_metrics$git_status$directory$python$status$character";
+
+      add_newline = false;
+      command_timeout = 500;
+      palette = "powerline_status";
+
+      palettes.powerline_status = {
+        term_bg = "#1e1e1e";
+        dark_bg = "#303030";
+        light_bg = "#585858";
+        pyth = "#26b446";
+        stat = "#d75f00";
+
+        orange = "#ffaf00";
+        darkblue = "#005faf";
+        brightestorange = "#ffaf00";
+        mediumorange = "#ff8700";
+      };
+
+      git_branch = {
+        style = "bg:dark_bg";
+        format = "[$symbol $branch]($style)";
+        symbol = "";
+        truncation_length = 12;
+        truncation_symbol = "…";
+        only_attached = true;
+      };
+
+      git_commit = {
+        style = "purple bg:dark_bg";
+        format = "[ $tag$hash]($style)";
+        tag_symbol = "🔖 ";
+        tag_disabled = false;
+        only_detached = true;
+      };
+
+      git_state = {
+        style = "bg:dark_bg";
+        format = "\\([$state( $progress_current/$progress_total)]($style)\\) ";
+      };
+
+      git_status = {
+        style = "bg:dark_bg";
+        format = "[ $conflicted$stashed$deleted$renamed$modified$typechanged$staged$untracked$ahead_behind$ahead_count$behind_count ]($style)";
+        up_to_date = "";
+        behind = "[↓ \${count}](fg:white bg:prev_bg) ";
+        ahead = "[↑ \${count}](fg:white bg:prev_bg) ";
+        staged = "[● \${count}](fg:green bg:prev_bg) ";
+        deleted = "[✖ \${count}](fg:red bg:prev_bg) ";
+        renamed = "[➜ \${count}](fg:purple bg:prev_bg) ";
+        stashed = "[⚑ \${count}](fg:darkblue bg:prev_bg) ";
+        untracked = "[… \${count}](fg:brightestorange bg:prev_bg ) ";
+        modified = "[✚ \${count}](fg:mediumorange bg:prev_bg) ";
+        conflicted = "[═ \${count}](fg:yellow bg:prev_bg) ";
+        diverged = "⇕ \${ahead_count}⇣\${behind_count}";
+      };
+
+      directory = {
+        style = "bg:light_bg";
+        format = "[](fg:prev_bg fg:light_bg bg:light_bg)[ $path ]($style)";
+        truncation_length = 3;
+        truncation_symbol = "…  ";
+        truncate_to_repo = false;
+        read_only = " 󰌾";
+        use_os_path_sep = true;
+        substitutions = {
+          "Documents" = "󰈙 ";
+          "Downloads" = " ";
+          "Music" = " ";
+          "Pictures" = " ";
+        };
+      };
+
+      python = {
+        symbol = "";
+        style = "bg:pyth";
+        format = "[](fg:prev_bg bg:pyth)[ $symbol $version ]($style)";
+      };
+
+      status = {
+        style = "bg:stat";
+        format = "[](fg:prev_bg bg:stat)[$int]($style)";
+        disabled = false;
+      };
+
+      character = {
+        success_symbol = "[](fg:prev_bg)";
+        error_symbol = "[](fg:stat)";
+      };
+
+      time = {
+        disabled = false;
+        time_format = "%R";
+        style = "bg:term_bg";
+        format = "[$time]($style) ";
+      };
+
+      os = {
+        style = "bg:#9A348E";
+        disabled = true;
+      };
+
+      package = {
+        disabled = true;
+        symbol = "󰏗 ";
+      };
+
+      battery = {
+        full_symbol = ":battery:";
+        charging_symbol = ":zap: ";
+        discharging_symbol = ":skull: ";
+        empty_symbol = ":low_battery: ";
+      };
+
+      # Language modules (shared style and format)
+      c = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      elixir = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      elm = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      golang = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      gradle = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      haskell = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      java = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      julia = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      nodejs = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      nim = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      rust = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+      scala = {
+        style = "bg:#86BBD8";
+        format = "[ $symbol ($version) ]($style)";
+      };
+
+      gradle.symbol = " ";
+      c.symbol = " ";
+      elixir.symbol = " ";
+      elm.symbol = " ";
+      golang.symbol = " ";
+      haskell.symbol = " ";
+      java.symbol = " ";
+      julia.symbol = " ";
+      nodejs.symbol = "";
+      nim.symbol = "󰆥 ";
+      rust.symbol = "";
+      scala.symbol = " ";
+
+      docker_context = {
+        symbol = " ";
+        style = "bg:#06969A";
+        format = "[ $symbol $context ]($style)";
+      };
+
+      # Symbols
+      aws.symbol = "  ";
+      buf.symbol = " ";
+      cmake.symbol = " ";
+      conda.symbol = " ";
+      crystal.symbol = " ";
+      dart.symbol = " ";
+      fennel.symbol = " ";
+      fossil_branch.symbol = " ";
+      guix_shell.symbol = " ";
+      haxe.symbol = " ";
+      hg_branch.symbol = " ";
+      hostname.ssh_symbol = " ";
+      kotlin.symbol = " ";
+      lua.symbol = " ";
+      memory_usage.symbol = "󰍛 ";
+      meson.symbol = "󰔷 ";
+      nix_shell.symbol = " ";
+      ocaml.symbol = " ";
+      perl.symbol = " ";
+      php.symbol = " ";
+      pijul_channel.symbol = " ";
+      rlang.symbol = "󰟔 ";
+      ruby.symbol = " ";
+      swift.symbol = " ";
+      zig.symbol = " ";
+
+      os.symbols = {
+        NixOS = " ";
+        Macos = " ";
+        Ubuntu = " ";
+        Debian = " ";
+        Fedora = " ";
+        Arch = " ";
+        Windows = "󰍲 ";
+        # ... add the rest as needed
+      };
+    };
+  };
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
@@ -153,7 +381,7 @@
         {
           name = "nginx";
           image = "nginx:1.14.2";
-          ports = [ { containerPort = 80; } ];
+          ports = [{containerPort = 80;}];
         }
       ];
     };
@@ -171,7 +399,6 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-
     ## Terminal apps
     (neovim.overrideAttrs (old: {nativeBuildInputs = old.nativeBuildInputs ++ [wl-clipboard];}))
     # dive # Docker image explorer
@@ -210,7 +437,7 @@
     ncdu
     nixd # nix LSP
     nnn # Terminal file manager
-    ntfs3g    # NTFS driver for work.
+    ntfs3g # NTFS driver for work.
     optipng # PNG image optimizer
     oxipng # PNG image optimizer
     p7zip # 7zip command line tool
@@ -266,7 +493,6 @@
     # grim # screenshot utility
     # grimblast # grim helper
     # udiskie # automount removable media
-
   ];
 
   programs.steam = {
@@ -347,28 +573,29 @@
   };
 
   # Enable USB automounting for external drives.
-  boot.supportedFilesystems = [ "exfat" "ntfs" ];
+  boot.supportedFilesystems = ["exfat" "ntfs"];
 
-  services.udisks2.enable = true;   # daemon that owns the mount
-  services.gvfs.enable   = true;    # for GNOME, Thunar, etc.
-  services.devmon.enable = true;    # optional: instant automount helpers
+  services.udisks2.enable = true; # daemon that owns the mount
+  services.gvfs.enable = true; # for GNOME, Thunar, etc.
+  services.devmon.enable = true; # optional: instant automount helpers
 
   fileSystems."/media/usb" = {
-    device  = "/dev/disk/by-uuid/a0ff5645-3695-4a32-9917-51d98d453d21";   # or …by-label/USBDISK
-    fsType  = "vfat";                          # ext4, exfat, ntfs, …
+    device = "/dev/disk/by-uuid/a0ff5645-3695-4a32-9917-51d98d453d21"; # or …by-label/USBDISK
+    fsType = "vfat"; # ext4, exfat, ntfs, …
     options = [
-      "nofail"               # don’t drop to emergency shell if absent
-      "x-systemd.automount"  # mount on first access instead of at boot
+      "nofail" # don’t drop to emergency shell if absent
+      "x-systemd.automount" # mount on first access instead of at boot
     ];
   };
 
   security.pki.certificates = [
     # Proxmox CA certificate
-''REMOVED-CA''
+    ''      REMOVED-CA''
 
-# FreeIPA CA certificate
-''REMOVED-CA''
+    # FreeIPA CA certificate
+    ''      REMOVED-CA''
 
-# Pihole CA certificate
-''REMOVED-CA'' ];
+    # Pihole CA certificate
+    ''      REMOVED-CA''
+  ];
 }
