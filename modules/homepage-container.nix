@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: let
+{config, ...}: let
   homepageHosts = "homepage,homepage.invalid,homepage.lab.invalid,192.0.2.101";
 in {
   fileSystems."/var/lib/homepage" = {
