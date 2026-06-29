@@ -1,4 +1,4 @@
 # AGENTS.md
 
-@~/.codex/RTK.md
-@~/.codex/snip.md
+@RTK.md
+@snip.md
