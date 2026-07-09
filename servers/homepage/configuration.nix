@@ -17,7 +17,7 @@
     isNormalUser = true;
     extraGroups = ["wheel"];
     openssh.authorizedKeys.keys = [
-      # Add your SSH public key before deploying.
+      "ssh-ed25519 REMOVED david@nixos"
     ];
   };
 
