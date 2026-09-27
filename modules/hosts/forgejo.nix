@@ -20,8 +20,11 @@
         device = "/dev/disk/by-label/nixos";
         fsType = "ext4";
       };
-      boot.loader.grub.device = lib.mkForce "/dev/vda";
-      boot.kernelParams = ["console=ttyS0"];
+      boot = {
+        loader.grub.device = lib.mkForce "/dev/vda";
+        initrd.availableKernelModules = ["virtio_blk"];
+        kernelParams = ["console=ttyS0"];
+      };
       services.qemuGuest.enable = true;
 
       nixcfg.forgejo = {
@@ -34,6 +37,7 @@
         isNormalUser = true;
         extraGroups = ["wheel"];
         openssh.authorizedKeys.keys = [
+          "ssh-ed25519 REMOVED david@nixos"
           "ssh-ed25519 REMOVED david@nixos"
         ];
       };
