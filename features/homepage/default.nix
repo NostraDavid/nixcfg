@@ -70,6 +70,15 @@ _: {
         {
           Infrastructuur = [
             {
+              "K3s Dashboard" = {
+                icon = "/icons/k3s.svg";
+                href = "https://k3s.example.invalid/";
+                description = "Headlamp · cluster, workloads en logs";
+                siteMonitor = "https://k3s.example.invalid/";
+                widget = tls "k3s";
+              };
+            }
+            {
               Proxmox = {
                 icon = "/icons/proxmox.svg";
                 href = "https://proxmox.example.invalid/";

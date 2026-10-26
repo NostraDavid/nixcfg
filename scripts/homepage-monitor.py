@@ -21,6 +21,7 @@ STATE = Path("/var/lib/homepage-monitor")
 RUNTIME = Path("/run/homepage-monitor")
 SERVICES = ("forgejo-reader", "proxmox-reader")
 SITES = {
+    "k3s": "k3s.example.invalid",
     "home": "home.example.invalid",
     "proxmox": "proxmox.example.invalid",
     "pihole": "pihole.example.invalid",
