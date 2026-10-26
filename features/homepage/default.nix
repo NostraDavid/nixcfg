@@ -190,6 +190,46 @@ _: {
           ];
         }
         {
+          Apps = [
+            {
+              "K3s POC" = {
+                icon = "/icons/k3s.svg";
+                href = "https://poc.apps.example.invalid/";
+                description = "Testapp op K3s; de productieapp volgt later";
+                siteMonitor = "https://poc.apps.example.invalid/healthz";
+                widget = tls "k3s-poc";
+              };
+            }
+            {
+              "CTB · POC" = {
+                icon = "/icons/k3s.svg";
+                href = "https://ctb.apps.example.invalid/";
+                description = "Testapp op K3s; de productieapp volgt later";
+                siteMonitor = "https://ctb.apps.example.invalid/healthz";
+                widget = tls "ctb";
+              };
+            }
+            {
+              "Huishoudboekje · POC" = {
+                icon = "/icons/k3s.svg";
+                href = "https://huishoudboekje.apps.example.invalid/";
+                description = "Testapp op K3s; de productieapp volgt later";
+                siteMonitor = "https://huishoudboekje.apps.example.invalid/healthz";
+                widget = tls "huishoudboekje";
+              };
+            }
+            {
+              "Recepten · POC" = {
+                icon = "/icons/k3s.svg";
+                href = "https://recepten.apps.example.invalid/";
+                description = "Testapp op K3s; de productieapp volgt later";
+                siteMonitor = "https://recepten.apps.example.invalid/healthz";
+                widget = tls "recepten";
+              };
+            }
+          ];
+        }
+        {
           Beheer = [
             {
               "Kluisback-up" = {

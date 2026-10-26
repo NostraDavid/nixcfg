@@ -29,6 +29,10 @@ SITES = {
     "openbao": "openbao.example.invalid",
     "homeassistant": "homeassistant.example.invalid",
     "certs": "certs.example.invalid",
+    "k3s-poc": "poc.apps.example.invalid",
+    "ctb": "ctb.apps.example.invalid",
+    "huishoudboekje": "huishoudboekje.apps.example.invalid",
+    "recepten": "recepten.apps.example.invalid",
 }
 
 
