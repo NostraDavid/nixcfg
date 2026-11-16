@@ -27,6 +27,7 @@ SITES = {
     "pihole": "pihole.example.invalid",
     "freeipa": "ldap.example.invalid",
     "forgejo": "forgejo.example.invalid",
+    "nextcloud": "nextcloud.example.invalid",
     "openbao": "openbao.example.invalid",
     "homeassistant": "homeassistant.example.invalid",
     "certs": "certs.example.invalid",

@@ -178,6 +178,15 @@ _: {
               };
             }
             {
+              Nextcloud = {
+                icon = "https://nextcloud.example.invalid/core/img/logo/logo.svg";
+                href = "https://nextcloud.example.invalid/";
+                description = "Bestanden opslaan en delen";
+                siteMonitor = "https://nextcloud.example.invalid/status.php";
+                widget = tls "nextcloud";
+              };
+            }
+            {
               OpenBao = {
                 icon = "/icons/openbao.svg";
                 href = "https://openbao.example.invalid/";
