@@ -131,6 +131,7 @@ in {
       };
       assert specific
       == {
+        dictation_hotkey = "control+super+space";
         indicator_position = "hidden";
         transcription_device = "cpu";
       };
