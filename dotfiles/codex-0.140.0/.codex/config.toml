@@ -83,6 +83,12 @@ args = ["-c", 'exec "$HOME/.local/bin/mcp-chrome-devtools" "$@"', "chrome-devtoo
 command = "/bin/sh"
 args = ["-c", 'exec "$HOME/.local/bin/mcp-dbhub" "$@"', "dbhub"]
 
+[mcp_servers.hex]
+command = "/bin/sh"
+args = ["-c", 'exec "$HOME/.local/bin/mcp-hex" "$@"', "hex"]
+enabled = false
+default_tools_approval_mode = "prompt"
+
 [notice]
 hide_rate_limit_model_nudge = true
 

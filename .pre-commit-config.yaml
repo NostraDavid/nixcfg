@@ -82,7 +82,7 @@ repos:
         name: check stable MCP launchers and client configuration
         entry: bash checks/test-loki-mcp.sh
         language: system
-        files: '^(features/(mcp|codex-browser|portable-runtime)/|profiles/|hosts/|nix/|checks/(loki-mcp\.nix|test-loki-mcp\.sh)$|pkgs/dbhub/|dotfiles/(codex-[^/]+/\.codex/config\.toml|mcp/\.config/mcp/mcp\.json|vscode-[^/]+/\.config/Code/User/mcp\.json|opencode-[^/]+/\.config/opencode/opencode\.jsonc)$)'
+        files: '^(features/(mcp|codex-browser|dotfiles|portable-runtime)/|profiles/|hosts/|nix/|checks/(loki-mcp\.nix|test-loki-mcp\.sh)$|pkgs/dbhub/|dotfiles/(codex-[^/]+/\.codex/config\.toml|hex-[^/]+/(wodan/)?\.config/hex/hex-settings(\.local)?\.json|mcp/\.config/mcp/mcp\.json|vscode-[^/]+/\.config/Code/User/mcp\.json|opencode-[^/]+/(\.config/opencode/opencode\.jsonc|hex-only/\.config/opencode/opencode\.json))$)'
         pass_filenames: false
 
       - id: check-video-explainer

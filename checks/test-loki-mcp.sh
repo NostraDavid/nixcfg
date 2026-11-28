@@ -35,6 +35,11 @@ import tomllib
 root, tmp, wrappers, real_codex, real_opencode = map(Path, sys.argv[1:])
 source_config = (root / "dotfiles/codex-0.140.0/.codex/config.toml").read_text()
 assert "/nix/store/" not in source_config, "Keep Codex's Nix store paths in ~/.local/bin wrappers."
+hex_server = tomllib.loads(source_config)["mcp_servers"]["hex"]
+assert hex_server["enabled"] is False
+assert hex_server["default_tools_approval_mode"] == "prompt"
+assert hex_server["command"] == "/bin/sh"
+assert hex_server["args"] == ["-c", 'exec "$HOME/.local/bin/mcp-hex" "$@"', "hex"]
 servers = json.loads((tmp / "servers.json").read_text())
 fixture_servers = json.loads((tmp / "fixture-servers.json").read_text())
 home = tmp / "user home"

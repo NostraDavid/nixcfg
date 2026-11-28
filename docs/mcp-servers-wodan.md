@@ -51,6 +51,37 @@ of geslaagde verbinding.
 
 De volgende paragrafen onderbouwen de mogelijkheden en de keuze per server.
 
+### Hex: dicteren en vergadertranscripten
+
+Open **Hex** via het appmenu of met `hex`. Alle zes profielen gebruiken
+standaard Parakeet v3 voor Nederlands. Het model (circa 739 MB) wordt bij
+aanmelding zo nodig op de achtergrond gedownload; de app zelf start niet
+automatisch. Wodan behoudt CPU-transcriptie en een verborgen opname-indicator om
+haperingen te voorkomen. Vergaderingen opnemen is een aparte keuze onder
+**Settings → Labs**.
+
+Home Manager koppelt `~/.config/hex/hex-settings.json` en op Wodan ook
+`hex-settings.local.json` aan de bestanden in `dotfiles/hex-3.5.2/`. Pas
+wijzigingen opnieuw toe met `hex-apply-settings`; daarvoor is geen `just switch`
+nodig. Hex bewaart zijn eigen, beschrijfbare instellingen apart.
+
+De alleen-lezen MCP-server staat aan in de OpenCode-profielen van Wodan, Donar,
+Frigg, Bragi, Mimir2 en Loki. OpenCode vraagt toestemming vóór het opvragen van
+vergaderdata. De server ziet alleen volledige vergadermappen die je zelf naar
+`~/.local/share/hex-mcp/meetings` kopieert (`$XDG_DATA_HOME/hex-mcp/meetings`
+als je die variabele gebruikt).
+
+In Codex staat Hex standaard uit. Voor één Codex-sessie:
+
+```sh
+codex -a on-request -c mcp_servers.hex.enabled=true
+```
+
+Hex MCP neemt zelf niets op en maakt geen netwerkverbinding. Wat je agent
+opvraagt, kan wel in de modelcontext terechtkomen. Kopieer alleen vergaderingen
+die je met de gekozen modelprovider mag delen. Zie de
+[Hex MCP-documentatie](https://anoma.ly/hex/mcp).
+
 ### MCP-NixOS sluit direct aan op deze repository
 
 MCP-NixOS zoekt pakketten, configuratieopties en Nix-documentatie. De huidige

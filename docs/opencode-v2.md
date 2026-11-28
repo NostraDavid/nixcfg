@@ -78,6 +78,12 @@ in the old Codex dotfile is not an active server.
 
 DBHub uses the [local SQLite sandbox](dbhub-local.md).
 
+Hex is available in all six managed interactive profiles. It reads only meetings
+you copy into `hex-mcp/meetings` under your XDG data directory. The OpenCode
+defaults ask before reading transcripts. Linux uses the pinned Hex flake; Loki
+uses the pinned official Homebrew cask (Apple Silicon, macOS 15 or later). See
+[the Hex setup](mcp-servers-wodan.md#hex-dicteren-en-vergadertranscripten).
+
 Wodan installs `opencode-mcp-*` launchers that reuse its pinned browser
 executables and flags. They keep Nix store paths out of the editable JSON file.
 The Node REPL launcher uses the pinned ChatGPT package's Node runtime and module
@@ -143,10 +149,11 @@ on first startup. Home Manager links this writable file to
 also update the checkout. The client uses this file for its terminal
 preferences.
 
-The managed `opencode.jsonc` contains the MCP configuration. Home Manager no
-longer writes a second `opencode.json` for OpenCode. V2 still reads both names,
-so archive an old local `opencode.json` outside the configuration directory
-after checking for settings absent from the managed file.
+The managed personal `opencode.jsonc` contains the MCP configuration, including
+Hex. Profiles without that file use a minimal `opencode.json` for Hex only. This
+leaves a separately managed work `opencode.jsonc` in place. If you already use
+the `opencode.json` filename on such a profile, keep that source with a Home
+Manager override and add the Hex entry and permissions there before switching.
 
 V2 loads global and project `AGENTS.md` files, plus files listed in
 `instructions`. Our global file links to the shared agent instructions. Code

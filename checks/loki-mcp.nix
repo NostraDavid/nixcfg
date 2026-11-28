@@ -4,10 +4,15 @@ let
   home = flake.darwinConfigurations.loki.config.home-manager.users.david;
   wodan = flake.nixosConfigurations.wodan.config.home-manager.users.david;
   work = (flake.lib.mkLoki {username = "work";}).config.home-manager.users.work;
+  workMimir2 =
+    (flake.lib.mkMimir2 {
+      extraHomeModules = [flake.modules.homeManager.workstation];
+    }).config;
   names = [
     "agent-memory"
     "chrome-devtools"
     "dbhub"
+    "hex"
     "nixos"
     "playwright"
   ];
@@ -24,8 +29,11 @@ let
       (lib.filterAttrs (_: host: host.config ? home-manager.users.david) flake.nixosConfigurations))
     // (lib.mapAttrs (_: host: host.config.home-manager.users.david) flake.darwinConfigurations)
     // (lib.mapAttrs (_: host: host.config) flake.homeConfigurations);
-  allProfiles = builtins.attrValues profiles ++ [work];
+  allProfiles = builtins.attrValues profiles ++ [work workMimir2];
+  linuxProfiles = builtins.attrValues (builtins.removeAttrs profiles (builtins.attrNames flake.darwinConfigurations)) ++ [workMimir2];
   nativeCodexProfiles = lib.getAttrs ["wodan" "frigg" "bragi"] profiles;
+  hexSettingsLink = profile: name: section:
+    lib.hasInfix "/dotfiles/hex-3.5.2/${section}.config/hex/${name}" (profile.xdg.configFile."hex/${name}".source.buildCommand or "");
 in {
   realCodex = wodan.home.file.".local/bin/codex".source;
   realOpenCode = pkgs.opencode-v2;
@@ -49,6 +57,8 @@ in {
           profile.nixcfg.mcp.servers;
         };
         inherit lib;
+        inherit (flake) inputs;
+        repoRoot = toString ../.;
         stable =
           pkgs
           // {
@@ -99,6 +109,8 @@ in {
       module = import ../features/mcp/_home.nix {
         config = work;
         inherit lib;
+        inherit (flake) inputs;
+        repoRoot = toString ../.;
         stable = loki.pkgs;
         unstable = flake.lib.unstableFor "aarch64-darwin";
         local = builtins.removeAttrs loki.config.home-manager.extraSpecialArgs.local ["opencode-v2"];
@@ -108,6 +120,53 @@ in {
     chromium = assert lib.all (profile: builtins.length (builtins.filter (package: (package.pname or "") == "chromium") profile.home.packages) <= 1) allProfiles; true;
     nativeCodex = assert lib.all (profile: lib.all (name: profile.home.file ? ".local/bin/${name}") ["codex-mcp-node-repl" "cua-repl"] && profile.home.activation ? codexBrowserRuntime && profile.home.file.".local/bin/mcp-node-repl".source == profile.home.file.".local/bin/codex-mcp-node-repl".source) (builtins.attrValues nativeCodexProfiles); true;
     clients = assert lib.all (profile: profile.home.file ? ".local/bin/codex" && profile.home.file ? ".local/bin/opencode" && lib.all (name: profile.nixcfg.mcp.servers ? ${name}) names) allProfiles; true;
+    hexDotfiles = let
+      shared = builtins.fromJSON (builtins.readFile ../dotfiles/hex-3.5.2/.config/hex/hex-settings.json);
+      specific = builtins.fromJSON (builtins.readFile ../dotfiles/hex-3.5.2/wodan/.config/hex/hex-settings.local.json);
+    in
+      assert shared
+      == {
+        "transcription.model" = "parakeet_v3";
+        "transcription.language" = "nl";
+      };
+      assert specific
+      == {
+        indicator_position = "hidden";
+        transcription_device = "cpu";
+      };
+      assert hexSettingsLink wodan "hex-settings.local.json" "wodan/";
+      assert lib.all (profile: hexSettingsLink profile "hex-settings.json" "" && profile.home.activation ? hexDotfiles) allProfiles; true;
+    hexModelJob = assert lib.all (profile:
+      profile.programs.hex.enable
+      && !profile.programs.hex.autostart
+      && profile.programs.hex.installModel
+      && !(profile.home.activation ? hexSettings)
+      && profile.systemd.user.services.hex-model.Service.ExecStartPre == toString profile.home.file.".local/bin/hex-apply-settings".source
+      && profile.systemd.user.services.hex-model.Install.WantedBy == ["default.target"])
+    linuxProfiles;
+    assert lib.all (profile: let
+      job = profile.launchd.agents.hex-model;
+    in
+      job.enable
+      && job.config.RunAtLoad
+      && job.config.ProgramArguments == [(toString profile.home.file.".local/bin/hex-apply-settings".source) "--install-model"])
+    [home work]; true;
+    hexAcrossProfiles = assert lib.all (profile: let
+      full = profile.home.file.".config/opencode/opencode.jsonc".enable or false;
+      minimal = profile.home.file.".config/opencode/opencode.json".enable or false;
+    in
+      full
+      != minimal
+      && profile.nixcfg.mcp.servers.hex.args == ["mcp" "--meetings-dir" "${profile.xdg.dataHome}/hex-mcp/meetings"]
+      && profile.home.file ? ".local/bin/hex"
+      && profile.home.file ? ".local/bin/mcp-hex"
+      && profile.home.activation ? hexMcpMeetings)
+    allProfiles; true;
+    hexDarwinCask = let
+      inherit (flake.darwinConfigurations.loki.config) homebrew nix-homebrew;
+    in
+      assert nix-homebrew.taps."anomalyco/homebrew-tap" == flake.inputs.hex-tap;
+      assert lib.any (cask: cask.name == "anomalyco/tap/hex" && cask.trusted) homebrew.casks; true;
     sharedNoNodeRepl = assert lib.all (profile: !(profile.nixcfg.mcp.servers ? node_repl)) allProfiles; true;
     lokiNoNodeRepl = assert lib.all (profile: !(profile.nixcfg.mcp.servers ? node_repl) && !(profile.home.file ? ".local/bin/mcp-node-repl") && !(builtins.any (p: (p.name or "") == "mcp-node-repl") profile.home.packages)) [home work]; true;
     packages = assert lib.all (profile: lib.all (name: builtins.any (p: (p.pname or "") == name) profile.home.packages) packages) allProfiles; true;
