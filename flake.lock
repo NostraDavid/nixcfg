@@ -154,6 +154,47 @@
         "type": "github"
       }
     },
+    "hex": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795753633,
+        "narHash": "sha256-mh9XttVKshYskQnxn928tqqFxGoVnZgiu4YKmPUvw24=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "7ae9c033e251cd197f07d8503b7cc647912ef13a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "ref": "v3.5.2",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
+    "hex-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795755781,
+        "narHash": "sha256-qJJpM+sKiTfuFZ6NyFaeNvgZJJi6/3HUJNUf0AiiGYE=",
+        "owner": "anomalyco",
+        "repo": "homebrew-tap",
+        "rev": "11e77a053782b2b6d77c7ce77b89c198199bfb8e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "homebrew-tap",
+        "rev": "11e77a053782b2b6d77c7ce77b89c198199bfb8e",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -434,6 +475,8 @@
         "databricks-agent-skills": "databricks-agent-skills",
         "den": "den",
         "flake-parts": "flake-parts",
+        "hex": "hex",
+        "hex-tap": "hex-tap",
         "home-manager": "home-manager",
         "home-manager-unstable": "home-manager-unstable",
         "matt-pocock-skills": "matt-pocock-skills",

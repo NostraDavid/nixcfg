@@ -119,6 +119,8 @@ in {
 
           ## OpenCode
           ".config/opencode/opencode.jsonc" = {source = mk "${dot}/opencode-2.0.32/.config/opencode/opencode.jsonc";};
+          # The full OpenCode config already includes Hex.
+          ".config/opencode/opencode.json".enable = false;
 
           ## Shared MCP
           ".config/mcp/mcp.json" = {source = mk "${dot}/mcp/.config/mcp/mcp.json";};

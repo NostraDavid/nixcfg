@@ -1,13 +1,34 @@
 {
   config,
+  inputs,
   lib,
   local,
+  repoRoot,
   stable,
   unstable,
   ...
 }: let
   bin = "${config.home.homeDirectory}/.local/bin";
   darwin = stable.stdenv.hostPlatform.isDarwin;
+  hexMeetings = "${config.xdg.dataHome}/hex-mcp/meetings";
+  hexConfig = "${config.xdg.configHome}/hex";
+  hex =
+    if darwin
+    then config.lib.file.mkOutOfStoreSymlink "/Applications/Hex.app/Contents/MacOS/hex"
+    else lib.getExe config.programs.hex.package;
+  hexApply = stable.writeShellScript "hex-apply-settings" ''
+    set -e
+    ${lib.optionalString (!darwin) "export HEX_APPLICATION_SUPPORT_DIR=${lib.escapeShellArg "${config.xdg.dataHome}/hex"}"}
+    hex=${lib.escapeShellArg "${bin}/hex"}
+    config=${lib.escapeShellArg hexConfig}
+    "$hex" settings apply "$config/hex-settings.json"
+    if [[ -f "$config/hex-settings.local.json" ]]; then
+      "$hex" settings apply "$config/hex-settings.local.json"
+    fi
+    if [[ "''${1:-}" == "--install-model" ]]; then
+      exec "$hex" model install
+    fi
+  '';
   nixosMcp = stable.writeShellScript "mcp-nixos" ''
     # Python treats an empty override as a module name instead of using its default.
     if [[ -z "''${_PYTHON_SYSCONFIGDATA_NAME:-}" ]]; then
@@ -72,6 +93,14 @@
           "${config.xdg.configHome}/dbhub/local.toml"
         ];
       };
+      hex = {
+        command = "${bin}/hex";
+        args = [
+          "mcp"
+          "--meetings-dir"
+          hexMeetings
+        ];
+      };
     };
   localServers = lib.filterAttrs (_: server: server ? command) config.nixcfg.mcp.servers;
   wrappers = lib.mapAttrsToList (name: server:
@@ -86,6 +115,33 @@
       "$@"
   '';
 in {
+  imports =
+    if darwin
+    then [
+      {
+        launchd.agents.hex-model = {
+          enable = true;
+          config = {
+            ProgramArguments = ["${hexApply}" "--install-model"];
+            ProcessType = "Background";
+            RunAtLoad = true;
+            KeepAlive.SuccessfulExit = false;
+            ThrottleInterval = 120;
+          };
+        };
+      }
+    ]
+    else [
+      inputs.hex.homeManagerModules.hex
+      {
+        programs.hex = {
+          enable = true;
+          installModel = true;
+        };
+        systemd.user.services.hex-model.Service.ExecStartPre = "${hexApply}";
+      }
+    ];
+
   options.nixcfg.mcp = {
     servers = lib.mkOption {
       type = lib.types.attrsOf lib.types.attrs;
@@ -125,6 +181,9 @@ in {
           ".local/bin/playwright-mcp".source = lib.getExe unstable.playwright-mcp;
           ".local/bin/chrome-devtools-mcp".source = lib.getExe local.chrome-devtools-mcp;
           ".local/bin/dbhub".source = lib.getExe local.dbhub;
+          ".local/bin/hex".source = hex;
+          ".local/bin/hex-apply-settings".source = hexApply;
+          ".config/opencode/opencode.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json";
         }
         // lib.optionalAttrs (!darwin) {
           ".local/bin/chromium".source = lib.getExe stable.chromium;
@@ -137,6 +196,14 @@ in {
             source = config.home.file.".local/bin/mcp-${name}".source;
           }) ["chrome-devtools" "nixos" "playwright"]);
       activation = {
+        hexDotfiles = lib.hm.dag.entryAfter (["linkGeneration"] ++ lib.optional (!darwin) "reloadSystemd") ''
+          if ! run ${hexApply}; then
+            warnEcho "Hex couldn't apply its settings from ${hexConfig}."
+          fi
+        '';
+        hexMcpMeetings = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          $DRY_RUN_CMD ${stable.coreutils}/bin/install -d -m 700 ${lib.escapeShellArg hexMeetings}
+        '';
         dbhubLocalDatabase =
           lib.hm.dag.entryAfter [
             "writeBoundary"
@@ -145,11 +212,14 @@ in {
           '';
       };
     };
-    xdg.configFile."dbhub/local.toml".text = ''
-      [[sources]]
-      id = "local"
-      description = "Local SQLite sandbox"
-      dsn = "sqlite://${config.xdg.dataHome}/dbhub/local.sqlite"
-    '';
+    xdg.configFile = {
+      "dbhub/local.toml".text = ''
+        [[sources]]
+        id = "local"
+        description = "Local SQLite sandbox"
+        dsn = "sqlite://${config.xdg.dataHome}/dbhub/local.sqlite"
+      '';
+      "hex/hex-settings.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/hex-3.5.2/.config/hex/hex-settings.json";
+    };
   };
 }

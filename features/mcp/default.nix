@@ -16,6 +16,15 @@
           ./_home.nix
         ];
       };
+      darwin = {inputs, ...}: {
+        nix-homebrew.taps."anomalyco/homebrew-tap" = inputs.hex-tap;
+        homebrew.casks = [
+          {
+            name = "anomalyco/tap/hex";
+            trusted = true;
+          }
+        ];
+      };
     };
   };
 }

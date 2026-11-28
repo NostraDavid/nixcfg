@@ -48,6 +48,9 @@ for (const [action, resource, effect] of [
     ["shell", "git reset --hard *", "ask"],
     ["shell", "git commit *", "ask"],
     ["external_directory", "*", "ask"],
+    ["hex_*", "*", "ask"],
+    ["opencode_list_mcp_resources", "hex", "ask"],
+    ["opencode_read_mcp_resource", "hex:*", "ask"],
 ]) {
     assert.ok(config.permissions.some(rule => rule.action === action && rule.resource === resource && rule.effect === effect));
 }
@@ -79,13 +82,35 @@ assert.deepEqual(Object.keys(config.providers.tensorx.models).sort(), [
     "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-flash-next", "z-ai/glm-5.3-flash",
 ]);
 assert.equal(config.providers.tensorx.settings.baseURL, "https://api.tensorx.ai/v1");
-const expectedServers = ["agent-memory", "chrome-devtools", "dbhub", "nixos", "openaiDeveloperDocs", "playwright"];
+const expectedServers = ["agent-memory", "chrome-devtools", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
 assert.deepEqual(Object.keys(config.mcp.servers).sort(), expectedServers);
 for (const server of Object.values(config.mcp.servers)) assert.equal(server.disabled, false);
+assert.deepEqual(config.mcp.servers.hex.command, [`${process.env.HOME}/.local/bin/mcp-hex`]);
+assert.equal(config.mcp.servers.hex.protocol, "legacy");
 assert.equal(config.mcp.servers.openaiDeveloperDocs.url, "https://developers.openai.com/mcp");
 assert.ok(!("node_repl" in config.mcp.servers));
 assert.deepEqual(config.mcp.servers.dbhub.command, [`${process.env.HOME}/.local/bin/mcp-dbhub`]);
 JS
+
+# Profiles without the personal provider config get only Hex.
+mv "$XDG_CONFIG_HOME/opencode/opencode.jsonc" "$tmp/full.jsonc"
+ln -s "$root/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json" \
+    "$XDG_CONFIG_HOME/opencode/opencode.json"
+"$opencode" debug config >"$tmp/minimal.json"
+node --input-type=module - "$tmp/minimal.json" "$tmp/personal.json" <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const sources = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const minimal = sources.find(source => source.info?.mcp?.servers?.hex).info;
+const full = JSON.parse(readFileSync(process.argv[3], "utf8"))[0].info;
+assert.deepEqual(minimal.mcp.servers, { hex: full.mcp.servers.hex });
+assert.deepEqual(minimal.permissions, full.permissions.filter(rule => rule.action === "hex_*" || rule.resource === "hex" || rule.resource === "hex:*"));
+assert.equal(minimal.permissions.length, 3);
+assert.deepEqual(minimal.providers ?? {}, {});
+JS
+rm "$XDG_CONFIG_HOME/opencode/opencode.json"
+mv "$tmp/full.jsonc" "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
 
 # Path inspection must preserve the old nixpkgs database selection without opening it.
 rm -f "$XDG_DATA_HOME/opencode/"*.db*

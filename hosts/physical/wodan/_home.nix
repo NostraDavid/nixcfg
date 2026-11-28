@@ -126,6 +126,8 @@ in {
 
   xdg = {
     configFile = {
+      # Wodan keeps the confirmed input and performance settings separate from the fleet defaults.
+      "hex/hex-settings.local.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/hex-3.5.2/wodan/.config/hex/hex-settings.local.json";
       "codex-desktop/settings.json".text = builtins.toJSON {
         codex-linux-prompt-window-enabled = false;
         codex-linux-system-tray-enabled = false;

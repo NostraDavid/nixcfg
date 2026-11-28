@@ -72,6 +72,14 @@
         ],
         "disabled": false
       },
+      "hex": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/mcp-hex"
+        ],
+        "disabled": false,
+        "protocol": "legacy"
+      },
       "nixos": {
         "type": "local",
         "command": [
@@ -99,6 +107,21 @@
       "action": "*",
       "resource": "*",
       "effect": "allow"
+    },
+    {
+      "action": "hex_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "opencode_list_mcp_resources",
+      "resource": "hex",
+      "effect": "ask"
+    },
+    {
+      "action": "opencode_read_mcp_resource",
+      "resource": "hex:*",
+      "effect": "ask"
     },
     {
       "action": "shell",

@@ -35,6 +35,16 @@
       url = "github:ilysenko/codex-desktop-linux";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    hex = {
+      url = "github:anomalyco/hex/v3.5.2";
+      # Hex's Oxc dependencies require Rust 1.97 or newer.
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.home-manager.follows = "home-manager";
+    };
+    hex-tap = {
+      url = "github:anomalyco/homebrew-tap/11e77a053782b2b6d77c7ce77b89c198199bfb8e";
+      flake = false;
+    };
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
