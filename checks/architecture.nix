@@ -51,6 +51,15 @@ in {
     assert donar.home-manager.users.david.programs.plasma.configFile.bluedevilglobalrc.Adapters."F4:B3:01:11:B5:B5_powered".value;
     assert lib.hasInfix "Hidden=true" (builtins.readFile donar.home-manager.users.david.xdg.configFile."autostart/org.kde.discover.notifier.desktop".source);
     assert lib.all localeAvailable (builtins.attrValues flake.nixosConfigurations); true;
+  wodanKeyboard = let
+    wodan = flake.nixosConfigurations.wodan.config;
+    home = wodan.home-manager.users.david;
+    donar = flake.nixosConfigurations.donar.config.home-manager.users.david;
+  in
+    assert !(lib.hasInfix "grp:win_space_toggle" wodan.services.xserver.xkb.options);
+    assert !(lib.hasInfix "grp:win_space_toggle" home.xdg.configFile."kxkbrc".text);
+    assert home.programs.plasma.shortcuts."KDE Keyboard Layout Switcher"."Switch to Next Keyboard Layout" == ["Ctrl+Alt+Space" "Meta+Alt+K"];
+    assert lib.hasInfix "grp:win_space_toggle" donar.xdg.configFile."kxkbrc".text; true;
   portableAgentSkills = let
     catalog = builtins.fromJSON (builtins.readFile ../dotfiles/agents/skills.json);
     homes = [

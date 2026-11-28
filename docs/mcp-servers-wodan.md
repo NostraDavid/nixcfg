@@ -65,6 +65,10 @@ Home Manager koppelt `~/.config/hex/hex-settings.json` en op Wodan ook
 wijzigingen opnieuw toe met `hex-apply-settings`; daarvoor is geen `just switch`
 nodig. Hex bewaart zijn eigen, beschrijfbare instellingen apart.
 
+Op Wodan gebruik je `Ctrl+Win+Spatie` voor Hex en `Ctrl+Alt+Spatie` voor de
+volgende toetsenbordindeling. Na een wijziging aan de XKB-configuratie kan een
+bestaande X11-sessie de oude binding vasthouden, ook na `just switch`.
+
 De alleen-lezen MCP-server staat aan in de OpenCode-profielen van Wodan, Donar,
 Frigg, Bragi, Mimir2 en Loki. OpenCode vraagt toestemming vóór het opvragen van
 vergaderdata. De server ziet alleen volledige vergadermappen die je zelf naar

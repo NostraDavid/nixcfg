@@ -57,9 +57,10 @@ in {
       };
     }
   ];
-  nixcfg.codexPluginPackage = local.codex;
-  nixcfg.plasma = {
-    taskbarScreens = [
+  nixcfg = {
+    codexPluginPackage = local.codex;
+    keyboard.winSpaceLayoutSwitch = false;
+    plasma.taskbarScreens = [
       0
       1
     ];
@@ -72,6 +73,11 @@ in {
     };
 
     plasma = {
+      shortcuts."KDE Keyboard Layout Switcher"."Switch to Next Keyboard Layout" = lib.mkForce [
+        "Ctrl+Alt+Space"
+        "Meta+Alt+K"
+      ];
+
       kwin.effects.zoom = {
         enable = true;
         mousePointer = "scale";
