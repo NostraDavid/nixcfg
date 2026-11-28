@@ -289,5 +289,9 @@
     "key": "cmd+v",
     "command": "workbench.action.terminal.paste",
     "when": "isMac && terminalFocus"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "-workbench.action.togglePanel"
   }
 ]
