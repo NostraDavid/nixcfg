@@ -2,7 +2,10 @@
   lib,
   fetchFromGitHub,
   fetchPypi,
+  autoPatchelfHook,
+  gcc,
   python3Packages,
+  stdenvNoCC,
 }: let
   # Keep the MCP 2 dependency chain private to Semble's Python environment.
   python = python3Packages.overrideScope (final: prev: {
@@ -125,34 +128,9 @@
     };
   });
 
-  model2vec = python.buildPythonPackage rec {
-    pname = "model2vec";
-    version = "0.10.0";
-    pyproject = true;
-
-    src = fetchPypi {
-      inherit pname version;
-      hash = "sha256-RxGe8fkXtNp6ABC/EMWHySNjmmr06lHLLUJPwynQnS8=";
-    };
-
-    build-system = with python; [
-      setuptools
-      setuptools-scm
-    ];
-
-    dependencies = with python; [
-      jinja2
-      joblib
-      numpy
-      huggingface-hub
-      safetensors
-      tokenizers
-      tqdm
-    ];
-
-    pythonImportsCheck = [
-      "model2vec"
-    ];
+  model2vec = import ../model2vec {
+    inherit autoPatchelfHook fetchPypi gcc lib stdenvNoCC;
+    python3Packages = python;
   };
 
   vicinity = python.buildPythonPackage rec {
@@ -207,12 +185,12 @@
 in
   python.buildPythonApplication rec {
     pname = "semble";
-    version = "0.7.3";
+    version = "0.8.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-pZihCG8voKQz58CrSDJ9CJsdYkUj9mucznNlUNyhjPo=";
+      hash = "sha256-/nno4EER+8vlRBXeVSCBm6GqZPky8q3hb+metedt9/E=";
     };
 
     build-system = with python; [
