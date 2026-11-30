@@ -5,6 +5,26 @@ All configured machines install the pinned `opencode-v2` CLI package as
 hosts receive it as a system package; the portable Debian and macOS profiles
 receive it through Home Manager.
 
+## Desktop
+
+Home Manager installs OpenCode Desktop on Wodan, Donar, Frigg, Bragi, Mimir2,
+and Loki. It uses the official Linux AppImage on the first five and the official
+Apple Silicon app on Loki. The CLI stays available; infrastructure VMs remain
+CLI-only.
+
+Open **OpenCode** from the application menu (on Loki, see **Home Manager Apps**
+in `~/Applications`). The
+[built-in browser](https://github.com/anomalyco/opencode/releases/tag/v2.4.0)
+opens pages beside the conversation, and the agent can use those same tabs
+without a browser MCP server. The managed profiles ask before agent calls to
+this browser. Existing work or project rules may override this default. No
+browser history, extensions, or credentials are imported by activation.
+Playwright and Chrome DevTools MCP remain available for separate browser
+sessions.
+
+Use the Nix updater rather than accepting updates in the app. Linux disables
+Desktop's updater; the signed macOS bundle retains its built-in update check.
+
 ## Packages and updates
 
 The CLI pins a stable **2.x** release from the official platform-specific
@@ -16,22 +36,23 @@ CLI platforms are x86-64 Linux, ARM64 Linux, Apple Silicon macOS, and Intel
 macOS.
 
 The CLI wrapper disables automatic updates, and the workstation configuration
-retains its disabled update setting. From the Linux maintenance checkout, run:
+retains its disabled update setting. Update the managed packages together from
+the Linux maintenance checkout:
 
 ```bash
 just pkg-update opencode-v2
 ```
 
-The updater verifies the four platform-specific npm integrity hashes and builds
-the CLI when its package definition changes. A failed build restores the earlier
-definition, including existing local edits. The updater accepts stable 2.x
-releases.
+The updater checks the four platform-specific CLI npm integrity hashes and
+prefetches both desktop assets from the same stable 2.x release. It builds both
+Linux packages and restores both definitions on validation failure, including
+existing local edits.
 
 For a preview or a specific release, use:
 
 ```bash
 ./scripts/update-opencode-v2.sh --dry-run
-./scripts/update-opencode-v2.sh 2.0.32
+./scripts/update-opencode-v2.sh 2.4.2
 ```
 
 The preview performs discovery and prefetching into the Nix cache, but does not
@@ -150,10 +171,11 @@ also update the checkout. The client uses this file for its terminal
 preferences.
 
 The managed personal `opencode.jsonc` contains the MCP configuration, including
-Hex. Profiles without that file use a minimal `opencode.json` for Hex only. This
-leaves a separately managed work `opencode.jsonc` in place. If you already use
-the `opencode.json` filename on such a profile, keep that source with a Home
-Manager override and add the Hex entry and permissions there before switching.
+Hex. Profiles without that file use a minimal `opencode.json` for Hex and the
+browser approval rule. This leaves a separately managed work `opencode.jsonc` in
+place. If you already use the `opencode.json` filename on such a profile, keep
+that source with a Home Manager override and add the Hex entry and permissions
+there before switching.
 
 V2 loads global and project `AGENTS.md` files, plus files listed in
 `instructions`. Our global file links to the shared agent instructions. Code

@@ -109,6 +109,11 @@
       "effect": "allow"
     },
     {
+      "action": "browser",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
       "action": "hex_*",
       "resource": "*",
       "effect": "ask"
