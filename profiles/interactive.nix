@@ -7,6 +7,7 @@
       locate
       mcp
       nix-index
+      opencode-desktop
       worktrunk
     ];
   };

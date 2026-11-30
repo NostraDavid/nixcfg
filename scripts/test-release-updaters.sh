@@ -5,9 +5,11 @@ repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 test_root="$(mktemp -d)"
 trap 'rm -rf "${test_root}"' EXIT
 export TEST_REPO="${test_root}/repo"
-mkdir -p "${TEST_REPO}/pkgs/opencode-v2" "${TEST_REPO}/scripts"
+mkdir -p "${TEST_REPO}/pkgs/"{opencode-v2,opencode-v2-desktop} "${TEST_REPO}/scripts"
 cp "${repo_root}/scripts/update-opencode-v2.sh" "${TEST_REPO}/scripts/"
+cp -P "${repo_root}/scripts/update-opencode-v2-desktop.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}/pkgs/opencode-v2/default.nix" "${TEST_REPO}/pkgs/opencode-v2/"
+cp "${repo_root}/pkgs/opencode-v2-desktop/default.nix" "${TEST_REPO}/pkgs/opencode-v2-desktop/"
 mkdir -p "${TEST_REPO}/pkgs/semble" "${test_root}/bin"
 mkdir -p "${TEST_REPO}/pkgs/"{ponytail-skills,ponytail-codex}
 cp "${repo_root}/scripts/update-databricks-agent-skills.sh" "${TEST_REPO}/scripts/"
@@ -105,12 +107,29 @@ cat >"${test_root}/bin/nix" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$1" == store ]]; then
     [[ ${TEST_NO_PREFETCH:-0} == 0 ]] || exit 1
-    printf '{"hash":"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}\n'
+    hash=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    if [[ "$*" == *opencode.ai* ]]; then
+        case "$*" in
+        "store prefetch-file --json https://opencode.ai/files/bin/2.1.0/opencode-desktop-linux-x86_64.AppImage")
+            hash=BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            ;;
+        "store prefetch-file --json https://opencode.ai/files/bin/2.1.0/opencode-desktop-mac-arm64.dmg")
+            [[ ${TEST_OPENCODE_MISSING_DESKTOP:-0} == 0 ]] || exit 1
+            hash=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            [[ ${TEST_OPENCODE_BAD_DESKTOP_HASH:-0} == 0 ]] || hash=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB=
+            ;;
+        *) exit 1 ;;
+        esac
+    fi
+    printf '{"hash":"sha256-%s"}\n' "$hash"
 elif [[ "$1" == hash ]]; then
     printf 'sha256-TESTHASH\n'
 elif [[ "$1" == flake ]]; then
     echo 'updated input' >>"${TEST_REPO}/flake.lock"
     exit "${TEST_FLAKE_FAILURE:-0}"
+elif [[ "$1" == eval && "$*" == *opencode-v2-desktop* ]]; then
+    printf '%s\n' "$*" >>"${TEST_REPO}/builds.log"
+    exit "${TEST_OPENCODE_EVAL_FAILURE:-0}"
 else
     printf '%s\n' "$*" >>"${TEST_REPO}/builds.log"
     exit "${TEST_BUILD_FAILURE:-0}"
@@ -125,6 +144,7 @@ test ! -e "${TEST_REPO}/builds.log"
 
 "${TEST_REPO}/scripts/update-opencode-v2.sh" --dry-run >/dev/null
 cmp "${repo_root}/pkgs/opencode-v2/default.nix" "${TEST_REPO}/pkgs/opencode-v2/default.nix"
+cmp "${repo_root}/pkgs/opencode-v2-desktop/default.nix" "${TEST_REPO}/pkgs/opencode-v2-desktop/default.nix"
 test ! -e "${TEST_REPO}/builds.log"
 for package in ctx vscode; do
     NIXCFG_SKIP_UNCHANGED=1 NIXCFG_CURRENT_VERSION=0.10.0 TEST_NO_PREFETCH=1 TEST_BUILD_FAILURE=1 \
@@ -139,34 +159,62 @@ for package in ctx vscode; do
     rg -qF 'version = "0.10.0";' "$TEST_REPO/pkgs/$package/default.nix"
 done
 
-"${TEST_REPO}/scripts/update-opencode-v2.sh" >/dev/null
-rg -q 'version = "2.1.0";' "${TEST_REPO}/pkgs/opencode-v2/default.nix"
-test "$(rg -c 'hash = "sha512-A{86}==";' "${TEST_REPO}/pkgs/opencode-v2/default.nix")" = 4
-rg -q '^build path:.#opencode-v2 --no-link --no-write-lock-file$' "${TEST_REPO}/builds.log"
+cli="${TEST_REPO}/pkgs/opencode-v2/default.nix"
+desktop="${TEST_REPO}/pkgs/opencode-v2-desktop/default.nix"
+NIXCFG_BULK_HOST=wodan "${TEST_REPO}/scripts/update-opencode-v2.sh" >/dev/null
+for recipe in "$cli" "$desktop"; do
+    rg -qF 'version = "2.1.0";' "$recipe"
+done
+test "$(rg -c 'hash = "sha512-A{86}==";' "$cli")" = 4
+sed -n '/x86_64-linux = {/,/};/p' "$desktop" | rg -q 'hash = "sha256-BA{42}=";'
+sed -n '/aarch64-darwin = {/,/};/p' "$desktop" | rg -q 'hash = "sha256-CA{42}=";'
+linux_build='build path:.#opencode-v2 path:.#opencode-v2-desktop --no-link --no-write-lock-file'
+darwin_eval='eval --raw path:.#packages.aarch64-darwin.opencode-v2-desktop.drvPath --no-write-lock-file'
+cmp <(printf '%s\n' "$linux_build" "$darwin_eval") <(tail -n 2 "${TEST_REPO}/builds.log")
 cp "${TEST_REPO}/builds.log" "${test_root}/builds.before"
-"${TEST_REPO}/scripts/update-opencode-v2.sh" >/dev/null
+cp "$cli" "${test_root}/opencode-v2.before"
+cp "$desktop" "${test_root}/opencode-v2-desktop.before"
+"${TEST_REPO}/scripts/update-opencode-v2-desktop.sh" >/dev/null
 cmp "${test_root}/builds.before" "${TEST_REPO}/builds.log"
-for failure in major target integrity build; do
-    cp "${repo_root}/pkgs/opencode-v2/default.nix" "${TEST_REPO}/pkgs/opencode-v2/default.nix"
-    printf '# existing user changes\n' >>"${TEST_REPO}/pkgs/opencode-v2/default.nix"
-    cp "${TEST_REPO}/pkgs/opencode-v2/default.nix" "${test_root}/opencode-v2.before"
+cmp "${test_root}/opencode-v2.before" "$cli"
+cmp "${test_root}/opencode-v2-desktop.before" "$desktop"
+for package in opencode-v2 opencode-v2-desktop; do
+    recipe="${TEST_REPO}/pkgs/$package/default.nix"
+    cp "${repo_root}/pkgs/$package/default.nix" "$recipe"
+    printf '# existing user changes in %s\n' "$package" >>"$recipe"
+    cp "$recipe" "${test_root}/$package.before"
+done
+for failure in major target integrity missing-desktop invalid-desktop build eval; do
     export TEST_OPENCODE_RELEASE=2.1.0 TEST_OPENCODE_MISSING_TARGET='' TEST_OPENCODE_BAD_HASH=0 TEST_BUILD_FAILURE=0
+    export TEST_OPENCODE_MISSING_DESKTOP=0 TEST_OPENCODE_BAD_DESKTOP_HASH=0 TEST_OPENCODE_EVAL_FAILURE=0
     case "$failure" in
     major) TEST_OPENCODE_RELEASE=3.0.0 ;;
     target) TEST_OPENCODE_MISSING_TARGET=darwin-arm64 ;;
     integrity) TEST_OPENCODE_BAD_HASH=1 ;;
+    missing-desktop) TEST_OPENCODE_MISSING_DESKTOP=1 ;;
+    invalid-desktop) TEST_OPENCODE_BAD_DESKTOP_HASH=1 ;;
     build) TEST_BUILD_FAILURE=1 ;;
+    eval) TEST_OPENCODE_EVAL_FAILURE=1 ;;
     esac
     if "${TEST_REPO}/scripts/update-opencode-v2.sh" >/dev/null 2>&1; then
         echo "Expected OpenCode $failure failure" >&2
         exit 1
     fi
-    cmp "${test_root}/opencode-v2.before" "${TEST_REPO}/pkgs/opencode-v2/default.nix"
+    cmp "${test_root}/opencode-v2.before" "$cli"
+    cmp "${test_root}/opencode-v2-desktop.before" "$desktop"
+    case "$failure" in
+    build) printf '%s\n' "$linux_build" >>"${test_root}/builds.before" ;;
+    eval) printf '%s\n' "$linux_build" "$darwin_eval" >>"${test_root}/builds.before" ;;
+    esac
+    cmp "${test_root}/builds.before" "${TEST_REPO}/builds.log"
 done
 unset TEST_OPENCODE_RELEASE TEST_OPENCODE_MISSING_TARGET TEST_OPENCODE_BAD_HASH TEST_BUILD_FAILURE
+unset TEST_OPENCODE_MISSING_DESKTOP TEST_OPENCODE_BAD_DESKTOP_HASH TEST_OPENCODE_EVAL_FAILURE
 
-TEST_OPENCODE_RELEASE=3.0.0 "${TEST_REPO}/scripts/update-opencode-v2.sh" 2.1.0 >/dev/null
-rg -q 'version = "2.1.0";' "${TEST_REPO}/pkgs/opencode-v2/default.nix"
+TEST_OPENCODE_RELEASE=3.0.0 "${TEST_REPO}/scripts/update-opencode-v2-desktop.sh" 2.1.0 >/dev/null
+for recipe in "$cli" "$desktop"; do
+    rg -qF 'version = "2.1.0";' "$recipe"
+done
 
 "${TEST_REPO}/scripts/update-pandacode.sh" >/dev/null
 rg -q 'version = "2.0.0";' "${TEST_REPO}/pkgs/pandacode/default.nix"

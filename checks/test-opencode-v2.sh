@@ -44,6 +44,7 @@ assert.equal(config.experimental.subagent_depth, 1);
 assert.deepEqual(config.plugins, ["opencode-queue@2.0.2"]);
 assert.deepEqual(config.skills, ["~/.codex/skills", "~/.codex/skills/.system", "~/.codex/plugins/cache"]);
 for (const [action, resource, effect] of [
+    ["browser", "*", "ask"],
     ["shell", "git push *", "allow"],
     ["shell", "git reset --hard *", "ask"],
     ["shell", "git commit *", "ask"],
@@ -92,7 +93,7 @@ assert.ok(!("node_repl" in config.mcp.servers));
 assert.deepEqual(config.mcp.servers.dbhub.command, [`${process.env.HOME}/.local/bin/mcp-dbhub`]);
 JS
 
-# Profiles without the personal provider config get only Hex.
+# Profiles without the personal provider config get Hex and the browser rule.
 mv "$XDG_CONFIG_HOME/opencode/opencode.jsonc" "$tmp/full.jsonc"
 ln -s "$root/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json" \
     "$XDG_CONFIG_HOME/opencode/opencode.json"
@@ -105,8 +106,8 @@ const sources = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const minimal = sources.find(source => source.info?.mcp?.servers?.hex).info;
 const full = JSON.parse(readFileSync(process.argv[3], "utf8"))[0].info;
 assert.deepEqual(minimal.mcp.servers, { hex: full.mcp.servers.hex });
-assert.deepEqual(minimal.permissions, full.permissions.filter(rule => rule.action === "hex_*" || rule.resource === "hex" || rule.resource === "hex:*"));
-assert.equal(minimal.permissions.length, 3);
+assert.deepEqual(minimal.permissions, full.permissions.filter(rule => rule.action === "browser" || rule.action === "hex_*" || rule.resource === "hex" || rule.resource === "hex:*"));
+assert.equal(minimal.permissions.length, 4);
 assert.deepEqual(minimal.providers ?? {}, {});
 JS
 rm "$XDG_CONFIG_HOME/opencode/opencode.json"

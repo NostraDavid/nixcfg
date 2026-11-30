@@ -120,6 +120,15 @@ in {
     chromium = assert lib.all (profile: builtins.length (builtins.filter (package: (package.pname or "") == "chromium") profile.home.packages) <= 1) allProfiles; true;
     nativeCodex = assert lib.all (profile: lib.all (name: profile.home.file ? ".local/bin/${name}") ["codex-mcp-node-repl" "cua-repl"] && profile.home.activation ? codexBrowserRuntime && profile.home.file.".local/bin/mcp-node-repl".source == profile.home.file.".local/bin/codex-mcp-node-repl".source) (builtins.attrValues nativeCodexProfiles); true;
     clients = assert lib.all (profile: profile.home.file ? ".local/bin/codex" && profile.home.file ? ".local/bin/opencode" && lib.all (name: profile.nixcfg.mcp.servers ? ${name}) names) allProfiles; true;
+    opencodeDesktop = let
+      linux = flake.packages.x86_64-linux.opencode-v2-desktop;
+      darwin = flake.packages.aarch64-darwin.opencode-v2-desktop;
+      installed = package: profile:
+        builtins.length (builtins.filter (p: p.outPath == package.outPath) profile.home.packages) == 1;
+    in
+      assert linux.version == pkgs.opencode-v2.version && darwin.version == linux.version;
+      assert lib.all (installed linux) linuxProfiles;
+      assert lib.all (installed darwin) [home work]; true;
     hexDotfiles = let
       shared = builtins.fromJSON (builtins.readFile ../dotfiles/hex-3.5.2/.config/hex/hex-settings.json);
       specific = builtins.fromJSON (builtins.readFile ../dotfiles/hex-3.5.2/wodan/.config/hex/hex-settings.local.json);
