@@ -9,17 +9,17 @@ stdenvNoCC.mkDerivation (finalAttrs: let
   assets = {
     x86_64-linux = {
       name = "linux-x64";
-      hash = "sha256-XPtJS1u1zZHg6gwhK/33c//WwOW/ntt2NiA1QMECjCA=";
+      hash = "sha256-pUj75G+T3Y/5A4pBa2BrG1bhPb3/vfwbKDzgqBxBOBA=";
     };
     aarch64-darwin = {
       name = "darwin-arm64";
-      hash = "sha256-8d32G7A5MjXUCkBXssQjezWyqIiKnlxLsrFmsjrAMd0=";
+      hash = "sha256-XgcY4wr0Q+bGkGcLwJVRmDP1dX6baWPUPU1XxPN2/jU=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system};
 in {
   pname = "twg";
-  version = "1.4.7";
+  version = "1.4.8";
   src = fetchurl {
     url = "https://teamwork-graph.atlassian.com/cli/twg-${asset.name}-v${finalAttrs.version}";
     inherit (asset) hash;
