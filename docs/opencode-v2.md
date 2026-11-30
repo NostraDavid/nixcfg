@@ -115,7 +115,19 @@ Apply the Nix configuration before restarting OpenCode so the new launchers and
 server executables are available. Then use `opencode mcp list` to check actual
 connections.
 
-## Queue plugin
+## Prompt queue in the terminal
+
+In the managed TUI, **Enter** queues ordinary prompts while the agent is
+working. If the session is idle, it starts immediately. **Ctrl+X**, then
+**Enter**, sends a draft as Steer or, with an empty input, steers the first
+queued prompt. To steer a different prompt when the queue is visible, press
+**Ctrl+X**, then **Q**, select the prompt, and press **Enter**.
+
+This swaps two [terminal keybindings](https://opencode.ai/docs/cli/keybinds/),
+not the Desktop setting. Use **Ctrl+X**, then **Enter**, for shell input and
+local slash commands that cannot be queued.
+
+### Queue plugin
 
 The configuration pins
 [opencode-queue](https://github.com/mirsella/opencode-queue/tree/v2.0.2) to
@@ -124,8 +136,8 @@ plugin when it loads. Restart the background service and reopen the client after
 changing plugins.
 
 Use `/queue text` or `/q text` to queue input, `/queue:list` to inspect it, and
-`/queue:stop` or `/queue:start` to pause or resume replay. V2 requires explicit
-queue commands. Ordinary input is not automatically queued, and trailing
+`/queue:stop` or `/queue:start` to pause or resume replay. These commands manage
+the plugin's own queue, separate from the built-in prompt queue. Trailing
 `text /queue` syntax is not supported. The plugin stores its queue in OpenCode's
 user data directory; the repository does not manage that file.
 
