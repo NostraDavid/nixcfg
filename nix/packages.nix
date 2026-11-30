@@ -87,6 +87,11 @@
       localPackageNames)
     // packageOverrides prev;
   overlay-fixes = _final: prev: {
+    # shortcut: stable GN fails on this Deno build; drop the override when stable's build is fixed.
+    yt-dlp =
+      if prev.stdenv.hostPlatform.system == "x86_64-linux" && prev.deno.version == "2.9.8"
+      then prev.yt-dlp.override {jsRuntime = (unstableFor "x86_64-linux").deno;}
+      else prev.yt-dlp;
     pythonPackagesExtensions =
       prev.pythonPackagesExtensions
       ++ [
