@@ -453,11 +453,11 @@
     "pstack-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1795929512,
-        "narHash": "sha256-03rGST7sqTAAvywOdz3iwKgiSgy740uvYJoHuJeWzak=",
+        "lastModified": 1795932745,
+        "narHash": "sha256-FxYMFVUSE3Vk/FSSV6cCJPJK+egA75MJUgyKS+azE14=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "4d5593ed7f5d978ab643800443aad3d8c131d289",
+        "rev": "9a231dd3a99d869c767fe55062c03ba63debde9d",
         "type": "github"
       },
       "original": {
