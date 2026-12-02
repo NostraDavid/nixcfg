@@ -35,11 +35,11 @@
     "awesome-copilot-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1795564794,
-        "narHash": "sha256-U13srH3PmotGFU2pMbEc8ChtyQIdLrxD2R1/YiMPROs=",
+        "lastModified": 1795870566,
+        "narHash": "sha256-1YhyXo+ujMZxf2wgAsfN5E0kzpjHm/mJYlTAW9TLhQk=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf",
+        "rev": "e92bf954006ed8b5f50fdb911e65e45dbdafee5f",
         "type": "github"
       },
       "original": {
