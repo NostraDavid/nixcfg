@@ -41,8 +41,14 @@ it does not change existing push URLs or update worktrees from that remote.
 Check that matching names refer to the same project before syncing both
 providers.
 
-Azure defaults to four parallel repository updates per project. Use `--workers`
-to change this. Clone option names must be written in full.
+Azure clones new repositories across all selected projects before updating
+existing repositories. It processes up to four repositories in parallel within
+each project by default. Use `--workers` to change this. Clone option names must
+be written in full. Azure logs have no timestamp and use color in a terminal.
+
+Azure Git operations do not prompt for credentials or SSH host verification. Set
+up SSH host trust and a usable key before running the command, or use `--http`
+to prefer HTTPS with the configured token.
 
 Transient SSH failures retry with exponential pauses starting at 1 second,
 without a backoff cap, plus up to 1 second of jitter. Each Git operation has a
