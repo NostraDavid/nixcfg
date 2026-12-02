@@ -15,12 +15,13 @@ import argparse
 import base64
 import datetime as dt
 import os
+import shlex
 import shutil
 import signal
 import subprocess
 import sys
 from collections.abc import Generator
-from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Never
@@ -28,6 +29,7 @@ from urllib.parse import quote
 
 import niquests as http
 import stamina
+import structlog
 from _repo_checkouts import is_managed_repo, prepare_bare_layout, update_checkout
 from dotenv import load_dotenv
 from git import Git, Repo
@@ -52,6 +54,7 @@ SSH_DEBUG = False
 # Timeout values are in seconds.
 HTTP_TIMEOUT = 15
 GIT_TIMEOUT = 300
+REMOTE_GIT_COMMANDS = {"clone", "fetch", "ls-remote"}
 ALL_BRANCH_REFSPEC = "+refs/heads/*:refs/remotes/origin/*"
 ALL_TAG_REFSPEC = "+refs/tags/*:refs/tags/*"
 DEFAULT_BRANCHES = ("main", "master", "dev", "develop", "development")
@@ -73,6 +76,20 @@ class GitRemoteError(RuntimeError):
 
 class RetryableGitError(Exception):
     pass
+
+
+def configure_logging() -> None:
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.add_log_level,
+            structlog.processors.StackInfoRenderer(),
+            structlog.dev.set_exc_info,
+            structlog.dev.ConsoleRenderer(
+                colors=sys.stdout.isatty() and not os.getenv("NO_COLOR")
+            ),
+        ],
+    )
 
 
 def configure_auth() -> None:
@@ -107,6 +124,21 @@ def prioritize_repos(repos: list[dict]) -> list[dict]:
     return sorted(repos, key=sort_key)
 
 
+def git_ssh_command(repo_path: Path | None, timeout: int) -> str:
+    command = os.environ.get("GIT_SSH_COMMAND")
+    if not command:
+        git = ["git"] if repo_path is None else ["git", "-C", str(repo_path)]
+        config = subprocess.run(  # noqa: S603 - arguments are passed directly without a shell
+            [*git, "config", "--get", "core.sshCommand"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        command = config.stdout.strip() or shlex.quote(os.getenv("GIT_SSH", "ssh"))
+    return f"{command} -oBatchMode=yes" + (" -vvv" if SSH_DEBUG else "")
+
+
 def run_git(  # noqa: C901 - keep the existing safety and error-handling flow intact
     args: list[str],
     repo_path: Path | None = None,
@@ -119,12 +151,9 @@ def run_git(  # noqa: C901 - keep the existing safety and error-handling flow in
         base += ["-c", config]
     if repo_path is not None:
         base += ["-C", str(repo_path)]
-    env = None
-    if SSH_DEBUG:
-        env = {
-            **os.environ,
-            "GIT_SSH_COMMAND": f"{os.environ.get('GIT_SSH_COMMAND', 'ssh')} -vvv",
-        }
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    if args[0] in REMOTE_GIT_COMMANDS:
+        env["GIT_SSH_COMMAND"] = git_ssh_command(repo_path, timeout)
     try:
         for attempt in stamina.retry_context(
             on=RetryableGitError, timeout=120, wait_initial=1, wait_max=float("inf")
@@ -150,7 +179,7 @@ def run_git(  # noqa: C901 - keep the existing safety and error-handling flow in
                 output = (proc.stderr or proc.stdout or "").lower()
                 if (
                     proc.returncode != 0
-                    and args[0] in {"clone", "fetch", "ls-remote"}
+                    and args[0] in REMOTE_GIT_COMMANDS
                     and "permission denied" not in output
                     and "authentication failed" not in output
                     and any(
@@ -192,6 +221,13 @@ def repo_is_bare_repo(repo_path: Path) -> bool:
             return repo.bare
     except (GitError, OSError):
         return False
+
+
+def has_local_repo(repo_root: Path) -> bool:
+    return any(
+        (repo_root / marker).exists(follow_symlinks=False)
+        for marker in (BARE_REPO_DIR, "worktree.git")
+    ) or (repo_root.is_dir() and repo_is_bare_repo(repo_root))
 
 
 def cleanup_partial(repo_path: Path) -> None:
@@ -987,6 +1023,7 @@ def paused_fsmonitor(project_dirs: list[Path]) -> Generator[None]:  # noqa: C901
 
 
 def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety and error-handling flow intact
+    import io  # noqa: PLC0415 - this import is needed only by the test command
     import tempfile  # noqa: PLC0415 - this import is needed only by the test command
     import unittest  # noqa: PLC0415 - this import is needed only by the test command
     from unittest.mock import patch  # noqa: PLC0415 - this import is needed only by the test command
@@ -1397,6 +1434,72 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                 ["nl-ttm-od", "tdc-aa", "other-first", "other-last"],
             )
 
+        def test_new_repos_are_processed_before_existing_repos(self) -> None:
+            repos_by_project = {
+                "first": ("odin-existing", "new"),
+                "second": ("legacy", "retry"),
+            }
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "first/odin-existing/.git").mkdir(parents=True)
+                (root / "second/legacy/worktree.git").mkdir(parents=True)
+                (root / "second/retry").mkdir()
+                with (
+                    patch.object(
+                        sys, "argv", ["repos azure", "clone", "--root", directory]
+                    ),
+                    patch(f"{__name__}.configure_auth"),
+                    patch(
+                        f"{__name__}.get_projects",
+                        return_value=[
+                            {"id": name, "name": name} for name in repos_by_project
+                        ],
+                    ),
+                    patch(
+                        f"{__name__}.get_repos",
+                        side_effect=lambda _id, name: [
+                            {"name": repo, "sshUrl": f"git@example.test:{name}/{repo}"}
+                            for repo in repos_by_project[name]
+                        ],
+                    ),
+                    patch(
+                        f"{__name__}.clone_or_update_repo", return_value=(True, "ok")
+                    ) as worker,
+                    patch(f"{__name__}.summarize"),
+                ):
+                    self.assertEqual(main(), 0)
+                self.assertEqual(
+                    [
+                        str(call.args[1].relative_to(root))
+                        for call in worker.call_args_list
+                    ],
+                    [
+                        "first/new",
+                        "second/retry",
+                        "first/odin-existing",
+                        "second/legacy",
+                    ],
+                )
+
+        def test_cli_log_format(self) -> None:
+            for terminal in (True, False):
+                with (
+                    self.subTest(terminal=terminal),
+                    patch.object(
+                        sys, "argv", ["repos azure", "clone", "--project", "missing"]
+                    ),
+                    patch(f"{__name__}.configure_auth"),
+                    patch(f"{__name__}.get_projects", return_value=[]),
+                    patch.object(sys, "stdout", io.StringIO()) as output,
+                    patch.object(output, "isatty", return_value=terminal),
+                    patch.dict(os.environ, {"NO_COLOR": ""}),
+                ):
+                    self.assertEqual(main(), 1)
+                    line = output.getvalue()
+                    self.assertIn("project_not_found", line)
+                    self.assertRegex(line, r"^(?:\x1b\[[\d;]*m)*\[")
+                    self.assertEqual("\x1b[" in line, terminal)
+
         def test_ssh_debug_preserves_output_and_ssh_command(self) -> None:
             result = (128, "refs", "Permission denied (publickey).")
             for enabled in (False, True):
@@ -1411,17 +1514,36 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                     self.assertEqual(
                         (proc.returncode, proc.stdout, proc.stderr), result
                     )
+                    env = run.call_args.kwargs["env"]
+                    self.assertEqual(env["GIT_TERMINAL_PROMPT"], "0")
+                    self.assertEqual(
+                        env["GIT_SSH_COMMAND"],
+                        "ssh -i /tmp/test-key -oBatchMode=yes"
+                        + (" -vvv" if enabled else ""),
+                    )
                     if enabled:
-                        self.assertEqual(
-                            run.call_args.kwargs["env"]["GIT_SSH_COMMAND"],
-                            "ssh -i /tmp/test-key -vvv",
-                        )
                         output.assert_called_once_with(result[2], file=sys.stderr)
                     else:
-                        self.assertIsNone(run.call_args.kwargs["env"])
                         output.assert_not_called()
             self.assertFalse(parse_args(["clone"]).ssh_debug)
             self.assertTrue(parse_args(["clone", "--ssh-debug"]).ssh_debug)
+
+        def test_batch_ssh_preserves_repo_git_config(self) -> None:
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                git = Git(root)
+                git.init()
+                git.config("core.sshCommand", "ssh -i /tmp/test-key")
+                with (
+                    patch.dict(os.environ, {"GIT_SSH_COMMAND": ""}),
+                    patch(f"{__name__}.SSH_DEBUG", False),
+                    patch(f"{__name__}.Git.execute", return_value=(128, "", "")) as run,
+                ):
+                    run_git(["fetch", "origin"], repo_path=root, capture=True)
+                    self.assertEqual(
+                        run.call_args.kwargs["env"]["GIT_SSH_COMMAND"],
+                        "ssh -i /tmp/test-key -oBatchMode=yes",
+                    )
 
         def test_workers_default_and_override(self) -> None:
             self.assertEqual(parse_args(["clone"]).workers, 4)
@@ -1530,7 +1652,13 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
         def test_git_uses_requested_timeout(self) -> None:
             with tempfile.TemporaryDirectory() as directory:
                 git = Path(directory) / "git"
-                git.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(2)\n")
+                git.write_text(
+                    f"#!{sys.executable}\n"
+                    "import sys, time\n"
+                    "if sys.argv[1] == 'config':\n"
+                    "    sys.exit(1)\n"
+                    "time.sleep(2)\n"
+                )
                 git.chmod(0o755)
                 with (
                     patch.dict(
@@ -1582,6 +1710,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
 def main() -> int:
     global SSH_DEBUG  # noqa: PLW0603 - shared CLI state is initialized at runtime
     args = parse_args()
+    configure_logging()
     if args.command == "test":
         return run_tests(args.verbose)
     SSH_DEBUG = getattr(args, "ssh_debug", False)
@@ -1629,6 +1758,8 @@ def sync_projects(
     total_repos = 0
     successes = 0
     failures: list[tuple[str, str]] = []
+    new_repo_groups: list[list[tuple[str, Path]]] = []
+    existing_repo_groups: list[list[tuple[str, Path]]] = []
 
     for project in projects:
         project_id = project["id"]
@@ -1643,50 +1774,49 @@ def sync_projects(
             )
             continue
 
-        repos = prioritize_repos(repos)
-
         total_repos += len(repos)
         project_dir = root / project_name
         project_dir.mkdir(parents=True, exist_ok=True)
 
-        tasks: list[tuple[str, Future[tuple[bool, str]]]] = []
-        with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            for repo in repos:
-                repo_name = repo["name"]
-                clone_url = select_clone_url(repo, args.protocol)
-                if not clone_url:
-                    logger.warning(
-                        "repo_skipped_no_clone_url",
-                        project_name=project_name,
-                        repo_name=repo_name,
-                    )
-                    failures.append((f"{project_name}/{repo_name}", "no clone url"))
-                    continue
-
-                repo_root = project_dir / repo_name
-                tasks.append(
-                    (
-                        f"{project_name}/{repo_name}",
-                        executor.submit(
-                            clone_or_update_repo,
-                            clone_url,
-                            repo_root,
-                            requested_branches,
-                            requested_tags,
-                            args.all_tags,
-                            args.worktrees,
-                            args.prune_worktrees,
-                            clone_timeout=args.clone_timeout,
-                            fetch_timeout=args.fetch_timeout,
-                            filter_refs=args.filter_refs,
-                        ),
-                    )
+        new_repos: list[tuple[str, Path]] = []
+        existing_repos: list[tuple[str, Path]] = []
+        for repo in prioritize_repos(repos):
+            repo_name = repo["name"]
+            clone_url = select_clone_url(repo, args.protocol)
+            if not clone_url:
+                logger.warning(
+                    "repo_skipped_no_clone_url",
+                    project_name=project_name,
+                    repo_name=repo_name,
                 )
+                failures.append((f"{project_name}/{repo_name}", "no clone url"))
+                continue
 
-            future_map: dict[Future[tuple[bool, str]], str] = {
-                future: repo_name for repo_name, future in tasks
+            repo_root = project_dir / repo_name
+            batch = existing_repos if has_local_repo(repo_root) else new_repos
+            batch.append((clone_url, repo_root))
+        new_repo_groups.append(new_repos)
+        existing_repo_groups.append(existing_repos)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as executor:
+        for batch in new_repo_groups + existing_repo_groups:
+            future_map = {
+                executor.submit(
+                    clone_or_update_repo,
+                    clone_url,
+                    repo_root,
+                    requested_branches,
+                    requested_tags,
+                    args.all_tags,
+                    args.worktrees,
+                    args.prune_worktrees,
+                    clone_timeout=args.clone_timeout,
+                    fetch_timeout=args.fetch_timeout,
+                    filter_refs=args.filter_refs,
+                ): f"{repo_root.parent.name}/{repo_root.name}"
+                for clone_url, repo_root in batch
             }
-            for task in as_completed(future_map.keys()):
+            for task in as_completed(future_map):
                 repo_name = future_map[task]
                 try:
                     ok, reason = task.result()

@@ -79,8 +79,8 @@ Set `NDTK_BITBUCKET_HOST` and `NDTK_AZURE_USERNAME` in the work profile's
 explicit username in a remote URL takes precedence over the Azure default.
 
 Use `repos azure clone --workers 8` to control parallel repository updates
-within each project. The default is one worker, processing repositories one at a
-time. The option requires a positive integer.
+within each project. The default is four workers. New repositories across all
+selected projects are cloned before existing repositories are updated.
 
 `repos azure` reads `~/.config/ndtk/azure.env` explicitly instead of loading a
 `.env` file from the current directory. If the work host has Azure settings or a
