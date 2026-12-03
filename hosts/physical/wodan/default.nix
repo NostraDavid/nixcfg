@@ -41,7 +41,22 @@
         }: {
           imports = [
             ./hardware-configuration.nix
-            (inputs.nixos-vex + "/modules")
+            ({
+              config,
+              lib,
+              pkgs,
+              ...
+            }:
+              import (inputs.nixos-vex + "/modules") {
+                inherit lib pkgs;
+                # VEX sees the Home Manager packages behind home-manager-path;
+                # this view does not add them to the actual system profile.
+                config = lib.recursiveUpdate config {
+                  environment.systemPackages =
+                    config.environment.systemPackages
+                    ++ lib.concatMap (user: user.home.packages) (lib.attrValues config.home-manager.users);
+                };
+              })
           ];
 
           nixosVex.strict = false;

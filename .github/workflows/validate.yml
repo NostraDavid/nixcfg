@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@v20
+      - name: Check Wodan VEX conditions
+        run: nix eval --impure --json --file checks/vex.nix
       - name: Enforce architecture and host policy
         run: |
           nix shell --inputs-from . nixpkgs#python3 nixpkgs#just --command just architecture-check
@@ -74,7 +76,6 @@ jobs:
               python3 checks/test-security-report.py
               python3 checks/test-security-intel.py
             '
-          nix eval --impure --json --file checks/vex.nix
       - name: Reject insecure package exceptions
         run: |
           if grep -R --include='*.nix' -n 'permittedInsecurePackages' .; then
@@ -92,9 +93,15 @@ jobs:
 
   security:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.WODAN_SECURITY_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Reclaim unused SDK space on the default GitHub-hosted runner
+        if: runner.environment == 'github-hosted' && !vars.WODAN_SECURITY_RUNNER
+        run: |
+          df -h /
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h /
       - uses: DeterminateSystems/nix-installer-action@v20
       - name: Generate raw and advisory Wodan security reports
         run: |
@@ -109,6 +116,9 @@ jobs:
             --command bash -e -c '
               just security-report wodan reports/security
             '
+      - name: Record remaining Nix store space
+        if: always()
+        run: df -h /nix/store || df -h /
       - name: Upload security reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -40,6 +40,7 @@ if tool == "nix":
     else:
         step, value = "conditions", {"no-user-mounts": False}
 elif tool == "sbomnix":
+    assert os.environ.get("_PYTHON_SYSCONFIGDATA_NAME") != ""
     assert "--buildtime" not in args
     assert args[0].startswith("path:" + os.environ["TEST_SNAPSHOT"])
     step = "sbom"
@@ -141,6 +142,7 @@ class SecurityReportTests(unittest.TestCase):
             "TEST_VEX": str(vex),
             "TEST_CALLS": str(self.root / "calls.jsonl"),
             "GITHUB_TOKEN": "fixture-token",
+            "_PYTHON_SYSCONFIGDATA_NAME": "",
             "GRYPE_VEX_DOCUMENTS": "must-not-leak.json",
             "GRYPE_ONLY_FIXED": "true",
         }
