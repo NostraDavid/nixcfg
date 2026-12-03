@@ -403,7 +403,7 @@ in {
 
       plasma-localerc.Formats = {
         LANG = "en_US.UTF-8";
-        LC_TIME = "en_DK.UTF-8";
+        LC_TIME = "sv_SE.UTF-8";
       };
     };
   };

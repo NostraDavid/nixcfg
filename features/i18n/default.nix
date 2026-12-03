@@ -8,6 +8,7 @@ _: {
           supportedLocales = [
             "nl_NL.UTF-8/UTF-8"
             "en_DK.UTF-8/UTF-8"
+            "sv_SE.UTF-8/UTF-8"
             "en_US.UTF-8/UTF-8"
             "en_US/ISO-8859-1"
           ];
@@ -37,8 +38,8 @@ _: {
             LC_PAPER = "nl_NL.UTF-8";
             # Telephone number format
             LC_TELEPHONE = "nl_NL.UTF-8";
-            # Date and time format (YYYY-MM-DD)
-            LC_TIME = "en_DK.UTF-8";
+            # Qt's Swedish short formats are yyyy-MM-dd and HH:mm.
+            LC_TIME = "sv_SE.UTF-8";
 
             LANGUAGE = "en_US.UTF-8";
           };
