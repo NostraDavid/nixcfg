@@ -22,6 +22,9 @@ browser history, extensions, or credentials are imported by activation.
 Playwright and Chrome DevTools MCP remain available for separate browser
 sessions.
 
+For native prompt queueing, choose **Settings → General → Follow-up behavior →
+Queue**. Use **Steer** next to a queued prompt to send it into the current turn.
+
 Use the Nix updater rather than accepting updates in the app. Linux disables
 Desktop's updater; the signed macOS bundle retains its built-in update check.
 
@@ -90,6 +93,10 @@ default model is unavailable; connect the provider or select another model with
 The retired v1 and work-proxy configurations have been removed. The workstation
 link selects the remaining personal configuration.
 
+V2 does not provide v1's LSP diagnostics or a Core `doom_loop` permission
+action. Its server API and plugin API have changed. Integrations outside this
+repository that call v1 endpoints must be updated separately.
+
 ## MCP servers
 
 The personal profile includes all seven servers declared in the active Codex
@@ -126,28 +133,6 @@ queued prompt. To steer a different prompt when the queue is visible, press
 This swaps two [terminal keybindings](https://opencode.ai/docs/cli/keybinds/),
 not the Desktop setting. Use **Ctrl+X**, then **Enter**, for shell input and
 local slash commands that cannot be queued.
-
-### Queue plugin
-
-The configuration pins
-[opencode-queue](https://github.com/mirsella/opencode-queue/tree/v2.0.2) to
-2.0.2, which requires OpenCode v2.0.27 or newer. OpenCode installs the npm
-plugin when it loads. Restart the background service and reopen the client after
-changing plugins.
-
-Use `/queue text` or `/q text` to queue input, `/queue:list` to inspect it, and
-`/queue:stop` or `/queue:start` to pause or resume replay. These commands manage
-the plugin's own queue, separate from the built-in prompt queue. Trailing
-`text /queue` syntax is not supported. The plugin stores its queue in OpenCode's
-user data directory; the repository does not manage that file.
-
-V2 still reads `~/.config/opencode/AGENTS.md` and the existing skills. Provider
-credentials are not changed or stored in the repository. The portable profiles
-keep their existing user configuration.
-
-V2 does not provide v1's LSP diagnostics or a Core `doom_loop` permission
-action. Its server API and plugin API have changed. Integrations outside this
-repository that call v1 endpoints must be updated separately.
 
 ## Activate and verify
 
