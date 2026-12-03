@@ -58,7 +58,18 @@
           ];
         };
       }
-      "org.kde.plasma.digitalclock"
+      {
+        digitalClock = {
+          date = {
+            enable = true;
+            format = "isoDate";
+          };
+          time = {
+            format = "24h";
+            showSeconds = "never";
+          };
+        };
+      }
       "org.kde.plasma.showdesktop"
     ];
   };
