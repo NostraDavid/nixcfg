@@ -8273,11 +8273,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 146,
+      "lines": 161,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "c56615e2eb94b80d5c9680fe30b88b336efb2f1dffa27a8f74251672841b9ccc",
+      "sha256": "8b4258c3c1e6fde458380fdfccdc8b5e535892769a892f219dd1de14c1c73dd8",
       "status": "used"
     },
     {
