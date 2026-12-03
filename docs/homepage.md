@@ -27,28 +27,31 @@ geen beheersleutel nodig.
 
 De groep Updates toont maximaal vijf recente berichten van `@thsottiaux` met
 `banked` of `reset` in de tekst. Alleen berichten in de actuele RSS-feed worden
-doorzocht; oudere treffers worden niet apart bewaard. De vaste bron is
-`https://nitter.meowing.monster/thsottiaux/rss`. De collector haalt die centraal
-iedere vijftien minuten op en bewaart alleen tekst, publicatietijd en veilige
-HTTPS-postlinks. De Nitter-links met `#m` blijven behouden; HTML uit de
-beschrijving wordt omgezet naar platte tekst. Homepage gebruikt zijn
-`customapi`-widget met een JSON dynamic list; deze functionaliteit is aanwezig
-in de gebruikte Homepage-versie 1.12.3.
+doorzocht; oudere treffers worden niet apart bewaard. De collector kiest bij
+iedere geplande controle willekeurig één van zeven geteste mirrors uit de
+[Nitter-statuslijst](https://status.d420.net/). De beheerder staat automatisch
+ophalen op deze zeven hosts toe. De lijst staat in
+`scripts/homepage-nitter-feed.py`. De kaart toont de laatst gekozen host onder
+**RSS-bron**. De kaartkop en het pictogram openen Tibo's profiel op die host.
+Een bericht opent op de mirror die het heeft geleverd. De links eindigen op
+`#m`. De collector zet HTML uit de beschrijving om naar platte tekst. Homepage
+gebruikt zijn `customapi`-widget met een JSON dynamic list; deze functionaliteit
+is aanwezig in de gebruikte Homepage-versie 1.12.3.
 
-De lokale API op `127.0.0.1:3002/posts.json` leest alleen de cache. Bij fouten
-blijven de laatste geldige berichten beschikbaar. De collector verdubbelt de
-wachttijd na opeenvolgende fouten vanaf vijftien minuten tot maximaal zes uur;
-een geslaagde ophaalactie zet de wachttijd terug op vijftien minuten. De JSON
-markeert een cache ouder dan vijftien minuten als `stale`. De lokale API is niet
-bereikbaar vanaf het netwerk.
+De kaart leest de lokale cache op `127.0.0.1:3002/posts.json` elke 30 seconden.
+Bij fouten blijven de laatste geldige berichten beschikbaar. De collector
+verdubbelt de wachttijd voor de hele lijst na opeenvolgende fouten vanaf
+vijftien minuten tot maximaal zes uur. Bij HTTP 429 heeft een geldige
+`Retry-After` voorrang. Een geslaagde ophaalactie zet de wachttijd terug op
+vijftien minuten. De JSON markeert een cache ouder dan vijftien minuten als
+`stale`. De lokale API is niet bereikbaar vanaf het netwerk.
 
-**Robots.txt-afweging:** de gebruikte Nitter-instantie antwoordt met
-`User-agent: *` en `Disallow: /`. Dit verbiedt geautomatiseerde toegang volgens
-de gepubliceerde robots-instructies. De gebruiker is hierover geïnformeerd en
-heeft expliciet om deze implementatie gevraagd. De collector vraagt uitsluitend
-deze publieke feed op, op lage frequentie, zonder poging om toegangscontroles of
-botbescherming te omzeilen. De instantie kan de feed of toegang op elk moment
-intrekken.
+De Twitter-kaart toont onder **Laatste feedcontrole** het resultaat van de
+laatste RSS-aanvraag. Bij een HTTP-fout zie je de ontvangen code, bijvoorbeeld
+`HTTP 429`. Een browsercontrole met status 200 verschijnt als
+`HTTP 200 · ongeldige RSS`. Bij een verbindingsfout zie je `Geen HTTP-antwoord`.
+Na een geslaagde controle verschijnt `RSS geldig`. Bij fouten behouden de
+berichten hun oorspronkelijke verversdatum.
 
 De Proxmox-widget toont CPU, geheugen en actieve VM's van POwerMonolith. Hij
 gebruikt `homepage@pve!dashboard` met uitsluitend `Sys.Audit` en `VM.Audit`.
