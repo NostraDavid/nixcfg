@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-# Recipe regression tests must never start a billable Codex session.
-export NIXCFG_CODEX_REVIEW=0
+# Recipe regression tests must never start an OpenCode review.
+export NIXCFG_OPENCODE_REVIEW=0
 
 repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 cd "${repo_root}"

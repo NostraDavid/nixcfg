@@ -10,7 +10,8 @@ logs=()
 trap 'rm -rf "$tmp" "${logs[@]}"' EXIT
 export REAL_JUST
 REAL_JUST=$(command -v just)
-export TRACE="$tmp/trace" PATH="$tmp/bin:$PATH" NIXCFG_CODEX_REVIEW=1 XDG_RUNTIME_DIR="$tmp/runtime"
+export TRACE="$tmp/trace" PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp/runtime"
+export NIXCFG_OPENCODE_BASE_URL=http://fixture.invalid NIXCFG_OPENCODE_MODEL=fixture NIXCFG_OPENCODE_REVIEW=1
 mkdir -p "$tmp/bin" "$tmp/runtime" "$tmp/repo/scripts" "$tmp/repo/pkgs/t3code"
 cd "$tmp/repo"
 cp "$repo/Justfile" .
@@ -64,13 +65,15 @@ if [[ $2 == t3code ]]; then
     esac
 fi
 EOF
-cat >"$tmp/bin/codex" <<'PY'
-#!/usr/bin/env python3
+cat >scripts/update-review-opencode.py <<'PY'
 import json, subprocess, sys, time
 from pathlib import Path
+assert len(sys.argv) == 2
+job = Path(sys.argv[1])
+assert Path.cwd() == job / "work" and not sys.stdin.isatty()
+fixture = Path(__file__).resolve().parents[2]
 prompt = sys.stdin.read()
-(Path(__file__).resolve().parents[1] / "codex-calls").open("a").write(prompt.splitlines()[0] + "\n")
-assert not sys.stdin.isatty() and 'approval_policy="never"' in sys.argv
+(fixture / "opencode-calls").open("a").write(prompt.splitlines()[0] + "\n")
 logs = Path(".git/update-logs")
 log = (logs / "output.log").read_text()
 assert "fixture-secret" not in log
@@ -87,7 +90,6 @@ if "Review this upgrade run" in prompt:
 scenario = Path("scenario").read_text().strip()
 if scenario == "timeout":
     import fcntl
-    job = Path.cwd().parent
     Path("pkgs/t3code/default.nix").write_text("would apply after silence\n")
     with (job / "process.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -96,9 +98,9 @@ if scenario == "timeout":
         print("about to fall silent", flush=True)
         child.wait()
 if scenario == "follow":
-    marker = f"review running {Path.cwd().parent.name}"
+    marker = f"review running {job.name}"
     print(marker, flush=True)
-    terminal = Path(__file__).resolve().parents[1] / "terminal.log"
+    terminal = fixture / "terminal.log"
     for _ in range(500):
         if marker in terminal.read_text(): break
         time.sleep(.01)
@@ -117,7 +119,7 @@ elif "original hash error" in log and scenario != "unresolved":
     outcome = "fixed"
 elif "original hash error" in log or "ran switch" in log and "ran gc-old" not in log:
     outcome = "unresolved"
-Path(sys.argv[sys.argv.index("--output-last-message")+1]).write_text(json.dumps({"outcome":outcome,"summary":"fixture"}))
+(job / "review.json").write_text(json.dumps({"outcome": outcome, "summary": "fixture"}))
 PY
 chmod +x "$tmp/bin/"* scripts/local-package-maint.sh
 git init -q
@@ -141,38 +143,41 @@ done
 run_recipe() {
     status=0
     "$REAL_JUST" "$@" >"$tmp/terminal.log" 2>&1 || status=$?
-    mapfile -t jobs < <(sed -nE 's,^Codex: (/tmp/just-fix\.[a-zA-Z0-9_]+)/status$,\1,p' "$tmp/terminal.log")
+    mapfile -t jobs < <(sed -nE 's,^OpenCode: (/tmp/just-fix\.[a-zA-Z0-9_]+)/status$,\1,p' "$tmp/terminal.log")
     logs+=("${jobs[@]}")
 }
 : >"$TRACE"
 RUN_ONLY_TOKEN=transient-upgrade-secret run_recipe upgrade
-[[ $status == 1 && ! -e "$tmp/codex-calls" ]]
+[[ $status == 1 && ! -e "$tmp/opencode-calls" ]]
 [[ $(cat "$TRACE") == $'sudo -v\nupdate\nok\nt3code' ]]
 rg -q '^real[[:space:]]' "$tmp/terminal.log"
 git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/other" HEAD
 if (cd "$tmp/other" && "$REAL_JUST" fix) >"$tmp/terminal.log" 2>&1; then exit 1; fi
 rg -q 'No completed upgrade' "$tmp/terminal.log"
+NIXCFG_OPENCODE_MODEL='' run_recipe fix
+[[ $status != 0 && ! -e "$tmp/opencode-calls" ]]
+rg -q 'NIXCFG_OPENCODE_BASE_URL and NIXCFG_OPENCODE_MODEL' "$tmp/terminal.log"
 run_recipe fix
 [[ $status == 0 && $(cat pkgs/t3code/default.nix) == fixed ]]
-rg -q '^Codex applied:' "$tmp/terminal.log"
+rg -q '^OpenCode applied:' "$tmp/terminal.log"
 [[ $(cat "$TRACE") == $'sudo -v\nupdate\nok\nt3code' ]]
 
 : >"$TRACE"
 run_recipe upgrade
-[[ $status == 0 && $(wc -l <"$tmp/codex-calls") == 1 ]]
+[[ $status == 0 && $(wc -l <"$tmp/opencode-calls") == 1 ]]
 [[ $(cat "$TRACE") == $'sudo -v\nupdate\nok\nt3code\nswitch\ncachix-push-all\ngc-old' ]]
 run_recipe fix
 [[ $status == 0 ]]
-rg -q '^Codex clean:' "$tmp/terminal.log"
+rg -q '^OpenCode clean:' "$tmp/terminal.log"
 
 : >"$TRACE"
 FAIL_STAGE=switch run_recipe upgrade
-[[ $status == 29 && $(wc -l <"$tmp/codex-calls") == 2 ]]
+[[ $status == 29 && $(wc -l <"$tmp/opencode-calls") == 2 ]]
 [[ $(tail -n1 "$TRACE") == switch ]]
 run_recipe fix
 [[ $status == 1 ]]
-rg -q '^Codex unresolved:' "$tmp/terminal.log"
-rg -q 'Review this upgrade run \(exit 29\)' "$tmp/codex-calls"
+rg -q '^OpenCode unresolved:' "$tmp/terminal.log"
+rg -q 'Review this upgrade run \(exit 29\)' "$tmp/opencode-calls"
 
 # A manual edit between the upgrade and the fix must survive the review.
 echo broken >pkgs/t3code/default.nix
@@ -181,7 +186,7 @@ run_recipe upgrade
 echo 'my manual edit' >pkgs/t3code/default.nix
 run_recipe fix
 [[ $status == 1 && $(cat pkgs/t3code/default.nix) == 'my manual edit' ]]
-rg -q '^Codex conflict:' "$tmp/terminal.log"
+rg -q '^OpenCode conflict:' "$tmp/terminal.log"
 
 echo broken >flake.nix
 : >"$TRACE"
@@ -203,11 +208,11 @@ for recipe in update pkgs fix; do
         args=(fix)
     fi
     NIXCFG_REVIEW_WAIT_SECONDS=1 "$REAL_JUST" "${args[@]}" >"$tmp/terminal.log" 2>&1
-    mapfile -t jobs < <(sed -nE 's,^Codex: (/tmp/just-(pkgs|update|fix)\.[a-zA-Z0-9_]+)/status$,\1,p' "$tmp/terminal.log")
+    mapfile -t jobs < <(sed -nE 's,^OpenCode: (/tmp/just-(pkgs|update|fix)\.[a-zA-Z0-9_]+)/status$,\1,p' "$tmp/terminal.log")
     logs+=("${jobs[@]}")
     [[ $(rg -c '^review running ' "$tmp/terminal.log") == 1 ]]
     [[ $(rg -c '^review finishing$' "$tmp/terminal.log") == 1 ]]
-    [[ $(rg -c '^Codex clean: fixture$' "$tmp/terminal.log") == 1 ]]
+    [[ $(rg -c '^OpenCode clean: fixture$' "$tmp/terminal.log") == 1 ]]
 done
 
 echo timeout >scenario
@@ -226,7 +231,7 @@ for recipe in update pkgs fix; do
     fi
     status=0
     output=$(NIXCFG_REVIEW_WAIT_SECONDS=1 "$REAL_JUST" "${args[@]}" 2>&1) || status=$?
-    job=$(sed -nE 's,^Codex: (/tmp/just-(pkgs|update|fix)\.[a-zA-Z0-9_]+)/status$,\1,p' <<<"$output")
+    job=$(sed -nE 's,^OpenCode: (/tmp/just-(pkgs|update|fix)\.[a-zA-Z0-9_]+)/status$,\1,p' <<<"$output")
     [[ -d "$job" ]]
     logs+=("$job")
     [[ $status == "$expected_status" && $output == *"about to fall silent"* && $output == *"No review output for 1s"* ]]

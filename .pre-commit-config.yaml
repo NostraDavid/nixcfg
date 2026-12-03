@@ -131,14 +131,14 @@ repos:
         name: check background update review and conflict handling
         entry: python3 checks/test-update-review.py
         language: system
-        files: '^(scripts/update-review\.py|checks/test-update-review\.py|just/packages\.just)$'
+        files: '^(scripts/update-review(-opencode)?\.py|checks/test-update-review\.py|just/packages\.just)$'
         pass_filenames: false
 
       - id: check-upgrade
         name: check upgrade logging and on-demand fixes
         entry: bash checks/test-upgrade.sh
         language: system
-        files: '^(just/(maintenance|nixos|packages)\.just|scripts/update-review\.py|checks/test-upgrade\.sh)$'
+        files: '^(just/(maintenance|nixos|packages)\.just|scripts/update-review(-opencode)?\.py|checks/test-upgrade\.sh)$'
         pass_filenames: false
 
       - id: check-release-updaters
