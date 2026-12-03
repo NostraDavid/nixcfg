@@ -6,15 +6,15 @@
   undmg,
 }: let
   pname = "opencode-desktop";
-  version = "2.4.2";
+  version = "2.4.4";
   assets = {
     x86_64-linux = {
       file = "opencode-desktop-linux-x86_64.AppImage";
-      hash = "sha256-tCwjhIe90I7lUdCAU+alp2W9e+xl98qJn+xmRkvQ+ys=";
+      hash = "sha256-681Bs+n5MeaCQrnrhw/x1YiDAVuLDOGLOfdnpuFwmYE=";
     };
     aarch64-darwin = {
       file = "opencode-desktop-mac-arm64.dmg";
-      hash = "sha256-571KtQ1chw5e7F8NV+/+6UrlTg92rIZQLyDtQf8+Oac=";
+      hash = "sha256-XEGCfCDb0zB70KGrYX1WXU7E6dF69d/0Smnabcx3yj4=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
