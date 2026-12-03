@@ -154,13 +154,37 @@ The advisory Grype scan has no vulnerability severity gate. A successful
 advisory scan cannot override any raw failure. Failed VEX conditions omit
 statements; they do not require you to change the host configuration.
 
+If the manifest stops at `system`, no scan took place. Inspect
+`system.stderr.log`. The Wodan runtime closure alone measured 50 GiB in December
+2026; a cold build also needs space for build inputs and temporary files. The
+security job removes unused preinstalled SDKs on its default GitHub-hosted
+runner and logs free space. If this is still insufficient, set the repository
+Actions variable `WODAN_SECURITY_RUNNER` to the label of a provisioned, larger
+GitHub-hosted Linux x86_64 runner. SDK cleanup is skipped on a custom label. Do
+not substitute a smaller host profile: its SBOM would describe a different
+system.
+
 ## Review suppressions
+
+From a run directory with both validated Grype reports, list the findings
+ignored by the advisory scan together with their package and applied rule:
+
+```bash
+jq -c '.ignoredMatches[]? | {cve: .vulnerability.id, package: .artifact.purl, rules: .appliedIgnoreRules}' grype.advisory.json
+```
 
 For a finding in `ignoredMatches`, identify the matching upstream statement and
 read its supporting sources. Verify the package, version, source, patches, build
 options, and relevant host configuration. Record whether the justification holds
 for the exact system path in the report. A package name and version alone do not
 establish that a custom package includes an upstream patch.
+
+For example, Wodan installs the full BusyBox via Home Manager, including
+`netstat` and `tar`. The upstream baseline assumes those applets are absent. On
+Wodan, `no-full-busybox` must be false: its declarations for `CVE-2024-58251`
+and `CVE-2025-46394` belong in `vex.dropped.json`, not in the generated feed.
+Omitting these declarations leaves the findings open for review; it does not
+assert that the host is vulnerable.
 
 The pinned [nixos-vex project](https://github.com/datosh/nixos-vex) targets an
 x86_64 `nixos-unstable` baseline. This repository uses NixOS 26.05 and custom
@@ -194,8 +218,9 @@ just security-report wodan
 ```
 
 The conditional regression uses a synthetic feed and toggles removable-media
-support in an evaluated test configuration. It does not change the running host.
-It verifies that a statement is retained only while its condition holds.
+support. It also checks the real feed with and without Wodan's Home Manager
+packages: the two BusyBox declarations must move between the generated feed and
+the dropped list. Neither evaluation changes the running host.
 
 This workflow follows
 [The Unreasonable Effectiveness of VEX in NixOS](https://blog.kammel.dev/post/nixos_vex/).

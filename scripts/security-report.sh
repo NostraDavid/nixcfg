@@ -10,6 +10,8 @@ host="$2"
 repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 # shellcheck source=scripts/github-auth.sh
 source "${repo_root}/scripts/github-auth.sh"
+# An empty Nix shell override makes sbomnix's Python try to import module "".
+if [[ -z "${_PYTHON_SYSCONFIGDATA_NAME:-}" ]]; then unset _PYTHON_SYSCONFIGDATA_NAME; fi
 
 mkdir -p "$3/$host"
 report_dir="$(mktemp -d "$3/$host/run.XXXXXXXX")"
