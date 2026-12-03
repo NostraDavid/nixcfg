@@ -87,7 +87,15 @@ let
   stable = flake.nixosConfigurations.wodan.pkgs;
   installed = map (p: p.outPath) wodan.home.packages;
 in {
-  synologyDrive = assert builtins.elem (unstableFor "x86_64-linux").synology-drive-client.outPath installed; true;
+  synologyDrive = let
+    package = (unstableFor "x86_64-linux").synology-drive-client;
+  in
+    assert lib.all (name: let
+      home = flake.nixosConfigurations.${name}.config.home-manager.users.david;
+    in
+      builtins.elem package home.home.packages
+      && home.xdg.configFile."autostart/synology-drive-autostart.desktop".source
+      == "${package}/opt/Synology/SynologyDrive/synology-drive-autostart") ["wodan" "donar" "frigg"]; true;
   ompAllHomes = let
     workLoki =
       (flake.lib.mkLoki {
