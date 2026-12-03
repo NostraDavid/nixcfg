@@ -8,26 +8,22 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "cli-microsoft365";
-  version = "12.0.0";
+  version = "12.1.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@pnp/cli-microsoft365/-/cli-microsoft365-${finalAttrs.version}.tgz";
-    hash = "sha256-j5bVytavBeuMD1vIW3+cQ6jN5aCRLxP0W2uafyH7iNQ=";
+    hash = "sha256-6JybKJ14mwCVL+8kLCUxWhe8i5vh0qLSodoXoMOGHhw=";
   };
   sourceRoot = "package";
 
-  # Upstream omits registry URLs from its shrinkwrap. Use a normalized lockfile
-  # so Nix can fetch every dependency reproducibly.
+  # Use the release's shrinkwrap with missing registry URLs and integrity
+  # hashes filled in, without changing its dependency versions.
   postPatch = ''
-    substituteInPlace package.json \
-      --replace-fail '"follow-redirects": "1.16.0"' '"follow-redirects": "1.16.1"' \
-      --replace-fail '"serialize-javascript": "7.0.5"' '"serialize-javascript": "7.1.4"' \
-      --replace-fail '"adaptive-expressions": {' '"@actions/http-client": {"undici": "6.29.1"}, "adaptive-expressions": {'
-    cp ${./package-lock.json} package-lock.json
+    install -m 0644 ${./package-lock.json} package-lock.json
     rm npm-shrinkwrap.json
   '';
 
-  npmDepsHash = "sha256-Hv6F1E3ZpRNdNiPmMUsmKqZBACMTEMYsBsQBaeYO3R4=";
+  npmDepsHash = "sha256-msFABpRNp83GgS5b4kpWwuba7w5zpcdU2LEZhIGvtX8=";
   npmConfigProduction = true;
   npmFlags = ["--omit=dev"];
   nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [pkg-config];
