@@ -17,4 +17,6 @@
     unstable.synology-drive-client # Synology Drive client
     stable.wireguard-tools # self-hosted VPN
   ];
+
+  xdg.configFile."autostart/synology-drive-autostart.desktop".source = "${unstable.synology-drive-client}/opt/Synology/SynologyDrive/synology-drive-autostart";
 }
