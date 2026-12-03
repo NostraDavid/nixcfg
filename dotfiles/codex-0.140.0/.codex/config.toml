@@ -494,3 +494,12 @@ trust_level = "trusted"
 
 [projects."/home/david/dev/NostraDavid/ctb/sqlite-to-postgres"]
 trust_level = "trusted"
+
+[projects."/home/david/dev/t-Bataafsche-Broederschap/batavianbrotherhood.com"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/t-Bataafsche-Broederschap/bb"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/NostraDavid/videos"]
+trust_level = "trusted"
