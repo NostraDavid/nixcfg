@@ -26,6 +26,7 @@ ambient-suggestions-enabled = true
 conversationDetailMode = "STEPS_PROSE"
 keepRemoteControlAwakeWhilePluggedIn = true
 migratedFollowUpQueueToSteer = true
+followUpQueueMode = "queue"
 
 [features]
 apps = false
