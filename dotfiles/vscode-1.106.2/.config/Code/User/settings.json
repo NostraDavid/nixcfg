@@ -167,12 +167,14 @@
   "dprint.path": "~/.local/bin/dprint",
   "dprint.useGlobalConfig": true,
   "editor.aiStats.enabled": true,
+  "editor.allowVariableFontsInAccessibilityMode": true,
   "editor.bracketPairColorization.enabled": true,
   "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
   "editor.codeLensFontFamily": "'Iosevka Nerd Font', 'JetBrainsMono NF', monospace",
   "editor.cursorBlinking": "smooth",
   "editor.cursorSmoothCaretAnimation": "on",
   "editor.cursorStyle": "block",
+  "editor.experimentalGpuAcceleration": "on",
   "editor.fontFamily": "'IoskeleyMono Nerd Font Mono', 'Iosevka Nerd Font Mono', 'JetBrainsMono NF', monospace",
   "editor.fontLigatures": true,
   "editor.inlayHints.enabled": "offUnlessPressed",
@@ -192,6 +194,7 @@
   "editor.stickyScroll.enabled": true,
   "editor.suggestSelection": "first",
   "editor.tabSize": 2,
+  "editor.textMateWebAssembly": true,
   "editor.useTabStops": false,
   "evenBetterToml.formatter.alignComments": true,
   "evenBetterToml.formatter.alignEntries": false,
@@ -402,6 +405,7 @@
   "security.workspace.trust.untrustedFiles": "open",
   "shfmt.executablePath": "shfmt",
   "stylua.targetReleaseVersion": "latest",
+  "svelte.enable-ts-plugin": true,
   "terminal.external.linuxExec": "ghostty",
   "terminal.integrated.commandsToSkipShell": [
     "-workbench.action.quickOpen",
@@ -543,7 +547,5 @@
     "**/dbt_project.yaml"
   ],
   "yaml.maxItemsComputed": 10000,
-  "zig.zls.enabled": "on",
-  "svelte.enable-ts-plugin": true,
-  "editor.allowVariableFontsInAccessibilityMode": true
+  "zig.zls.enabled": "on"
 }
