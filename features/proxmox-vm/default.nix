@@ -1,5 +1,22 @@
-_: {
+{den, ...}: {
+  den.aspects.proxmox-zswap.nixos = {pkgs, ...}: {
+    boot.zswap.enable = true;
+    boot.kernelModules = ["loop"];
+    swapDevices = [
+      {
+        device = "/var/lib/swapfile";
+        size = 1024;
+        randomEncryption.enable = true;
+      }
+    ];
+    # A file-backed dm-crypt mapping can reach udev before mkswap writes the signature.
+    systemd.services.mkswap-var-lib-swapfile.postStart = ''
+      ${pkgs.systemd}/bin/udevadm trigger --action=change /dev/mapper/var-lib-swapfile
+    '';
+  };
+
   den.aspects.proxmox-vm = {
+    includes = [den.aspects.proxmox-zswap];
     nixos.imports = [
       ({
         lib,
