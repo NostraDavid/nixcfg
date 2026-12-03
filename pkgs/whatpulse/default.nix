@@ -4,13 +4,13 @@
   lib,
 }: let
   pname = "whatpulse";
-  version = "7.0.1";
+  version = "7.0.2";
 
   src = fetchurl {
     # WhatPulse does not expose a stable Linux release URL on /downloads; pin the
     # versioned AppImage URL from https://whatpulse.org/releasenotes instead.
     url = "https://releases-dev.whatpulse.org/${version}/linux/whatpulse-linux-${version}_amd64.AppImage";
-    hash = "sha256-cn55n97RMDk0kbCiV7/v61qBJcy0k/ecc1q4ZDWaAIY=";
+    hash = "sha256-iVkgFGukFPuVkIJcC3zIIzS3utLGARl3J+YfKPvoOhI=";
   };
 
   appimageContents = appimageTools.extractType2 {
