@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+import secrets
 import sys
 import tempfile
 import threading
@@ -21,10 +22,18 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import BinaryIO, override
 from urllib.parse import urlsplit, urlunsplit
 
-FEED_URL = "https://nitter.meowing.monster/thsottiaux/rss"
-INSTANCE_HOST = "nitter.meowing.monster"
+INSTANCE_HOSTS = (
+    "xitter.cf",
+    "nitter.gq",
+    "nitter.cf",
+    "xitter.gq",
+    "teapaw.org",
+    "teapawt.net",
+    "teapawt.org",
+)
 HANDLE = "thsottiaux"
 REFRESH_SECONDS = 15 * 60
 MAX_BACKOFF_SECONDS = 6 * 60 * 60
@@ -70,20 +79,22 @@ def plain_text(value: str) -> str:
     return text
 
 
-def post_url(value: str) -> str:
+def post_url(value: str, host: str) -> str | None:
     parsed = urlsplit(value.strip())
-    match = re.fullmatch(rf"/{HANDLE}/status/(\d+)", parsed.path)
+    match = re.fullmatch(r"/([a-zA-Z0-9_]+)/status/([0-9]+)", parsed.path)
     if (
         parsed.scheme not in {"http", "https"}
-        or parsed.netloc.lower() != INSTANCE_HOST
+        or parsed.netloc.lower() != host
         or parsed.query
         or not match
     ):
         raise ValueError("Invalid post link in feed")
-    return urlunsplit(("https", INSTANCE_HOST, parsed.path, "", "m"))
+    if match[1].lower() != HANDLE:
+        return None  # The timeline can include reposts by other accounts.
+    return urlunsplit(("https", host, f"/{HANDLE}/status/{match[2]}", "", "m"))
 
 
-def parse_feed(payload: bytes) -> list[dict[str, str]]:
+def parse_feed(payload: bytes, host: str) -> list[dict[str, str]]:
     if re.search(rb"<!DOCTYPE|<!ENTITY", payload, re.IGNORECASE):
         raise ValueError("RSS feed must not contain a DTD or entity declaration")
     root = ET.fromstring(payload)  # noqa: S314 -- DTD/entities are rejected and input is size-limited.
@@ -96,13 +107,18 @@ def parse_feed(payload: bytes) -> list[dict[str, str]]:
     profile = urlsplit(channel.findtext("link", ""))
     if (
         f"@{HANDLE}" not in title
-        or profile.netloc.lower() != INSTANCE_HOST
+        or profile.netloc.lower() != host
         or profile.path.rstrip("/") != f"/{HANDLE}"
     ):
         raise ValueError("RSS feed is not for the configured account")
 
     posts = []
+    has_own_items = False
     for item in channel.findall("item"):
+        url = post_url(item.findtext("link", ""), host)
+        if url is None:
+            continue
+        has_own_items = True
         description = item.findtext("description", "")
         text = plain_text(description) or plain_text(item.findtext("title", ""))
         pub_date = email.utils.parsedate_to_datetime(item.findtext("pubDate", ""))
@@ -112,13 +128,13 @@ def parse_feed(payload: bytes) -> list[dict[str, str]]:
         if text:
             posts.append(
                 {
-                    "id": urlsplit(item.findtext("link", "")).path.rsplit("/", 1)[-1],
+                    "id": urlsplit(url).path.rsplit("/", 1)[-1],
                     "text": text,
                     "published": published,
-                    "url": post_url(item.findtext("link", "")),
+                    "url": url,
                 }
             )
-    if channel.findall("item") and not posts:
+    if has_own_items and not posts:
         raise ValueError("RSS feed has no valid posts")
     posts = [
         post
@@ -128,24 +144,51 @@ def parse_feed(payload: bytes) -> list[dict[str, str]]:
     return sorted(posts, key=lambda post: post["published"], reverse=True)[:5]
 
 
-def fetch_feed() -> list[dict[str, str]]:
+class FeedResponseError(ValueError):
+    """A fixed diagnostic for an HTTP response without usable feed data."""
+
+
+class SameInstanceRedirect(urllib.request.HTTPRedirectHandler):
+    @override
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: BinaryIO,
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        destination = urlsplit(newurl)
+        if (
+            destination.scheme != "https"
+            or destination.netloc.lower() != req.host.lower()
+        ):
+            raise FeedResponseError(f"HTTP {code} · ongeldige doorverwijzing")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_feed(host: str) -> list[dict[str, str]]:
     request = urllib.request.Request(
-        FEED_URL,
+        f"https://{host}/{HANDLE}/rss",
         headers={
             "Accept": "application/rss+xml, application/xml;q=0.9",
             "User-Agent": "PowerLAN-Homepage-Nitter-Feed/1.0",
         },
     )
-    with urllib.request.urlopen(  # noqa: S310 -- Fixed public RSS URL; final host is checked below.
-        request, timeout=FETCH_TIMEOUT_SECONDS
-    ) as response:
-        final_url = urlsplit(response.geturl())
-        if final_url.scheme != "https" or final_url.netloc.lower() != INSTANCE_HOST:
-            raise ValueError("Feed redirected outside the configured Nitter instance")
-        payload = response.read(MAX_FEED_BYTES + 1)
+    opener = urllib.request.build_opener(SameInstanceRedirect)
+    with opener.open(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+        status = f"HTTP {response.status}"
+        try:
+            payload = response.read(MAX_FEED_BYTES + 1)
+        except (OSError, http.client.HTTPException) as error:
+            raise FeedResponseError(f"{status} · leesfout") from error
     if len(payload) > MAX_FEED_BYTES:
-        raise ValueError("RSS feed exceeds the size limit")
-    return parse_feed(payload)
+        raise FeedResponseError(f"{status} · feed te groot")
+    try:
+        return parse_feed(payload, host)
+    except (ValueError, TypeError, ET.ParseError) as error:
+        raise FeedResponseError(f"{status} · ongeldige RSS") from error
 
 
 def iso_time(timestamp: float) -> str:
@@ -154,6 +197,7 @@ def iso_time(timestamp: float) -> str:
 
 def empty_state() -> dict[str, object]:
     return {
+        "instance": None,
         "items": [],
         "fetchedAt": None,
         "lastAttemptAt": None,
@@ -193,8 +237,22 @@ class FeedCache:
             value = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(value, dict) or not isinstance(value.get("items"), list):
                 raise TypeError("Invalid feed cache")
+            if value.get("instance") not in INSTANCE_HOSTS:
+                # Move the old single-instance cache to a working mirror.
+                host = INSTANCE_HOSTS[0]
+                for item in value["items"]:
+                    item["url"] = post_url(
+                        f"https://{host}/{HANDLE}/status/{item['id']}", host
+                    )
+                value.pop("source", None)
+                value.update(
+                    instance=None,
+                    sourceStatus="Onbekend",
+                    failures=0,
+                    nextAttemptAt=0,
+                )
             self.state = value
-        except (OSError, TypeError, ValueError):
+        except (OSError, KeyError, TypeError, ValueError):
             self.state = empty_state()
 
     def snapshot(self) -> dict[str, object]:
@@ -224,12 +282,13 @@ class FeedCache:
 
     def refresh(
         self,
-        fetch: Callable[[], list[dict[str, str]]] = fetch_feed,
+        fetch: Callable[[str], list[dict[str, str]]] = fetch_feed,
         now: float | None = None,
     ) -> bool:
         now = time.time() if now is None else now
+        host = secrets.choice(INSTANCE_HOSTS)
         try:
-            items = fetch()
+            items = fetch(host)
         except (
             OSError,
             ValueError,
@@ -238,12 +297,20 @@ class FeedCache:
             http.client.HTTPException,
             urllib.error.URLError,
         ) as error:
+            if isinstance(error, urllib.error.HTTPError):
+                source_status = f"HTTP {error.code}"
+            elif isinstance(error, FeedResponseError):
+                source_status = str(error)
+            else:
+                source_status = "Geen HTTP-antwoord"
             with self.lock:
                 failures = int(self.state.get("failures", 0)) + 1
                 delay = retry_after_seconds(error, now)
                 if delay is None:
                     delay = retry_delay(failures)
                 self.state = self.state | {
+                    "instance": host,
+                    "sourceStatus": source_status,
                     "lastAttemptAt": iso_time(now),
                     "failures": failures,
                     "nextAttemptAt": now + delay,
@@ -256,7 +323,7 @@ class FeedCache:
                         file=sys.stderr,
                     )
             print(
-                f"Nitter feed refresh failed ({type(error).__name__}); retry in {delay}s",
+                f"Nitter feed refresh failed on {host} ({source_status}); retry in {delay}s",
                 file=sys.stderr,
                 flush=True,
             )
@@ -264,6 +331,8 @@ class FeedCache:
 
         with self.lock:
             self.state = {
+                "instance": host,
+                "sourceStatus": "RSS geldig",
                 "items": items[:5],
                 "fetchedAt": iso_time(now),
                 "lastAttemptAt": iso_time(now),
@@ -292,6 +361,8 @@ class FeedCache:
             "items": state["items"],
             "updatedAt": fetched_at,
             "status": "stale" if stale else "ok",
+            "sourceStatus": state.get("sourceStatus", "Onbekend"),
+            "instance": state.get("instance") or "Onbekend",
         }
 
 

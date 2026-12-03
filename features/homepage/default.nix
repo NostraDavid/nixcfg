@@ -1,6 +1,11 @@
 _: {
   den.aspects.homepage.nixos = {pkgs, ...}: let
     nextcloudUrl = "https://${(pkgs.lib.importJSON ../../infra/network/nextcloud.json).hostName}";
+    feedWidget = {
+      type = "customapi";
+      url = "http://127.0.0.1:3002/posts.json";
+      refreshInterval = 30000;
+    };
     health = mappings: {
       type = "customapi";
       url = "http://127.0.0.1:3001/status.json";
@@ -25,7 +30,7 @@ _: {
       listenPort = 3000;
       allowedHosts = "home.powerlan.empire,localhost:3000,127.0.0.1:3000";
       customCSS = builtins.readFile ./custom.css;
-      customJS = builtins.readFile ./rfc3339-clock.js;
+      customJS = builtins.readFile ./rfc3339-clock.js + "\n" + builtins.readFile ./twitter-profile.js;
       settings = {
         title = "PowerLAN";
         description = "Diensten en beheer van PowerLAN";
@@ -330,25 +335,39 @@ _: {
           Updates = [
             {
               "Twitter / X · Tibo (@thsottiaux)" = {
+                id = "twitter-updates";
                 icon = "/icons/x.svg";
-                href = "https://nitter.meowing.monster/thsottiaux/";
+                href = "https://xitter.cf/thsottiaux/";
                 description = "Banked of reset · feed lokaal ververst om de 15 minuten";
-                widget = {
-                  type = "customapi";
-                  url = "http://127.0.0.1:3002/posts.json";
-                  refreshInterval = 900000;
-                  display = "dynamic-list";
-                  mappings = {
-                    items = "items";
-                    name = "text";
-                    label = "published";
-                    limit = 5;
-                    format = "relativeDate";
-                    locale = "nl";
-                    style = "short";
-                    target = "{url}";
-                  };
-                };
+                widgets = [
+                  (feedWidget
+                    // {
+                      mappings = [
+                        {
+                          field = "sourceStatus";
+                          label = "Laatste feedcontrole";
+                        }
+                        {
+                          field = "instance";
+                          label = "RSS-bron";
+                        }
+                      ];
+                    })
+                  (feedWidget
+                    // {
+                      display = "dynamic-list";
+                      mappings = {
+                        items = "items";
+                        name = "text";
+                        label = "published";
+                        limit = 5;
+                        format = "relativeDate";
+                        locale = "nl";
+                        style = "short";
+                        target = "{url}";
+                      };
+                    })
+                ];
               };
             }
           ];
