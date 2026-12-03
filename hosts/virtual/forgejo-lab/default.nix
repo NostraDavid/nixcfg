@@ -15,6 +15,7 @@ in {
   den.aspects.host-forgejo-lab = {
     includes = with den.aspects; [
       forgejo
+      proxmox-zswap
       server-locale
       server-nix
     ];
