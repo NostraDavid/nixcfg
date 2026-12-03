@@ -67,3 +67,67 @@ diff -ruN a/tests/test_restful.py b/tests/test_restful.py
          self.assertIsNotNone(pid_cors)
  
      def test_051_cors_credentials_disabled_for_wildcard_in_list(self):
+diff --git a/tests/test_xmlrpc.py b/tests/test_xmlrpc.py
+--- a/tests/test_xmlrpc.py
++++ b/tests/test_xmlrpc.py
+@@ -43,6 +43,27 @@ class TestGlancesXmlrpc(unittest.TestCase):
+     def setUp(self):
+         print('\n' + '=' * 78)
+
++    def wait_for_xmlrpc(self, server, url):
++        # The socket is listening before Glances finishes its initial stats scan.
++        deadline = time.monotonic() + 60
++        while time.monotonic() < deadline:
++            if server.poll() is not None:
++                self.fail(f"Glances XML-RPC server at {url} exited with code {server.returncode}")
++            try:
++                response = requests.post(
++                    url,
++                    data=XMLRPC_BODY,
++                    headers={'Content-Type': 'text/plain'},
++                    timeout=1,
++                )
++            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
++                time.sleep(0.1)
++                continue
++            self.assertEqual(response.status_code, 200)
++            self.assertIn('<params>', response.text)
++            return
++        self.fail(f"Glances XML-RPC server at {url} did not respond within 60 seconds")
++
+     def post(self, host_header):
+         """POST an XML-RPC call with a specific Host header (default server)."""
+         return requests.post(
+@@ -69,9 +90,7 @@ class TestGlancesXmlrpc(unittest.TestCase):
+         cmdline += f" -m glances -B 127.0.0.1 -s -p {SERVER_PORT} --disable-autodiscover -C ./conf/glances.conf"
+         print(f"Run: {cmdline}")
+         pid = subprocess.Popen(shlex.split(cmdline))
+-        print("Wait 5 seconds for server start...")
+-        time.sleep(5)
+-        self.assertIsNotNone(pid)
++        self.wait_for_xmlrpc(pid, URL)
+
+     def test_001_default_accepts_any_host(self):
+         """Without xmlrpc_allowed_hosts set, any Host header is accepted."""
+@@ -92,9 +111,7 @@ class TestGlancesXmlrpc(unittest.TestCase):
+         )
+         print(f"Run: {cmdline}")
+         pid_secure = subprocess.Popen(shlex.split(cmdline))
+-        print("Wait 5 seconds for server start...")
+-        time.sleep(5)
+-        self.assertIsNotNone(pid_secure)
++        self.wait_for_xmlrpc(pid_secure, SECURE_URL)
+
+     def test_011_secure_rejects_spoofed_host(self):
+         """With xmlrpc_allowed_hosts=127.0.0.1, Host: attacker.example.com -> 400."""
+@@ -155,9 +172,7 @@ class TestGlancesXmlrpc(unittest.TestCase):
+         )
+         print(f"Run: {cmdline}")
+         pid_cors = subprocess.Popen(shlex.split(cmdline))
+-        print("Wait 5 seconds for server start...")
+-        time.sleep(5)
+-        self.assertIsNotNone(pid_cors)
++        self.wait_for_xmlrpc(pid_cors, CORS_URL)
+
+     def test_031_cors_reflects_first_allowed_origin(self):
+         """Multi-origin allowlist reflects a matching Origin, with Vary: Origin."""
