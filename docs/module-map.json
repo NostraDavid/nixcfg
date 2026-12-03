@@ -336,6 +336,7 @@
           "features/openbao-backup/default.nix",
           "features/openbao/_nixos.nix",
           "features/openbao/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/pihole-tls/default.nix",
           "features/plasma/_home.nix",
           "features/plasma/default.nix",
@@ -460,6 +461,7 @@
         "features/openbao-backup/default.nix",
         "features/openbao/_nixos.nix",
         "features/openbao/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/pihole-tls/default.nix",
         "features/plasma/_home.nix",
         "features/plasma/default.nix",
@@ -547,6 +549,7 @@
         "features/nvidia-workstation/default.nix",
         "features/openbao-backup/default.nix",
         "features/openbao/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/pihole-tls/default.nix",
         "features/plasma/default.nix",
         "features/portable-runtime/default.nix",
@@ -621,6 +624,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -653,6 +660,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/selfhosted-apps/default.nix",
@@ -811,6 +822,10 @@
           ],
           [
             "interactive",
+            "opencode-desktop"
+          ],
+          [
+            "interactive",
             "worktrunk"
           ],
           [
@@ -918,6 +933,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/storage-optimization/default.nix",
             "id": "storage-optimization"
           },
@@ -988,6 +1007,7 @@
           "features/mcp/default.nix",
           "features/nix-index/default.nix",
           "features/nixos-base/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/storage-optimization/default.nix",
           "features/terminal/default.nix",
           "features/wireguard-gui/default.nix",
@@ -1012,6 +1032,7 @@
           "features/mcp/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/terminal/_locate.nix",
           "features/terminal/default.nix",
           "hosts/physical/bragi/default.nix"
@@ -1057,6 +1078,7 @@
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/storage-optimization/default.nix",
         "features/terminal/_locate.nix",
         "features/terminal/default.nix",
@@ -1082,6 +1104,7 @@
         "features/mcp/default.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/storage-optimization/default.nix",
         "features/terminal/default.nix",
         "features/wireguard-gui/default.nix",
@@ -1122,6 +1145,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -1158,6 +1185,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -1340,6 +1371,10 @@
           [
             "interactive",
             "nix-index"
+          ],
+          [
+            "interactive",
+            "opencode-desktop"
           ],
           [
             "interactive",
@@ -1590,6 +1625,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/plasma/default.nix",
             "id": "plasma"
           },
@@ -1812,6 +1851,7 @@
           "features/media/default.nix",
           "features/nix-index/default.nix",
           "features/nixos-base/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/plasma/default.nix",
           "features/storage-optimization/default.nix",
           "features/terminal/default.nix",
@@ -1868,6 +1908,7 @@
           "features/media/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/plasma/_home.nix",
           "features/plasma/default.nix",
           "features/terminal/_archives.nix",
@@ -1956,6 +1997,7 @@
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/plasma/_home.nix",
         "features/plasma/default.nix",
         "features/storage-optimization/default.nix",
@@ -2001,6 +2043,7 @@
         "features/media/default.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/plasma/default.nix",
         "features/storage-optimization/default.nix",
         "features/terminal/default.nix",
@@ -2044,6 +2087,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -2080,6 +2127,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -2166,6 +2217,10 @@
           ],
           [
             "host-forgejo-lab",
+            "proxmox-zswap"
+          ],
+          [
+            "host-forgejo-lab",
             "server-locale"
           ],
           [
@@ -2213,6 +2268,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
+          },
+          {
             "file": "features/server-locale/default.nix",
             "id": "server-locale"
           },
@@ -2243,6 +2302,7 @@
           "features/forgejo/default.nix",
           "features/internal-pki/default.nix",
           "features/nixos-base/default.nix",
+          "features/proxmox-vm/default.nix",
           "features/server-locale/default.nix",
           "features/server-nix/default.nix",
           "hosts/virtual/forgejo-lab/default.nix"
@@ -2255,6 +2315,7 @@
           "features/forgejo/default.nix",
           "features/internal-pki/default.nix",
           "features/nixos-base/default.nix",
+          "features/proxmox-vm/default.nix",
           "features/server-locale/default.nix",
           "features/server-nix/default.nix",
           "hosts/virtual/forgejo-lab/default.nix"
@@ -2268,6 +2329,7 @@
         "features/forgejo/default.nix",
         "features/internal-pki/default.nix",
         "features/nixos-base/default.nix",
+        "features/proxmox-vm/default.nix",
         "features/server-locale/default.nix",
         "features/server-nix/default.nix",
         "hosts/virtual/forgejo-lab/default.nix"
@@ -2278,6 +2340,7 @@
         "features/forgejo/default.nix",
         "features/internal-pki/default.nix",
         "features/nixos-base/default.nix",
+        "features/proxmox-vm/default.nix",
         "features/server-locale/default.nix",
         "features/server-nix/default.nix",
         "hosts/virtual/forgejo-lab/default.nix"
@@ -2373,6 +2436,10 @@
           [
             "interactive",
             "nix-index"
+          ],
+          [
+            "interactive",
+            "opencode-desktop"
           ],
           [
             "interactive",
@@ -2603,6 +2670,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/plasma/default.nix",
             "id": "plasma"
           },
@@ -2788,6 +2859,7 @@
           "features/media/default.nix",
           "features/nix-index/default.nix",
           "features/nixos-base/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/plasma/default.nix",
           "features/storage-optimization/default.nix",
           "features/terminal/default.nix",
@@ -2835,6 +2907,7 @@
           "features/media/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/plasma/_home.nix",
           "features/plasma/default.nix",
           "features/terminal/_archives.nix",
@@ -2912,6 +2985,7 @@
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/plasma/_home.nix",
         "features/plasma/default.nix",
         "features/storage-optimization/default.nix",
@@ -2954,6 +3028,7 @@
         "features/media/default.nix",
         "features/nix-index/default.nix",
         "features/nixos-base/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/plasma/default.nix",
         "features/storage-optimization/default.nix",
         "features/terminal/default.nix",
@@ -2996,6 +3071,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -3032,6 +3111,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -3149,6 +3232,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -3185,6 +3272,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -3296,6 +3387,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -3332,6 +3427,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -3443,6 +3542,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -3479,6 +3582,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -3580,6 +3687,10 @@
           [
             "proxmox-guest",
             "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
           ]
         ],
         "kind": "NixOS",
@@ -3612,6 +3723,10 @@
           {
             "file": "features/proxmox-vm/default.nix",
             "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
           },
           {
             "file": "features/server-locale/default.nix",
@@ -3802,6 +3917,10 @@
           [
             "interactive",
             "nix-index"
+          ],
+          [
+            "interactive",
+            "opencode-desktop"
           ],
           [
             "interactive",
@@ -4060,6 +4179,10 @@
             "id": "openbao-backup"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/pihole-tls/default.nix",
             "id": "pihole-tls"
           },
@@ -4296,6 +4419,7 @@
           "features/nixos-base/default.nix",
           "features/nvidia-workstation/default.nix",
           "features/openbao-backup/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/pihole-tls/default.nix",
           "features/plasma/default.nix",
           "features/storage-optimization/default.nix",
@@ -4356,6 +4480,7 @@
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
           "features/openbao-backup/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/pihole-tls/default.nix",
           "features/plasma/_home.nix",
           "features/plasma/default.nix",
@@ -4448,6 +4573,7 @@
         "features/nixos-base/default.nix",
         "features/nvidia-workstation/default.nix",
         "features/openbao-backup/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/pihole-tls/default.nix",
         "features/plasma/_home.nix",
         "features/plasma/default.nix",
@@ -4496,6 +4622,7 @@
         "features/nixos-base/default.nix",
         "features/nvidia-workstation/default.nix",
         "features/openbao-backup/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/pihole-tls/default.nix",
         "features/plasma/default.nix",
         "features/storage-optimization/default.nix",
@@ -4544,6 +4671,10 @@
           [
             "interactive",
             "nix-index"
+          ],
+          [
+            "interactive",
+            "opencode-desktop"
           ],
           [
             "interactive",
@@ -4678,6 +4809,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/dotfiles/default.nix",
             "id": "portable-dotfiles"
           },
@@ -4772,6 +4907,7 @@
           "features/mcp/default.nix",
           "features/nix-index/default.nix",
           "features/nixos-base/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/default.nix",
           "hosts/physical/loki/default.nix",
@@ -4799,6 +4935,7 @@
           "features/mcp/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/_home.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/_config.nix",
@@ -4812,6 +4949,7 @@
           "features/darwin-keyboard/default.nix",
           "features/fonts/default.nix",
           "features/internal-pki/default.nix",
+          "features/mcp/default.nix",
           "hosts/physical/loki/default.nix"
         ]
       },
@@ -4837,6 +4975,7 @@
         "features/mcp/default.nix",
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/_home.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/_config.nix",
@@ -4856,6 +4995,7 @@
         "features/internal-pki/default.nix",
         "features/mcp/default.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/default.nix",
         "hosts/physical/loki/default.nix"
@@ -4895,6 +5035,10 @@
           [
             "interactive",
             "nix-index"
+          ],
+          [
+            "interactive",
+            "opencode-desktop"
           ],
           [
             "interactive",
@@ -5025,6 +5169,10 @@
             "id": "nixos-base"
           },
           {
+            "file": "features/opencode-desktop/default.nix",
+            "id": "opencode-desktop"
+          },
+          {
             "file": "features/dotfiles/default.nix",
             "id": "portable-dotfiles"
           },
@@ -5110,6 +5258,7 @@
           "features/mcp/default.nix",
           "features/nix-index/default.nix",
           "features/nixos-base/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/default.nix",
           "hosts/physical/mimir2/default.nix",
@@ -5135,6 +5284,7 @@
           "features/mcp/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/_home.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/_config.nix",
@@ -5163,6 +5313,7 @@
         "features/mcp/default.nix",
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/_home.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/_config.nix",
@@ -5181,6 +5332,7 @@
         "features/internal-pki/default.nix",
         "features/mcp/default.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/default.nix",
         "hosts/physical/mimir2/default.nix"
@@ -5338,6 +5490,7 @@
           "features/mcp/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/_home.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/_config.nix",
@@ -5385,6 +5538,7 @@
         "features/mcp/default.nix",
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/_home.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/_config.nix",
@@ -5419,6 +5573,7 @@
         "features/internal-pki/default.nix",
         "features/mcp/default.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/default.nix",
         "flake.nix",
@@ -5587,6 +5742,7 @@
           "features/mcp/default.nix",
           "features/nix-index/_home.nix",
           "features/nix-index/default.nix",
+          "features/opencode-desktop/default.nix",
           "features/portable-runtime/_home.nix",
           "features/portable-runtime/default.nix",
           "features/terminal/_config.nix",
@@ -5618,6 +5774,7 @@
           "features/darwin-keyboard/default.nix",
           "features/fonts/default.nix",
           "features/internal-pki/default.nix",
+          "features/mcp/default.nix",
           "hosts/physical/loki/default.nix"
         ]
       },
@@ -5644,6 +5801,7 @@
         "features/mcp/default.nix",
         "features/nix-index/_home.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/_home.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/_config.nix",
@@ -5679,6 +5837,7 @@
         "features/internal-pki/default.nix",
         "features/mcp/default.nix",
         "features/nix-index/default.nix",
+        "features/opencode-desktop/default.nix",
         "features/portable-runtime/default.nix",
         "features/terminal/default.nix",
         "flake.nix",
@@ -6059,13 +6218,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 20,
+      "lines": 22,
       "merge_into": "features/desktop-apps/default.nix",
       "parents": [
         "features/desktop-apps/default.nix"
       ],
       "path": "features/desktop-apps/_home.nix",
-      "sha256": "549bd538af1ce4fa89ed51df23d913b89435de944af80c7335855936ce090852",
+      "sha256": "e34fd262541c189cc10f03a6d6505163b4f3f5d2040001e96cfa59b5fdc6a7f2",
       "status": "used"
     },
     {
@@ -6291,13 +6450,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 170,
+      "lines": 172,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_dotfiles.nix",
-      "sha256": "24fac0231a15ee92c3b2dda60b8f22bb4f883c55514d66efa49230436ebaa3ef",
+      "sha256": "c787db507277c6af592a05eb1dc0d98b0839dee8526b415f4db338f59b2d296d",
       "status": "used"
     },
     {
@@ -6479,13 +6638,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 84,
+      "lines": 95,
       "merge_into": null,
       "parents": [
         "features/full-workstation-apps/_home.nix"
       ],
       "path": "features/full-workstation-apps/_taskbar.nix",
-      "sha256": "4f7c533ef148bc7d28093935dc0995ebf2bd9b8e433813923e8dfa2be8c8c103",
+      "sha256": "0561dc11123c071097666256919176d07db7cdddef779665a03dc1bae9df45ea",
       "status": "used"
     },
     {
@@ -6579,11 +6738,11 @@
         "NixOS:homepage"
       ],
       "kind": "feature",
-      "lines": 368,
+      "lines": 387,
       "merge_into": null,
       "parents": [],
       "path": "features/homepage/default.nix",
-      "sha256": "39fe2c30db969f4cde942e3003de9653f88e1d373b7078eb091b5dd7a7205784",
+      "sha256": "40955fa445c33d6074569262c8183e5b6821fa0dc4110a1d11f5c45c9ec6df0c",
       "status": "used"
     },
     {
@@ -6610,11 +6769,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 49,
+      "lines": 50,
       "merge_into": null,
       "parents": [],
       "path": "features/i18n/default.nix",
-      "sha256": "be5be171bdd4bb894bc28b6743cf2aa6cabcff4ab6e87094fae5ac2aef5697c7",
+      "sha256": "965afce75e447ee944948fbca98e931a05fb9b28b73fbc2201edc518560b1149",
       "status": "used"
     },
     {
@@ -6752,13 +6911,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 11,
+      "lines": 21,
       "merge_into": "features/keyboard/default.nix",
       "parents": [
         "features/keyboard/default.nix"
       ],
       "path": "features/keyboard/_home.nix",
-      "sha256": "42e00bc44fffa46b3f2a46a65d608704a243564ea63ff475ed2b762b5ccbbc9e",
+      "sha256": "111f594096282f346cd0370c8bd0031d7d6d536e0d6dcf78fc6e32a98a72ec60",
       "status": "used"
     },
     {
@@ -6849,13 +7008,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 155,
+      "lines": 225,
       "merge_into": null,
       "parents": [
         "features/mcp/default.nix"
       ],
       "path": "features/mcp/_home.nix",
-      "sha256": "1f5507bfb659f4f6181d552c94207cd498e46f0db6fdd36794eba4390c6191d1",
+      "sha256": "54836e088be18f10254986a93454bf3e101539edd0ba96a7eeec1c595660a58e",
       "status": "used"
     },
     {
@@ -6875,11 +7034,11 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 21,
+      "lines": 30,
       "merge_into": null,
       "parents": [],
       "path": "features/mcp/default.nix",
-      "sha256": "f6f0986373063646da1c930d3ff087064f9a8ff10bb5e07600cdd5eb467990c7",
+      "sha256": "7e9dafc3ce9b38777cc887d5324aa4951d8ea6f110841992a2e8746a888b0c5d",
       "status": "used"
     },
     {
@@ -7172,6 +7331,27 @@
       "children": [],
       "contexts": [
         "wiring:Registered Den aspects",
+        "NixOS:bragi",
+        "NixOS:donar",
+        "NixOS:frigg",
+        "NixOS:wodan",
+        "Darwin:loki",
+        "Home Manager:mimir2",
+        "optional:mimir2 + workstation",
+        "optional:loki + workstation"
+      ],
+      "kind": "feature",
+      "lines": 5,
+      "merge_into": null,
+      "parents": [],
+      "path": "features/opencode-desktop/default.nix",
+      "sha256": "73d38789a815ad5e167cf79773ddad22f377c84fd2a49b897bd8c4862da0ed0f",
+      "status": "used"
+    },
+    {
+      "children": [],
+      "contexts": [
+        "wiring:Registered Den aspects",
         "NixOS:certs",
         "NixOS:wodan"
       ],
@@ -7198,7 +7378,7 @@
         "features/plasma/default.nix"
       ],
       "path": "features/plasma/_home.nix",
-      "sha256": "6e573ea854a17c7b3620a27e3f990a2786b9e6dada45a2795c920900e8a2f201",
+      "sha256": "2a48465952c1f62e9313901c5ed65b997e49ed97fc0d1bf206d77d245ebee103",
       "status": "used"
     },
     {
@@ -7264,6 +7444,7 @@
         "NixOS:apps",
         "NixOS:certs",
         "NixOS:forgejo",
+        "NixOS:forgejo-lab",
         "NixOS:homepage",
         "NixOS:k3s",
         "NixOS:nextcloud",
@@ -7271,11 +7452,11 @@
         "NixOS:proxy"
       ],
       "kind": "feature",
-      "lines": 76,
+      "lines": 93,
       "merge_into": null,
       "parents": [],
       "path": "features/proxmox-vm/default.nix",
-      "sha256": "ea6f72370039148eb66be24f753fee57c56c80b5b9f87314663cbc2511682171",
+      "sha256": "ebf16a0f0e90a908d64bf0e41f93e529b7815d20f27ded509e7aab8d2cfa0279",
       "status": "used"
     },
     {
@@ -7920,11 +8101,11 @@
         "optional:loki + workstation"
       ],
       "kind": "infrastructure",
-      "lines": 78,
+      "lines": 88,
       "merge_into": null,
       "parents": [],
       "path": "flake.nix",
-      "sha256": "ed34edbf3686eecbe815d0f9e9977605d12a4435c2aa451b2e4dda565a6b3659",
+      "sha256": "174121f871cc0cd597c1e481bf673d84eef806aa29cfbf9ec0dd03da88852578",
       "status": "optional-only"
     },
     {
@@ -8065,11 +8246,11 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 204,
+      "lines": 212,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "e458eb145fd6a9e386940932966c1383e39782b15ddf6d46553d175383825793",
+      "sha256": "5059bcffed963524c802766e0247b73a4eb0c58fb43c22f0d184dc42bbf5e25e",
       "status": "unobserved"
     },
     {
@@ -8096,7 +8277,7 @@
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "6b2b3317e25e4048ff2c8ffe9827431591f650fe4de0527b1f0a73db06eaa3d6",
+      "sha256": "c56615e2eb94b80d5c9680fe30b88b336efb2f1dffa27a8f74251672841b9ccc",
       "status": "used"
     },
     {
@@ -8166,11 +8347,11 @@
         "NixOS:forgejo-lab"
       ],
       "kind": "host",
-      "lines": 102,
+      "lines": 103,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/forgejo-lab/default.nix",
-      "sha256": "1fa7518b6afd1105d372b527eb238e09b76535683836c73f9faf6bc14d97541b",
+      "sha256": "86a7f2b0d768883a02e3d47bbb9db632e2f205bf666353294af4aede2c416913",
       "status": "used"
     },
     {
@@ -8430,18 +8611,18 @@
         "nix/default.nix"
       ],
       "path": "nix/outputs.nix",
-      "sha256": "febcb8e7a9f732a9d0d1a53d470781e8e6a4f2f47a742ca046196b415724842c",
+      "sha256": "d97711d15efcce7ba261dcb930ba88d00a6d10f9b79b182fce7681de4bb4346a",
       "status": "wiring-only"
     },
     {
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 208,
+      "lines": 213,
       "merge_into": null,
       "parents": [],
       "path": "nix/packages.nix",
-      "sha256": "2bf7e0f511f8d4b26d8be92851f395e756fe7167c8cdeed2669b60e27abd22c0",
+      "sha256": "e4d210c1dd4c53cb4a6761610ceadc2659f7795e2b38b0184b31be235744b7c0",
       "status": "unobserved"
     },
     {
@@ -8625,11 +8806,11 @@
         "Home Manager:mimir2"
       ],
       "kind": "profile",
-      "lines": 13,
+      "lines": 14,
       "merge_into": null,
       "parents": [],
       "path": "profiles/interactive.nix",
-      "sha256": "78dc13dcf6e65ff3b295c123c511d1c8ea50f2225ad4461ee81232010abc5072",
+      "sha256": "8e632878418b5a520f850345d59d2bda483d8e6b2e0e57fed01d14cf38bf6bbb",
       "status": "used"
     },
     {
@@ -8724,7 +8905,8 @@
       "homepage": true,
       "k3sPoc": true,
       "portableAgentSkills": true,
-      "structure": true
+      "structure": true,
+      "wodanKeyboard": true
     },
     "report": [],
     "valid": true
@@ -8763,7 +8945,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -9068,7 +9250,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -9249,7 +9431,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bzip2",
@@ -9364,7 +9546,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fd",
@@ -9379,7 +9561,7 @@
         {
           "name": "firefox",
           "origin": "system",
-          "version": "153.7.0esr"
+          "version": "153.8.0esr"
         },
         {
           "name": "flameshot",
@@ -9472,6 +9654,11 @@
           "version": "0.1.22"
         },
         {
+          "name": "hex",
+          "origin": "home:david",
+          "version": "3.5.2"
+        },
+        {
           "name": "hicolor-icon-theme",
           "origin": "system",
           "version": "0.18"
@@ -9544,7 +9731,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "kbd",
@@ -9638,6 +9825,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -9819,12 +10011,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
+        },
+        {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -9909,7 +10106,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -9929,7 +10126,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.7.3"
+          "version": "0.8.0"
         },
         {
           "name": "shadow",
@@ -10074,7 +10271,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "wpa_supplicant",
@@ -10160,7 +10357,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -10460,7 +10657,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -10711,12 +10908,12 @@
         {
           "name": "bind",
           "origin": "home:david",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "blender",
@@ -10801,7 +10998,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.36"
+          "version": "158.0.8127.88"
         },
         {
           "name": "cloc",
@@ -10846,7 +11043,7 @@
         {
           "name": "ctx7",
           "origin": "home:david",
-          "version": "0.11.0"
+          "version": "0.12.2"
         },
         {
           "name": "curl",
@@ -10886,7 +11083,7 @@
         {
           "name": "delta",
           "origin": "home:david",
-          "version": "0.21.2"
+          "version": "0.22.0"
         },
         {
           "name": "devenv",
@@ -10926,7 +11123,7 @@
         {
           "name": "dockerfile-roast",
           "origin": "home:david",
-          "version": "1.7.0"
+          "version": "1.8.0"
         },
         {
           "name": "dolphin",
@@ -10961,7 +11158,7 @@
         {
           "name": "du-dust",
           "origin": "home:david",
-          "version": "1.2.7"
+          "version": "1.2.8"
         },
         {
           "name": "duckdb",
@@ -11046,7 +11243,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fastfetch",
@@ -11081,7 +11278,7 @@
         {
           "name": "firefox",
           "origin": "system",
-          "version": "153.7.0esr"
+          "version": "153.8.0esr"
         },
         {
           "name": "firefox-esr.desktop",
@@ -11186,7 +11383,7 @@
         {
           "name": "gh",
           "origin": "home:david",
-          "version": "2.105.0"
+          "version": "2.106.0"
         },
         {
           "name": "ghostty",
@@ -11216,7 +11413,7 @@
         {
           "name": "git",
           "origin": "home:david",
-          "version": "2.56.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-lfs",
@@ -11311,7 +11508,7 @@
         {
           "name": "grype",
           "origin": "home:david",
-          "version": "0.122.0"
+          "version": "0.122.1"
         },
         {
           "name": "gvfs",
@@ -11362,6 +11559,11 @@
           "name": "herdr-core",
           "origin": "home:david",
           "version": "0.1.22"
+        },
+        {
+          "name": "hex",
+          "origin": "home:david",
+          "version": "3.5.2"
         },
         {
           "name": "hicolor-icon-theme",
@@ -11526,7 +11728,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "k3d",
@@ -11706,7 +11908,7 @@
         {
           "name": "kitty",
           "origin": "home:david",
-          "version": "0.51.0"
+          "version": "0.51.1"
         },
         {
           "name": "kmenuedit",
@@ -12036,7 +12238,7 @@
         {
           "name": "markdownlint-cli",
           "origin": "home:david",
-          "version": "0.50.0"
+          "version": "0.50.1"
         },
         {
           "name": "marksman",
@@ -12060,6 +12262,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -12176,7 +12383,7 @@
         {
           "name": "ncdu",
           "origin": "home:david",
-          "version": "2.12.0"
+          "version": "2.13.0"
         },
         {
           "name": "ncurses",
@@ -12251,7 +12458,7 @@
         {
           "name": "nix-update",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "nixd",
@@ -12401,12 +12608,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
+        },
+        {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openobex",
@@ -12551,7 +12763,7 @@
         {
           "name": "plantuml",
           "origin": "home:david",
-          "version": "1.2026.9"
+          "version": "1.2026.10"
         },
         {
           "name": "plasma-activities",
@@ -12646,7 +12858,7 @@
         {
           "name": "podman-desktop",
           "origin": "home:david",
-          "version": "1.30.5"
+          "version": "1.30.7"
         },
         {
           "name": "podman-docker-compat",
@@ -12691,7 +12903,7 @@
         {
           "name": "prek",
           "origin": "home:david",
-          "version": "0.5.10"
+          "version": "0.5.11"
         },
         {
           "name": "probe",
@@ -12831,7 +13043,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -12846,7 +13058,7 @@
         {
           "name": "rtk",
           "origin": "home:david",
-          "version": "1.2.0"
+          "version": "1.2.1"
         },
         {
           "name": "rtkit",
@@ -12861,7 +13073,7 @@
         {
           "name": "sabiql",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "3.1.0"
         },
         {
           "name": "sbomnix",
@@ -12891,7 +13103,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.7.3"
+          "version": "0.8.0"
         },
         {
           "name": "setxkbmap",
@@ -12921,7 +13133,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.35.0"
+          "version": "8.36.0"
         },
         {
           "name": "sipcalc",
@@ -13006,7 +13218,7 @@
         {
           "name": "statix",
           "origin": "home:david",
-          "version": "0.5.8-unstable-2026-07-17"
+          "version": "0.6.0-unstable-2026-11-20"
         },
         {
           "name": "steam",
@@ -13326,7 +13538,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "wow-wotlk",
@@ -13506,12 +13718,12 @@
         {
           "name": "yt-dlp",
           "origin": "home:david",
-          "version": "2026.10.26"
+          "version": "2026.11.23"
         },
         {
           "name": "zed-editor",
           "origin": "home:david",
-          "version": "1.29.3"
+          "version": "1.30.2"
         },
         {
           "name": "zellij",
@@ -13592,7 +13804,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -13892,7 +14104,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -14048,7 +14260,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bzip2",
@@ -14343,7 +14555,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -14599,12 +14811,12 @@
         {
           "name": "bind",
           "origin": "home:david",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bluedevil",
@@ -14684,7 +14896,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.36"
+          "version": "158.0.8127.88"
         },
         {
           "name": "cloc",
@@ -14719,7 +14931,7 @@
         {
           "name": "cpupower",
           "origin": "system",
-          "version": "6.18.64"
+          "version": "6.18.65"
         },
         {
           "name": "csvkit",
@@ -14734,7 +14946,7 @@
         {
           "name": "ctx7",
           "origin": "home:david",
-          "version": "0.11.0"
+          "version": "0.12.2"
         },
         {
           "name": "curl",
@@ -14774,7 +14986,7 @@
         {
           "name": "delta",
           "origin": "home:david",
-          "version": "0.21.2"
+          "version": "0.22.0"
         },
         {
           "name": "devenv",
@@ -14814,7 +15026,7 @@
         {
           "name": "dockerfile-roast",
           "origin": "home:david",
-          "version": "1.7.0"
+          "version": "1.8.0"
         },
         {
           "name": "dolphin",
@@ -14844,7 +15056,7 @@
         {
           "name": "du-dust",
           "origin": "home:david",
-          "version": "1.2.7"
+          "version": "1.2.8"
         },
         {
           "name": "duckdb",
@@ -14924,7 +15136,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fastfetch",
@@ -14959,7 +15171,7 @@
         {
           "name": "firefox",
           "origin": "system",
-          "version": "153.7.0esr"
+          "version": "153.8.0esr"
         },
         {
           "name": "firefox-esr.desktop",
@@ -15044,7 +15256,7 @@
         {
           "name": "gh",
           "origin": "home:david",
-          "version": "2.105.0"
+          "version": "2.106.0"
         },
         {
           "name": "ghostty",
@@ -15074,7 +15286,7 @@
         {
           "name": "git",
           "origin": "home:david",
-          "version": "2.56.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-lfs",
@@ -15159,7 +15371,7 @@
         {
           "name": "grype",
           "origin": "home:david",
-          "version": "0.122.0"
+          "version": "0.122.1"
         },
         {
           "name": "gvfs",
@@ -15210,6 +15422,11 @@
           "name": "herdr-core",
           "origin": "home:david",
           "version": "0.1.22"
+        },
+        {
+          "name": "hex",
+          "origin": "home:david",
+          "version": "3.5.2"
         },
         {
           "name": "hicolor-icon-theme",
@@ -15369,7 +15586,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "k9s",
@@ -15539,7 +15756,7 @@
         {
           "name": "kitty",
           "origin": "home:david",
-          "version": "0.51.0"
+          "version": "0.51.1"
         },
         {
           "name": "kmenuedit",
@@ -15809,7 +16026,7 @@
         {
           "name": "markdownlint-cli",
           "origin": "home:david",
-          "version": "0.50.0"
+          "version": "0.50.1"
         },
         {
           "name": "marksman",
@@ -15833,6 +16050,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -15949,7 +16171,7 @@
         {
           "name": "ncdu",
           "origin": "home:david",
-          "version": "2.12.0"
+          "version": "2.13.0"
         },
         {
           "name": "ncurses",
@@ -16024,7 +16246,7 @@
         {
           "name": "nix-update",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "nixd",
@@ -16149,12 +16371,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
+        },
+        {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openobex",
@@ -16289,7 +16516,7 @@
         {
           "name": "plantuml",
           "origin": "home:david",
-          "version": "1.2026.9"
+          "version": "1.2026.10"
         },
         {
           "name": "plasma-activities",
@@ -16379,7 +16606,7 @@
         {
           "name": "podman-desktop",
           "origin": "home:david",
-          "version": "1.30.5"
+          "version": "1.30.7"
         },
         {
           "name": "podman-docker-compat",
@@ -16419,7 +16646,7 @@
         {
           "name": "prek",
           "origin": "home:david",
-          "version": "0.5.10"
+          "version": "0.5.11"
         },
         {
           "name": "probe",
@@ -16544,7 +16771,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -16559,7 +16786,7 @@
         {
           "name": "rtk",
           "origin": "home:david",
-          "version": "1.2.0"
+          "version": "1.2.1"
         },
         {
           "name": "rtkit",
@@ -16574,7 +16801,7 @@
         {
           "name": "sabiql",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "3.1.0"
         },
         {
           "name": "sbomnix",
@@ -16604,7 +16831,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.7.3"
+          "version": "0.8.0"
         },
         {
           "name": "setxkbmap",
@@ -16634,7 +16861,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.35.0"
+          "version": "8.36.0"
         },
         {
           "name": "sipcalc",
@@ -16714,7 +16941,7 @@
         {
           "name": "statix",
           "origin": "home:david",
-          "version": "0.5.8-unstable-2026-07-17"
+          "version": "0.6.0-unstable-2026-11-20"
         },
         {
           "name": "stow",
@@ -16779,7 +17006,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.12"
+          "version": "0.1.13"
         },
         {
           "name": "taplo",
@@ -16994,7 +17221,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "wpa_supplicant",
@@ -17159,12 +17386,12 @@
         {
           "name": "yt-dlp",
           "origin": "home:david",
-          "version": "2026.10.26"
+          "version": "2026.11.23"
         },
         {
           "name": "zed-editor",
           "origin": "home:david",
-          "version": "1.29.3"
+          "version": "1.30.2"
         },
         {
           "name": "zellij",
@@ -17245,7 +17472,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -17550,7 +17777,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -17701,7 +17928,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -18006,7 +18233,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -18160,6 +18387,11 @@
           "version": ""
         },
         {
+          "name": "anomalyco/tap/hex",
+          "origin": "homebrew:casks",
+          "version": ""
+        },
+        {
           "name": "ast-grep",
           "origin": "home:david",
           "version": "0.51.3"
@@ -18282,7 +18514,7 @@
         {
           "name": "delta",
           "origin": "home:david",
-          "version": "0.21.2"
+          "version": "0.22.0"
         },
         {
           "name": "devenv",
@@ -18327,7 +18559,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fd",
@@ -18367,7 +18599,7 @@
         {
           "name": "git",
           "origin": "home:david",
-          "version": "2.56.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-lfs",
@@ -18472,7 +18704,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "kakoune",
@@ -18482,7 +18714,7 @@
         {
           "name": "kitty",
           "origin": "home:david",
-          "version": "0.51.0"
+          "version": "0.51.1"
         },
         {
           "name": "ksnip",
@@ -18546,6 +18778,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -18652,12 +18889,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
+        },
+        {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openssl",
@@ -18672,7 +18914,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.146"
+          "version": "0.3.164"
         },
         {
           "name": "patch",
@@ -18732,7 +18974,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -18772,7 +19014,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.12"
+          "version": "0.1.13"
         },
         {
           "name": "terminus-font-ttf",
@@ -18817,7 +19059,7 @@
         {
           "name": "twg",
           "origin": "home:david",
-          "version": "1.4.7"
+          "version": "1.4.8"
         },
         {
           "name": "ultimate-oldschool-pc-font-pack",
@@ -18857,7 +19099,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "xz",
@@ -18993,7 +19235,7 @@
         {
           "name": "delta",
           "origin": "home:david",
-          "version": "0.21.2"
+          "version": "0.22.0"
         },
         {
           "name": "devenv",
@@ -19063,7 +19305,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fd",
@@ -19103,7 +19345,7 @@
         {
           "name": "git",
           "origin": "home:david",
-          "version": "2.56.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-lfs",
@@ -19144,6 +19386,11 @@
           "name": "herdr-core",
           "origin": "home:david",
           "version": "0.1.22"
+        },
+        {
+          "name": "hex",
+          "origin": "home:david",
+          "version": "3.5.2"
         },
         {
           "name": "hm-session-vars.sh",
@@ -19198,7 +19445,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "kakoune",
@@ -19208,7 +19455,7 @@
         {
           "name": "kitty",
           "origin": "home:david",
-          "version": "0.51.0"
+          "version": "0.51.1"
         },
         {
           "name": "ksnip",
@@ -19267,6 +19514,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -19363,12 +19615,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
+        },
+        {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openssl",
@@ -19383,7 +19640,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.146"
+          "version": "0.3.164"
         },
         {
           "name": "patch",
@@ -19438,7 +19695,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -19453,7 +19710,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.7.3"
+          "version": "0.8.0"
         },
         {
           "name": "shared-mime-info",
@@ -19523,7 +19780,7 @@
         {
           "name": "twg",
           "origin": "home:david",
-          "version": "1.4.7"
+          "version": "1.4.8"
         },
         {
           "name": "ultimate-oldschool-pc-font-pack",
@@ -19568,7 +19825,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "xclip",
@@ -19629,7 +19886,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -19934,7 +20191,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -20095,7 +20352,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -20405,7 +20662,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -20556,7 +20813,7 @@
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "btop",
@@ -20856,7 +21113,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -21107,12 +21364,12 @@
         {
           "name": "bind",
           "origin": "home:david",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "bind",
           "origin": "system",
-          "version": "9.20.30"
+          "version": "9.20.31"
         },
         {
           "name": "breeze",
@@ -21177,7 +21434,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.36"
+          "version": "158.0.8127.88"
         },
         {
           "name": "cloc",
@@ -21227,7 +21484,7 @@
         {
           "name": "ctx7",
           "origin": "home:david",
-          "version": "0.11.0"
+          "version": "0.12.2"
         },
         {
           "name": "cuda-merged",
@@ -21277,7 +21534,7 @@
         {
           "name": "delta",
           "origin": "home:david",
-          "version": "0.21.2"
+          "version": "0.22.0"
         },
         {
           "name": "devenv",
@@ -21317,7 +21574,7 @@
         {
           "name": "dockerfile-roast",
           "origin": "home:david",
-          "version": "1.7.0"
+          "version": "1.8.0"
         },
         {
           "name": "dolphin",
@@ -21352,7 +21609,7 @@
         {
           "name": "du-dust",
           "origin": "home:david",
-          "version": "1.2.7"
+          "version": "1.2.8"
         },
         {
           "name": "duckdb",
@@ -21447,7 +21704,7 @@
         {
           "name": "fast-resume",
           "origin": "home:david",
-          "version": "2.14.3"
+          "version": "2.14.5"
         },
         {
           "name": "fastfetch",
@@ -21482,7 +21739,7 @@
         {
           "name": "firefox",
           "origin": "system",
-          "version": "153.7.0esr"
+          "version": "153.8.0esr"
         },
         {
           "name": "firefox-esr.desktop",
@@ -21592,7 +21849,7 @@
         {
           "name": "gh",
           "origin": "home:david",
-          "version": "2.105.0"
+          "version": "2.106.0"
         },
         {
           "name": "ghostty",
@@ -21622,7 +21879,7 @@
         {
           "name": "git",
           "origin": "home:david",
-          "version": "2.56.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-lfs",
@@ -21692,7 +21949,7 @@
         {
           "name": "google-chrome",
           "origin": "home:david",
-          "version": "158.0.8127.36"
+          "version": "158.0.8127.88"
         },
         {
           "name": "gparted",
@@ -21717,7 +21974,7 @@
         {
           "name": "grype",
           "origin": "home:david",
-          "version": "0.122.0"
+          "version": "0.122.1"
         },
         {
           "name": "gvfs",
@@ -21768,6 +22025,11 @@
           "name": "herdr-core",
           "origin": "home:david",
           "version": "0.1.22"
+        },
+        {
+          "name": "hex",
+          "origin": "home:david",
+          "version": "3.5.2"
         },
         {
           "name": "hicolor-icon-theme",
@@ -21922,7 +22184,7 @@
         {
           "name": "just-lsp",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.2"
         },
         {
           "name": "kactivitymanagerd",
@@ -22082,7 +22344,7 @@
         {
           "name": "kitty",
           "origin": "home:david",
-          "version": "0.51.0"
+          "version": "0.51.1"
         },
         {
           "name": "kmenuedit",
@@ -22412,7 +22674,7 @@
         {
           "name": "markdownlint-cli",
           "origin": "home:david",
-          "version": "0.50.0"
+          "version": "0.50.1"
         },
         {
           "name": "marksman",
@@ -22436,6 +22698,11 @@
         },
         {
           "name": "mcp-dbhub",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-hex",
           "origin": "home:david",
           "version": ""
         },
@@ -22557,7 +22824,7 @@
         {
           "name": "ncdu",
           "origin": "home:david",
-          "version": "2.12.0"
+          "version": "2.13.0"
         },
         {
           "name": "ncurses",
@@ -22632,7 +22899,7 @@
         {
           "name": "nix-update",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "nixd",
@@ -22737,17 +23004,17 @@
         {
           "name": "nvidia-persistenced",
           "origin": "system",
-          "version": "595.112.07"
+          "version": "620.73.04"
         },
         {
           "name": "nvidia-settings",
           "origin": "system",
-          "version": "595.112.07"
+          "version": "620.73.04"
         },
         {
           "name": "nvidia-x11",
           "origin": "system",
-          "version": "595.112.07"
+          "version": "620.73.04"
         },
         {
           "name": "nvme-cli",
@@ -22772,7 +23039,7 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.0.0"
+          "version": "19.2.1"
         },
         {
           "name": "openbao-maintain",
@@ -22780,9 +23047,14 @@
           "version": ""
         },
         {
+          "name": "opencode-desktop",
+          "origin": "home:david",
+          "version": "2.4.2"
+        },
+        {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.1"
+          "version": "2.4.2"
         },
         {
           "name": "openresolv",
@@ -22842,7 +23114,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.146"
+          "version": "0.3.164"
         },
         {
           "name": "parallel",
@@ -22912,7 +23184,7 @@
         {
           "name": "plantuml",
           "origin": "home:david",
-          "version": "1.2026.9"
+          "version": "1.2026.10"
         },
         {
           "name": "plasma-activities",
@@ -23042,7 +23314,7 @@
         {
           "name": "prek",
           "origin": "home:david",
-          "version": "0.5.10"
+          "version": "0.5.11"
         },
         {
           "name": "probe",
@@ -23182,7 +23454,7 @@
         {
           "name": "ripgrep",
           "origin": "home:david",
-          "version": "15.2.0"
+          "version": "16.0.0"
         },
         {
           "name": "rsync",
@@ -23197,7 +23469,7 @@
         {
           "name": "rtk",
           "origin": "home:david",
-          "version": "1.2.0"
+          "version": "1.2.1"
         },
         {
           "name": "rtkit",
@@ -23212,7 +23484,7 @@
         {
           "name": "sabiql",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "3.1.0"
         },
         {
           "name": "sbomnix",
@@ -23242,7 +23514,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.7.3"
+          "version": "0.8.0"
         },
         {
           "name": "setxkbmap",
@@ -23272,7 +23544,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.35.0"
+          "version": "8.36.0"
         },
         {
           "name": "sipcalc",
@@ -23357,7 +23629,7 @@
         {
           "name": "statix",
           "origin": "home:david",
-          "version": "0.5.8-unstable-2026-07-17"
+          "version": "0.6.0-unstable-2026-11-20"
         },
         {
           "name": "steam",
@@ -23432,7 +23704,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.12"
+          "version": "0.1.13"
         },
         {
           "name": "taplo",
@@ -23672,7 +23944,7 @@
         {
           "name": "worktrunk",
           "origin": "home:david",
-          "version": "0.81.0"
+          "version": "0.83.0"
         },
         {
           "name": "wow-wotlk",
@@ -23842,7 +24114,7 @@
         {
           "name": "yt-dlp",
           "origin": "home:david",
-          "version": "2026.10.26"
+          "version": "2026.11.23"
         },
         {
           "name": "zellij",

@@ -26,24 +26,24 @@ A failed evaluation stops generation; partial results never replace the snapshot
 | Context | Kind | Imported local files |
 | --- | --- | ---: |
 | Flake wiring | wiring | 10 |
-| Registered Den aspects | wiring | 121 |
+| Registered Den aspects | wiring | 122 |
 | apps | NixOS | 11 |
-| bragi | NixOS | 29 |
+| bragi | NixOS | 30 |
 | certs | NixOS | 9 |
-| donar | NixOS | 68 |
+| donar | NixOS | 69 |
 | forgejo | NixOS | 11 |
-| forgejo-lab | NixOS | 10 |
-| frigg | NixOS | 59 |
+| forgejo-lab | NixOS | 11 |
+| frigg | NixOS | 60 |
 | homepage | NixOS | 12 |
 | k3s | NixOS | 11 |
 | nextcloud | NixOS | 11 |
 | openbao | NixOS | 10 |
 | proxy | NixOS | 8 |
-| wodan | NixOS | 72 |
-| loki | Darwin | 27 |
-| mimir2 | Home Manager | 24 |
-| mimir2 + workstation | optional | 43 |
-| loki + workstation | optional | 46 |
+| wodan | NixOS | 73 |
+| loki | Darwin | 28 |
+| mimir2 | Home Manager | 25 |
+| mimir2 + workstation | optional | 44 |
+| loki + workstation | optional | 47 |
 
 ## Software overlap
 
@@ -57,20 +57,20 @@ Dependencies, service-only packages, manual installations and external work prof
 | Machine | Unique configured package names |
 | --- | ---: |
 | apps | 89 |
-| bragi | 180 |
+| bragi | 183 |
 | certs | 87 |
-| donar | 568 |
+| donar | 571 |
 | forgejo | 88 |
 | forgejo-lab | 87 |
-| frigg | 523 |
+| frigg | 526 |
 | homepage | 88 |
 | k3s | 88 |
-| loki | 150 |
-| mimir2 | 139 |
+| loki | 153 |
+| mimir2 | 142 |
 | nextcloud | 90 |
 | openbao | 89 |
 | proxy | 87 |
-| wodan | 553 |
+| wodan | 556 |
 
 ## Entry points
 
@@ -79,7 +79,7 @@ Only direct local roots appear here. The HTML contains every local import edge.
 ```mermaid
 flowchart LR
   c0["Flake wiring"]
-  c0 --> m120["flake.nix"]
+  c0 --> m121["flake.nix"]
   c1["Registered Den aspects"]
   c1 --> m0["features/annotation/default.nix"]
   c1 --> m1["features/boot/default.nix"]
@@ -119,54 +119,55 @@ flowchart LR
   c1 --> m75["features/nvidia-workstation/default.nix"]
   c1 --> m76["features/openbao-backup/default.nix"]
   c1 --> m78["features/openbao/default.nix"]
-  c1 --> m79["features/pihole-tls/default.nix"]
-  c1 --> m81["features/plasma/default.nix"]
-  c1 --> m83["features/portable-runtime/default.nix"]
-  c1 --> m84["features/proxmox-vm/default.nix"]
-  c1 --> m86["features/selfhosted-apps/default.nix"]
-  c1 --> m87["features/server-locale/default.nix"]
-  c1 --> m88["features/server-nix/default.nix"]
-  c1 --> m89["features/storage-optimization/default.nix"]
-  c1 --> m98["features/terminal/default.nix"]
-  c1 --> m100["features/whatpulse/default.nix"]
-  c1 --> m102["features/wireguard-gui/default.nix"]
-  c1 --> m118["features/workstation-extra/default.nix"]
-  c1 --> m119["features/workstation-runtime/default.nix"]
-  c1 --> m122["hosts/physical/bragi/default.nix"]
-  c1 --> m124["hosts/physical/donar/default.nix"]
-  c1 --> m126["hosts/physical/frigg/default.nix"]
-  c1 --> m128["hosts/physical/loki/default.nix"]
-  c1 --> m129["hosts/physical/mimir2/default.nix"]
-  c1 --> m132["hosts/physical/wodan/default.nix"]
-  c1 --> m134["hosts/virtual/apps/default.nix"]
-  c1 --> m136["hosts/virtual/certs/default.nix"]
-  c1 --> m137["hosts/virtual/forgejo-lab/default.nix"]
-  c1 --> m138["hosts/virtual/forgejo/default.nix"]
-  c1 --> m139["hosts/virtual/homepage/default.nix"]
-  c1 --> m141["hosts/virtual/k3s/default.nix"]
-  c1 --> m142["hosts/virtual/nextcloud/default.nix"]
-  c1 --> m143["hosts/virtual/openbao/default.nix"]
-  c1 --> m144["hosts/virtual/proxy/default.nix"]
-  c1 --> m166["profiles/desktop-base.nix"]
-  c1 --> m167["profiles/desktop.nix"]
-  c1 --> m168["profiles/full-workstation.nix"]
-  c1 --> m169["profiles/i3-workstation.nix"]
-  c1 --> m170["profiles/interactive.nix"]
-  c1 --> m171["profiles/kde-workstation.nix"]
-  c1 --> m172["profiles/portable-home.nix"]
-  c1 --> m173["profiles/proxmox-guest.nix"]
-  c1 --> m174["profiles/workstation-base.nix"]
-  c1 --> m175["profiles/workstation.nix"]
+  c1 --> m79["features/opencode-desktop/default.nix"]
+  c1 --> m80["features/pihole-tls/default.nix"]
+  c1 --> m82["features/plasma/default.nix"]
+  c1 --> m84["features/portable-runtime/default.nix"]
+  c1 --> m85["features/proxmox-vm/default.nix"]
+  c1 --> m87["features/selfhosted-apps/default.nix"]
+  c1 --> m88["features/server-locale/default.nix"]
+  c1 --> m89["features/server-nix/default.nix"]
+  c1 --> m90["features/storage-optimization/default.nix"]
+  c1 --> m99["features/terminal/default.nix"]
+  c1 --> m101["features/whatpulse/default.nix"]
+  c1 --> m103["features/wireguard-gui/default.nix"]
+  c1 --> m119["features/workstation-extra/default.nix"]
+  c1 --> m120["features/workstation-runtime/default.nix"]
+  c1 --> m123["hosts/physical/bragi/default.nix"]
+  c1 --> m125["hosts/physical/donar/default.nix"]
+  c1 --> m127["hosts/physical/frigg/default.nix"]
+  c1 --> m129["hosts/physical/loki/default.nix"]
+  c1 --> m130["hosts/physical/mimir2/default.nix"]
+  c1 --> m133["hosts/physical/wodan/default.nix"]
+  c1 --> m135["hosts/virtual/apps/default.nix"]
+  c1 --> m137["hosts/virtual/certs/default.nix"]
+  c1 --> m138["hosts/virtual/forgejo-lab/default.nix"]
+  c1 --> m139["hosts/virtual/forgejo/default.nix"]
+  c1 --> m140["hosts/virtual/homepage/default.nix"]
+  c1 --> m142["hosts/virtual/k3s/default.nix"]
+  c1 --> m143["hosts/virtual/nextcloud/default.nix"]
+  c1 --> m144["hosts/virtual/openbao/default.nix"]
+  c1 --> m145["hosts/virtual/proxy/default.nix"]
+  c1 --> m167["profiles/desktop-base.nix"]
+  c1 --> m168["profiles/desktop.nix"]
+  c1 --> m169["profiles/full-workstation.nix"]
+  c1 --> m170["profiles/i3-workstation.nix"]
+  c1 --> m171["profiles/interactive.nix"]
+  c1 --> m172["profiles/kde-workstation.nix"]
+  c1 --> m173["profiles/portable-home.nix"]
+  c1 --> m174["profiles/proxmox-guest.nix"]
+  c1 --> m175["profiles/workstation-base.nix"]
+  c1 --> m176["profiles/workstation.nix"]
   c2["apps"]
   c2 --> m4["features/cachix/default.nix"]
   c2 --> m35["features/fonts/default.nix"]
   c2 --> m51["features/internal-pki/default.nix"]
   c2 --> m74["features/nixos-base/default.nix"]
-  c2 --> m84["features/proxmox-vm/default.nix"]
-  c2 --> m86["features/selfhosted-apps/default.nix"]
-  c2 --> m87["features/server-locale/default.nix"]
-  c2 --> m88["features/server-nix/default.nix"]
-  c2 --> m134["hosts/virtual/apps/default.nix"]
+  c2 --> m85["features/proxmox-vm/default.nix"]
+  c2 --> m87["features/selfhosted-apps/default.nix"]
+  c2 --> m88["features/server-locale/default.nix"]
+  c2 --> m89["features/server-nix/default.nix"]
+  c2 --> m135["hosts/virtual/apps/default.nix"]
   c3["bragi"]
   c3 --> m0["features/annotation/default.nix"]
   c3 --> m1["features/boot/default.nix"]
@@ -185,20 +186,21 @@ flowchart LR
   c3 --> m62["features/mcp/default.nix"]
   c3 --> m73["features/nix-index/default.nix"]
   c3 --> m74["features/nixos-base/default.nix"]
-  c3 --> m89["features/storage-optimization/default.nix"]
-  c3 --> m98["features/terminal/default.nix"]
-  c3 --> m102["features/wireguard-gui/default.nix"]
-  c3 --> m122["hosts/physical/bragi/default.nix"]
+  c3 --> m79["features/opencode-desktop/default.nix"]
+  c3 --> m90["features/storage-optimization/default.nix"]
+  c3 --> m99["features/terminal/default.nix"]
+  c3 --> m103["features/wireguard-gui/default.nix"]
+  c3 --> m123["hosts/physical/bragi/default.nix"]
   c4["certs"]
   c4 --> m4["features/cachix/default.nix"]
   c4 --> m35["features/fonts/default.nix"]
   c4 --> m51["features/internal-pki/default.nix"]
   c4 --> m74["features/nixos-base/default.nix"]
-  c4 --> m79["features/pihole-tls/default.nix"]
-  c4 --> m84["features/proxmox-vm/default.nix"]
-  c4 --> m87["features/server-locale/default.nix"]
-  c4 --> m88["features/server-nix/default.nix"]
-  c4 --> m136["hosts/virtual/certs/default.nix"]
+  c4 --> m80["features/pihole-tls/default.nix"]
+  c4 --> m85["features/proxmox-vm/default.nix"]
+  c4 --> m88["features/server-locale/default.nix"]
+  c4 --> m89["features/server-nix/default.nix"]
+  c4 --> m137["hosts/virtual/certs/default.nix"]
   c5["donar"]
   c5 --> m0["features/annotation/default.nix"]
   c5 --> m1["features/boot/default.nix"]
@@ -225,32 +227,34 @@ flowchart LR
   c5 --> m66["features/media/default.nix"]
   c5 --> m73["features/nix-index/default.nix"]
   c5 --> m74["features/nixos-base/default.nix"]
-  c5 --> m81["features/plasma/default.nix"]
-  c5 --> m89["features/storage-optimization/default.nix"]
-  c5 --> m98["features/terminal/default.nix"]
-  c5 --> m100["features/whatpulse/default.nix"]
-  c5 --> m102["features/wireguard-gui/default.nix"]
-  c5 --> m119["features/workstation-runtime/default.nix"]
-  c5 --> m124["hosts/physical/donar/default.nix"]
+  c5 --> m79["features/opencode-desktop/default.nix"]
+  c5 --> m82["features/plasma/default.nix"]
+  c5 --> m90["features/storage-optimization/default.nix"]
+  c5 --> m99["features/terminal/default.nix"]
+  c5 --> m101["features/whatpulse/default.nix"]
+  c5 --> m103["features/wireguard-gui/default.nix"]
+  c5 --> m120["features/workstation-runtime/default.nix"]
+  c5 --> m125["hosts/physical/donar/default.nix"]
   c6["forgejo"]
   c6 --> m4["features/cachix/default.nix"]
   c6 --> m35["features/fonts/default.nix"]
   c6 --> m38["features/forgejo/default.nix"]
   c6 --> m51["features/internal-pki/default.nix"]
   c6 --> m74["features/nixos-base/default.nix"]
-  c6 --> m84["features/proxmox-vm/default.nix"]
-  c6 --> m87["features/server-locale/default.nix"]
-  c6 --> m88["features/server-nix/default.nix"]
-  c6 --> m138["hosts/virtual/forgejo/default.nix"]
+  c6 --> m85["features/proxmox-vm/default.nix"]
+  c6 --> m88["features/server-locale/default.nix"]
+  c6 --> m89["features/server-nix/default.nix"]
+  c6 --> m139["hosts/virtual/forgejo/default.nix"]
   c7["forgejo-lab"]
   c7 --> m4["features/cachix/default.nix"]
   c7 --> m35["features/fonts/default.nix"]
   c7 --> m38["features/forgejo/default.nix"]
   c7 --> m51["features/internal-pki/default.nix"]
   c7 --> m74["features/nixos-base/default.nix"]
-  c7 --> m87["features/server-locale/default.nix"]
-  c7 --> m88["features/server-nix/default.nix"]
-  c7 --> m137["hosts/virtual/forgejo-lab/default.nix"]
+  c7 --> m85["features/proxmox-vm/default.nix"]
+  c7 --> m88["features/server-locale/default.nix"]
+  c7 --> m89["features/server-nix/default.nix"]
+  c7 --> m138["hosts/virtual/forgejo-lab/default.nix"]
   c8["frigg"]
   c8 --> m0["features/annotation/default.nix"]
   c8 --> m1["features/boot/default.nix"]
@@ -276,61 +280,62 @@ flowchart LR
   c8 --> m66["features/media/default.nix"]
   c8 --> m73["features/nix-index/default.nix"]
   c8 --> m74["features/nixos-base/default.nix"]
-  c8 --> m81["features/plasma/default.nix"]
-  c8 --> m89["features/storage-optimization/default.nix"]
-  c8 --> m98["features/terminal/default.nix"]
-  c8 --> m102["features/wireguard-gui/default.nix"]
-  c8 --> m119["features/workstation-runtime/default.nix"]
-  c8 --> m126["hosts/physical/frigg/default.nix"]
+  c8 --> m79["features/opencode-desktop/default.nix"]
+  c8 --> m82["features/plasma/default.nix"]
+  c8 --> m90["features/storage-optimization/default.nix"]
+  c8 --> m99["features/terminal/default.nix"]
+  c8 --> m103["features/wireguard-gui/default.nix"]
+  c8 --> m120["features/workstation-runtime/default.nix"]
+  c8 --> m127["hosts/physical/frigg/default.nix"]
   c9["homepage"]
   c9 --> m4["features/cachix/default.nix"]
   c9 --> m35["features/fonts/default.nix"]
   c9 --> m46["features/homepage/default.nix"]
   c9 --> m51["features/internal-pki/default.nix"]
   c9 --> m74["features/nixos-base/default.nix"]
-  c9 --> m84["features/proxmox-vm/default.nix"]
-  c9 --> m87["features/server-locale/default.nix"]
-  c9 --> m88["features/server-nix/default.nix"]
-  c9 --> m139["hosts/virtual/homepage/default.nix"]
+  c9 --> m85["features/proxmox-vm/default.nix"]
+  c9 --> m88["features/server-locale/default.nix"]
+  c9 --> m89["features/server-nix/default.nix"]
+  c9 --> m140["hosts/virtual/homepage/default.nix"]
   c10["k3s"]
   c10 --> m4["features/cachix/default.nix"]
   c10 --> m35["features/fonts/default.nix"]
   c10 --> m51["features/internal-pki/default.nix"]
   c10 --> m54["features/k3s/default.nix"]
   c10 --> m74["features/nixos-base/default.nix"]
-  c10 --> m84["features/proxmox-vm/default.nix"]
-  c10 --> m87["features/server-locale/default.nix"]
-  c10 --> m88["features/server-nix/default.nix"]
-  c10 --> m141["hosts/virtual/k3s/default.nix"]
+  c10 --> m85["features/proxmox-vm/default.nix"]
+  c10 --> m88["features/server-locale/default.nix"]
+  c10 --> m89["features/server-nix/default.nix"]
+  c10 --> m142["hosts/virtual/k3s/default.nix"]
   c11["nextcloud"]
   c11 --> m4["features/cachix/default.nix"]
   c11 --> m35["features/fonts/default.nix"]
   c11 --> m51["features/internal-pki/default.nix"]
   c11 --> m69["features/nextcloud/default.nix"]
   c11 --> m74["features/nixos-base/default.nix"]
-  c11 --> m84["features/proxmox-vm/default.nix"]
-  c11 --> m87["features/server-locale/default.nix"]
-  c11 --> m88["features/server-nix/default.nix"]
-  c11 --> m142["hosts/virtual/nextcloud/default.nix"]
+  c11 --> m85["features/proxmox-vm/default.nix"]
+  c11 --> m88["features/server-locale/default.nix"]
+  c11 --> m89["features/server-nix/default.nix"]
+  c11 --> m143["hosts/virtual/nextcloud/default.nix"]
   c12["openbao"]
   c12 --> m4["features/cachix/default.nix"]
   c12 --> m35["features/fonts/default.nix"]
   c12 --> m51["features/internal-pki/default.nix"]
   c12 --> m74["features/nixos-base/default.nix"]
   c12 --> m78["features/openbao/default.nix"]
-  c12 --> m84["features/proxmox-vm/default.nix"]
-  c12 --> m87["features/server-locale/default.nix"]
-  c12 --> m88["features/server-nix/default.nix"]
-  c12 --> m143["hosts/virtual/openbao/default.nix"]
+  c12 --> m85["features/proxmox-vm/default.nix"]
+  c12 --> m88["features/server-locale/default.nix"]
+  c12 --> m89["features/server-nix/default.nix"]
+  c12 --> m144["hosts/virtual/openbao/default.nix"]
   c13["proxy"]
   c13 --> m4["features/cachix/default.nix"]
   c13 --> m35["features/fonts/default.nix"]
   c13 --> m51["features/internal-pki/default.nix"]
   c13 --> m74["features/nixos-base/default.nix"]
-  c13 --> m84["features/proxmox-vm/default.nix"]
-  c13 --> m87["features/server-locale/default.nix"]
-  c13 --> m88["features/server-nix/default.nix"]
-  c13 --> m144["hosts/virtual/proxy/default.nix"]
+  c13 --> m85["features/proxmox-vm/default.nix"]
+  c13 --> m88["features/server-locale/default.nix"]
+  c13 --> m89["features/server-nix/default.nix"]
+  c13 --> m145["hosts/virtual/proxy/default.nix"]
   c14["wodan"]
   c14 --> m0["features/annotation/default.nix"]
   c14 --> m1["features/boot/default.nix"]
@@ -359,14 +364,15 @@ flowchart LR
   c14 --> m74["features/nixos-base/default.nix"]
   c14 --> m75["features/nvidia-workstation/default.nix"]
   c14 --> m76["features/openbao-backup/default.nix"]
-  c14 --> m79["features/pihole-tls/default.nix"]
-  c14 --> m81["features/plasma/default.nix"]
-  c14 --> m89["features/storage-optimization/default.nix"]
-  c14 --> m98["features/terminal/default.nix"]
-  c14 --> m100["features/whatpulse/default.nix"]
-  c14 --> m102["features/wireguard-gui/default.nix"]
-  c14 --> m119["features/workstation-runtime/default.nix"]
-  c14 --> m132["hosts/physical/wodan/default.nix"]
+  c14 --> m79["features/opencode-desktop/default.nix"]
+  c14 --> m80["features/pihole-tls/default.nix"]
+  c14 --> m82["features/plasma/default.nix"]
+  c14 --> m90["features/storage-optimization/default.nix"]
+  c14 --> m99["features/terminal/default.nix"]
+  c14 --> m101["features/whatpulse/default.nix"]
+  c14 --> m103["features/wireguard-gui/default.nix"]
+  c14 --> m120["features/workstation-runtime/default.nix"]
+  c14 --> m133["hosts/physical/wodan/default.nix"]
   c15["loki"]
   c15 --> m0["features/annotation/default.nix"]
   c15 --> m5["features/code-navigation/default.nix"]
@@ -379,9 +385,10 @@ flowchart LR
   c15 --> m51["features/internal-pki/default.nix"]
   c15 --> m62["features/mcp/default.nix"]
   c15 --> m73["features/nix-index/default.nix"]
-  c15 --> m83["features/portable-runtime/default.nix"]
-  c15 --> m98["features/terminal/default.nix"]
-  c15 --> m128["hosts/physical/loki/default.nix"]
+  c15 --> m79["features/opencode-desktop/default.nix"]
+  c15 --> m84["features/portable-runtime/default.nix"]
+  c15 --> m99["features/terminal/default.nix"]
+  c15 --> m129["hosts/physical/loki/default.nix"]
   c16["mimir2"]
   c16 --> m0["features/annotation/default.nix"]
   c16 --> m5["features/code-navigation/default.nix"]
@@ -393,9 +400,10 @@ flowchart LR
   c16 --> m51["features/internal-pki/default.nix"]
   c16 --> m62["features/mcp/default.nix"]
   c16 --> m73["features/nix-index/default.nix"]
-  c16 --> m83["features/portable-runtime/default.nix"]
-  c16 --> m98["features/terminal/default.nix"]
-  c16 --> m129["hosts/physical/mimir2/default.nix"]
+  c16 --> m79["features/opencode-desktop/default.nix"]
+  c16 --> m84["features/portable-runtime/default.nix"]
+  c16 --> m99["features/terminal/default.nix"]
+  c16 --> m130["hosts/physical/mimir2/default.nix"]
   c17["mimir2 + workstation"]
   c17 --> m0["features/annotation/default.nix"]
   c17 --> m8["features/common-tooling/default.nix"]
@@ -405,10 +413,11 @@ flowchart LR
   c17 --> m51["features/internal-pki/default.nix"]
   c17 --> m62["features/mcp/default.nix"]
   c17 --> m73["features/nix-index/default.nix"]
-  c17 --> m83["features/portable-runtime/default.nix"]
-  c17 --> m98["features/terminal/default.nix"]
-  c17 --> m120["flake.nix"]
-  c17 --> m129["hosts/physical/mimir2/default.nix"]
+  c17 --> m79["features/opencode-desktop/default.nix"]
+  c17 --> m84["features/portable-runtime/default.nix"]
+  c17 --> m99["features/terminal/default.nix"]
+  c17 --> m121["flake.nix"]
+  c17 --> m130["hosts/physical/mimir2/default.nix"]
   c18["loki + workstation"]
   c18 --> m0["features/annotation/default.nix"]
   c18 --> m8["features/common-tooling/default.nix"]
@@ -419,10 +428,11 @@ flowchart LR
   c18 --> m51["features/internal-pki/default.nix"]
   c18 --> m62["features/mcp/default.nix"]
   c18 --> m73["features/nix-index/default.nix"]
-  c18 --> m83["features/portable-runtime/default.nix"]
-  c18 --> m98["features/terminal/default.nix"]
-  c18 --> m120["flake.nix"]
-  c18 --> m128["hosts/physical/loki/default.nix"]
+  c18 --> m79["features/opencode-desktop/default.nix"]
+  c18 --> m84["features/portable-runtime/default.nix"]
+  c18 --> m99["features/terminal/default.nix"]
+  c18 --> m121["flake.nix"]
+  c18 --> m129["hosts/physical/loki/default.nix"]
 ```
 
 ## Files outside the evaluated graphs
@@ -462,11 +472,11 @@ before merging. These checks do not establish semantic redundancy.
 | [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | 50 | features/darwin-keyboard/default.nix |
 | [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | 8 | features/darwin-keyboard/default.nix |
 | [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | 38 | features/darwin-speech/default.nix |
-| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | 20 | features/desktop-apps/default.nix |
+| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | 22 | features/desktop-apps/default.nix |
 | [features/development/_core.nix](../features/development/_core.nix) | 46 | features/development/default.nix |
 | [features/dotfiles/_worktrunk.nix](../features/dotfiles/_worktrunk.nix) | 51 | features/dotfiles/default.nix |
 | [features/full-workstation-apps/_home.nix](../features/full-workstation-apps/_home.nix) | 15 | features/full-workstation-apps/default.nix |
-| [features/keyboard/_home.nix](../features/keyboard/_home.nix) | 11 | features/keyboard/default.nix |
+| [features/keyboard/_home.nix](../features/keyboard/_home.nix) | 21 | features/keyboard/default.nix |
 | [features/media/_apps.nix](../features/media/_apps.nix) | 28 | features/media/default.nix |
 | [features/media/_tools.nix](../features/media/_tools.nix) | 31 | features/media/default.nix |
 | [features/nix-index/_home.nix](../features/nix-index/_home.nix) | 29 | features/nix-index/default.nix |
@@ -554,7 +564,7 @@ S = system import; H = Home Manager import; I = flake wiring import; A = selecte
 | [features/location/default.nix](../features/location/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
 | [features/mcp/_agent-memory.nix](../features/mcp/_agent-memory.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
 | [features/mcp/_home.nix](../features/mcp/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/mcp/default.nix](../features/mcp/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
+| [features/mcp/default.nix](../features/mcp/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H/S | A/H | H | H/S |
 | [features/media/_apps.nix](../features/media/_apps.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
 | [features/media/_production.nix](../features/media/_production.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
 | [features/media/_tools.nix](../features/media/_tools.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
@@ -571,12 +581,13 @@ S = system import; H = Home Manager import; I = flake wiring import; A = selecte
 | [features/openbao-backup/default.nix](../features/openbao-backup/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · |
 | [features/openbao/_nixos.nix](../features/openbao/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · |
 | [features/openbao/default.nix](../features/openbao/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · |
+| [features/opencode-desktop/default.nix](../features/opencode-desktop/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
 | [features/pihole-tls/default.nix](../features/pihole-tls/default.nix) | · | I | · | · | A/S | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · |
 | [features/plasma/_home.nix](../features/plasma/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
 | [features/plasma/default.nix](../features/plasma/default.nix) | · | I | · | · | · | A/H/S | · | · | A/H/S | · | · | · | · | · | A/H/S | · | · | · | · |
 | [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H | H | H |
 | [features/portable-runtime/default.nix](../features/portable-runtime/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | A/H | H | H |
-| [features/proxmox-vm/default.nix](../features/proxmox-vm/default.nix) | · | I | A/S | · | A/S | · | A/S | · | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
+| [features/proxmox-vm/default.nix](../features/proxmox-vm/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
 | [features/selfhosted-apps/_nixos.nix](../features/selfhosted-apps/_nixos.nix) | · | I | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | [features/selfhosted-apps/default.nix](../features/selfhosted-apps/default.nix) | · | I | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | [features/server-locale/default.nix](../features/server-locale/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
