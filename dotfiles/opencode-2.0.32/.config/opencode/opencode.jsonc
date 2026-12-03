@@ -262,6 +262,24 @@
     }
   ],
   "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.2-astra": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-sol": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        }
+      }
+    },
     "tensorx": {
       "name": "TensorX",
       "package": "aisdk:@ai-sdk/openai-compatible",
