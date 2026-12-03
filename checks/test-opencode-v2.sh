@@ -60,7 +60,10 @@ assert.deepEqual(config.agents.codex.permissions, [
     { action: "subagent", resource: "opencode-worker", effect: "allow" },
 ]);
 const provider = "tensorx";
-assert.deepEqual(Object.keys(config.providers), [provider]);
+assert.deepEqual(Object.keys(config.providers).sort(), ["openai", provider]);
+for (const model of ["gpt-6.2-astra", "gpt-6.2-sol"]) {
+    assert.deepEqual(config.providers.openai.models[model].limit, { context: 1000000, input: 872000, output: 128000 });
+}
 assert.equal(source.model, "openai/gpt-6.2-sol");
 assert.equal(config.model.providerID, "openai");
 assert.equal(config.model.model, "gpt-6.2-sol");
