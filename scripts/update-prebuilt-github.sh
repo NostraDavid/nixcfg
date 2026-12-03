@@ -11,7 +11,9 @@ systems=(x86_64-linux aarch64-linux x86_64-darwin aarch64-darwin)
 
 case "$package" in
 bitbucket-cli) repo=avivsinai/bitbucket-cli ;;
+dfdu) repo=jordond/dfdu ;;
 dockerfile-roast) repo=immanuwell/dockerfile-roast ;;
+duls) repo=baalimago/duls ;;
 pandacode)
     repo=aicodeking/pandacode
     systems=(x86_64-linux aarch64-linux aarch64-darwin)
@@ -58,7 +60,20 @@ for system in "${systems[@]}"; do
     esac
     case "$package" in
     bitbucket-cli) asset="bkt_${version}_${bkt}.tar.gz" ;;
+    dfdu)
+        case "$system" in
+        *-linux) asset="dfdu-${system%-linux}-unknown-linux-musl.tar.xz" ;;
+        *-darwin) asset="dfdu-${system%-darwin}-apple-darwin.tar.xz" ;;
+        esac
+        ;;
     dockerfile-roast) asset="droast-${roast}" ;;
+    duls)
+        case "$system" in
+        x86_64-*) arch=amd64 ;;
+        aarch64-*) arch=arm64 ;;
+        esac
+        asset="duls-v${version}-${system#*-}-${arch}"
+        ;;
     pandacode)
         case "$system" in
         x86_64-linux) asset=PandaCode-Linux-x86_64.AppImage ;;
@@ -71,6 +86,11 @@ for system in "${systems[@]}"; do
     hash="$(nix hash convert --hash-algo sha256 --to sri "$digest")"
     edits+=(-e "/^    ${system} = \{/,/^    \};/ s#hash = \"[^\"]+\";#hash = \"${hash}\";#")
 done
+
+if [[ "$package" == duls ]]; then
+    hash="$(nix store prefetch-file --json "https://raw.githubusercontent.com/${repo}/${tag}/LICENSE" | jq -er .hash)"
+    edits+=(-e "/^    licenseFile = fetchurl \{/,/^    \};/ s#hash = \"[^\"]+\";#hash = \"${hash}\";#")
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

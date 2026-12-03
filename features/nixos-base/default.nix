@@ -24,7 +24,9 @@
         pkgs.bzip2 # Bzip2 compression
         pkgs.cpio # CPIO archives
         pkgs.curl # HTTP transfers
+        pkgs.dfdu # Inspect disk usage
         pkgs.diffutils # File comparison
+        pkgs.duls # List directory sizes
         pkgs.findutils # File search
         pkgs.gawk # Text processing
         pkgs.gnugrep # Text search
