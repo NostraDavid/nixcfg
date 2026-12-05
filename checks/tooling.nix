@@ -26,6 +26,7 @@ let
     "flameshot"
     "fast-resume"
     "forgejo-cli"
+    "git-credential-oauth"
     "herdr"
     "just"
     "just-lsp"
@@ -302,7 +303,7 @@ in {
   forgejoCliWorkExclusion = let
     work = (flake.lib.mkLoki {username = "work";}).config.home-manager.users.work;
   in
-    assert !(builtins.any (p: (p.pname or "") == "forgejo-cli") work.home.packages); true;
+    assert !(builtins.any (p: builtins.elem (p.pname or "") ["forgejo-cli" "git-credential-oauth"]) work.home.packages); true;
   elasticCliWorkOnly = let
     hasElastic = home: builtins.any (p: (p.pname or "") == "elastic-cli") home.home.packages;
   in
