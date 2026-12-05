@@ -1,6 +1,6 @@
 # Proxmox app VMs
 
-Deze repo definieert acht NixOS guests voor Proxmox:
+Deze repo definieert negen NixOS guests voor Proxmox:
 
 - `homepage`: dashboard op VM 103, `prd-svc-homepage-01`; zie
   [Homepage](homepage.md).
@@ -15,18 +15,20 @@ Deze repo definieert acht NixOS guests voor Proxmox:
 - `nextcloud`: eigen bestandenservice op VM 115, `prd-svc-nextcloud-01`, met
   FreeIPA-aanmelden, aangemaakt via Proxmox' eigen beheer. Zie
   [Nextcloud](nextcloud.md).
+- `woodpecker`: Forgejo CI op VM 116, `prd-svc-woodpecker-01`, aangemaakt via
+  Proxmox' eigen beheer. Zie [Woodpecker](woodpecker.md).
 
 De root disks zijn vervangbaar. Applicatie-state staat op aparte Proxmox disks
 die NixOS mount via filesystem labels.
 
 ## Waar voer je wat uit?
 
-| Stap               | Locatie     | Voorbeeld                 |
-| ------------------ | ----------- | ------------------------- |
-| Nix-config checken | Werkstation | `just app-vms-check`      |
-| VM's maken         | Werkstation | `just tofu-proxmox-apply` |
-| Disks formatteren  | Gast-VM     | `just format-apps-data`   |
-| NixOS deployen     | Werkstation | `just deploy-proxy`       |
+| Stap               | Locatie     | Voorbeeld               |
+| ------------------ | ----------- | ----------------------- |
+| Nix-config checken | Werkstation | `just app-vms-check`    |
+| VM aanmaken        | PVE-node    | `qm create`             |
+| Disks formatteren  | Gast-VM     | `just format-apps-data` |
+| NixOS deployen     | Werkstation | `just deploy-proxy`     |
 
 De `just` recipes staan in deze repo en voer je dus normaal uit vanaf je laptop
 of werkstation. De formatteer-recipes moeten tegen een block device in de VM

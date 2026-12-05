@@ -33,6 +33,19 @@
         diskSize = 16 * 1024;
         partitionTableType = "legacy";
       };
+      woodpecker-image = import "${inputs.nixpkgs}/nixos/lib/make-disk-image.nix" {
+        inherit pkgs lib;
+        config = self.nixosConfigurations.woodpecker.config;
+        name = "woodpecker";
+        format = "qcow2";
+        diskSize = 16 * 1024;
+        partitionTableType = "legacy";
+      };
     };
+    checks.woodpecker-architecture = let
+      architecture = import ../checks/architecture.nix {flake = self;};
+    in
+      assert architecture.woodpecker;
+        pkgs.writeText "woodpecker-architecture-check" "true";
   };
 }

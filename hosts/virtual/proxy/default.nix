@@ -21,6 +21,7 @@
       ...
     }: let
       nextcloud = lib.importJSON ../../../infra/network/nextcloud.json;
+      ci = lib.importJSON ../../../infra/network/woodpecker.json;
       initializeDisk = pkgs.writeShellApplication {
         name = "proxy-initialize-disk";
         runtimeInputs = [
@@ -170,6 +171,8 @@
               logFormat = lib.mkForce null;
               extraConfig = ''
                 ${acmeTls}
+                @ciAgent remote_ip ${ci.address}
+                respond @ciAgent 403
                 reverse_proxy https://192.168.2.100:8006 {
                   header_up Host {host}
                   flush_interval -1
@@ -207,6 +210,19 @@
                   transport http {
                     tls_server_name ${nextcloud.backendHostName}
                     tls_trust_pool file /srv/proxy/nextcloud-backend-root.crt
+                  }
+                }
+              '';
+            };
+            ${ci.hostName} = {
+              logFormat = lib.mkForce null;
+              extraConfig = ''
+                ${acmeTls}
+                reverse_proxy https://${ci.address}:${toString ci.backendPort} {
+                  header_up Host ${ci.backendHostName}
+                  transport http {
+                    tls_server_name ${ci.backendHostName}
+                    tls_trust_pool file /srv/proxy/woodpecker-backend-root.crt
                   }
                 }
               '';
@@ -275,6 +291,10 @@
           ];
           script = ''
             install -d -m 0700 -o caddy -g caddy /srv/proxy/caddy-acme
+            # Keep unrelated proxy sites bootable before the CI backend CA is installed.
+            if [ ! -e /srv/proxy/woodpecker-backend-root.crt ]; then
+              install -m 0644 ${../../../certs/forgejo-ca.crt} /srv/proxy/woodpecker-backend-root.crt
+            fi
           '';
         };
         caddy = {

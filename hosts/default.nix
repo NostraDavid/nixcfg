@@ -15,5 +15,6 @@
     ./virtual/nextcloud
     ./virtual/openbao
     ./virtual/proxy
+    ./virtual/woodpecker
   ];
 }

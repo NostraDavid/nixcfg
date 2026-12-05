@@ -130,6 +130,31 @@ in {
     assert lib.hasInfix "-s 192.168.2.111 -p tcp --dport 3000" homepage.networking.firewall.extraCommands;
     assert lib.hasInfix "reverse_proxy 192.168.2.103:3000" proxy.services.caddy.virtualHosts."home.powerlan.empire".extraConfig;
     assert lib.hasInfix "https://192.168.2.113:8443/acme/local/directory" proxy.services.caddy.virtualHosts."home.powerlan.empire".extraConfig; true;
+  woodpecker = let
+    network = lib.importJSON ../infra/network/woodpecker.json;
+    ci = flake.nixosConfigurations.woodpecker.config;
+    server = ci.services.woodpecker-server;
+    agent = ci.services.woodpecker-agents.agents.local;
+    proxy = flake.nixosConfigurations.proxy.config.services.caddy.virtualHosts;
+    ca = flake.nixosConfigurations.certs.config.services.caddy.virtualHosts."https://192.168.2.113:8443";
+    forgejo = flake.nixosConfigurations.forgejo.config.services.forgejo;
+  in
+    assert server.enable && agent.enable && ci.virtualisation.docker.enable;
+    assert server.package.version == agent.package.version;
+    assert server.environment.WOODPECKER_OPEN == "false";
+    assert server.environment.WOODPECKER_SERVER_ADDR == "127.0.0.1:8000";
+    assert server.environment.WOODPECKER_GRPC_ADDR == agent.environment.WOODPECKER_SERVER;
+    assert agent.environment.WOODPECKER_BACKEND_DOCKER_VOLUMES == "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro";
+    assert builtins.elem "srv-woodpecker.mount" ci.systemd.services.woodpecker-server.bindsTo;
+    assert builtins.elem "srv-woodpecker.mount" ci.systemd.services.docker.bindsTo;
+    assert builtins.elem "woodpecker-job-network.service" ci.systemd.services.docker.requires;
+    assert builtins.elem "woodpecker-job-network.service" ci.systemd.services.docker.after;
+    assert builtins.elem "forgejo-ca.crt" (map builtins.baseNameOf ci.security.pki.certificateFiles);
+    assert proxy.${network.hostName}.logFormat == null;
+    assert lib.hasInfix "/srv/proxy/woodpecker-backend-root.crt" proxy.${network.hostName}.extraConfig;
+    assert lib.hasInfix "remote_ip ${network.address}" proxy."proxmox.powerlan.empire".extraConfig;
+    assert lib.hasInfix network.hostName ca.extraConfig;
+    assert forgejo.settings.webhook.ALLOWED_HOST_LIST == "external,${network.hostName}"; true;
   headlampDashboard = let
     node = flake.nixosConfigurations.k3s.config;
     proxy = flake.nixosConfigurations.proxy.config;

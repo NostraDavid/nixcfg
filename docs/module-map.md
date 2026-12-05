@@ -26,7 +26,7 @@ A failed evaluation stops generation; partial results never replace the snapshot
 | Context | Kind | Imported local files |
 | --- | --- | ---: |
 | Flake wiring | wiring | 10 |
-| Registered Den aspects | wiring | 122 |
+| Registered Den aspects | wiring | 123 |
 | apps | NixOS | 11 |
 | bragi | NixOS | 30 |
 | certs | NixOS | 9 |
@@ -40,6 +40,7 @@ A failed evaluation stops generation; partial results never replace the snapshot
 | openbao | NixOS | 10 |
 | proxy | NixOS | 8 |
 | wodan | NixOS | 73 |
+| woodpecker | NixOS | 8 |
 | loki | Darwin | 28 |
 | mimir2 | Home Manager | 25 |
 | mimir2 + workstation | optional | 44 |
@@ -71,6 +72,7 @@ Dependencies, service-only packages, manual installations and external work prof
 | openbao | 91 |
 | proxy | 89 |
 | wodan | 558 |
+| woodpecker | 90 |
 
 ## Entry points
 
@@ -148,16 +150,17 @@ flowchart LR
   c1 --> m143["hosts/virtual/nextcloud/default.nix"]
   c1 --> m144["hosts/virtual/openbao/default.nix"]
   c1 --> m145["hosts/virtual/proxy/default.nix"]
-  c1 --> m167["profiles/desktop-base.nix"]
-  c1 --> m168["profiles/desktop.nix"]
-  c1 --> m169["profiles/full-workstation.nix"]
-  c1 --> m170["profiles/i3-workstation.nix"]
-  c1 --> m171["profiles/interactive.nix"]
-  c1 --> m172["profiles/kde-workstation.nix"]
-  c1 --> m173["profiles/portable-home.nix"]
-  c1 --> m174["profiles/proxmox-guest.nix"]
-  c1 --> m175["profiles/workstation-base.nix"]
-  c1 --> m176["profiles/workstation.nix"]
+  c1 --> m146["hosts/virtual/woodpecker/default.nix"]
+  c1 --> m168["profiles/desktop-base.nix"]
+  c1 --> m169["profiles/desktop.nix"]
+  c1 --> m170["profiles/full-workstation.nix"]
+  c1 --> m171["profiles/i3-workstation.nix"]
+  c1 --> m172["profiles/interactive.nix"]
+  c1 --> m173["profiles/kde-workstation.nix"]
+  c1 --> m174["profiles/portable-home.nix"]
+  c1 --> m175["profiles/proxmox-guest.nix"]
+  c1 --> m176["profiles/workstation-base.nix"]
+  c1 --> m177["profiles/workstation.nix"]
   c2["apps"]
   c2 --> m4["features/cachix/default.nix"]
   c2 --> m35["features/fonts/default.nix"]
@@ -373,26 +376,20 @@ flowchart LR
   c14 --> m103["features/wireguard-gui/default.nix"]
   c14 --> m120["features/workstation-runtime/default.nix"]
   c14 --> m133["hosts/physical/wodan/default.nix"]
-  c15["loki"]
-  c15 --> m0["features/annotation/default.nix"]
-  c15 --> m5["features/code-navigation/default.nix"]
-  c15 --> m8["features/common-tooling/default.nix"]
-  c15 --> m16["features/darwin-keyboard/default.nix"]
-  c15 --> m18["features/darwin-speech/default.nix"]
-  c15 --> m29["features/development/default.nix"]
-  c15 --> m34["features/dotfiles/default.nix"]
+  c15["woodpecker"]
+  c15 --> m4["features/cachix/default.nix"]
   c15 --> m35["features/fonts/default.nix"]
   c15 --> m51["features/internal-pki/default.nix"]
-  c15 --> m62["features/mcp/default.nix"]
-  c15 --> m73["features/nix-index/default.nix"]
-  c15 --> m79["features/opencode-desktop/default.nix"]
-  c15 --> m84["features/portable-runtime/default.nix"]
-  c15 --> m99["features/terminal/default.nix"]
-  c15 --> m129["hosts/physical/loki/default.nix"]
-  c16["mimir2"]
+  c15 --> m74["features/nixos-base/default.nix"]
+  c15 --> m85["features/proxmox-vm/default.nix"]
+  c15 --> m88["features/server-locale/default.nix"]
+  c15 --> m89["features/server-nix/default.nix"]
+  c15 --> m146["hosts/virtual/woodpecker/default.nix"]
+  c16["loki"]
   c16 --> m0["features/annotation/default.nix"]
   c16 --> m5["features/code-navigation/default.nix"]
   c16 --> m8["features/common-tooling/default.nix"]
+  c16 --> m16["features/darwin-keyboard/default.nix"]
   c16 --> m18["features/darwin-speech/default.nix"]
   c16 --> m29["features/development/default.nix"]
   c16 --> m34["features/dotfiles/default.nix"]
@@ -403,11 +400,13 @@ flowchart LR
   c16 --> m79["features/opencode-desktop/default.nix"]
   c16 --> m84["features/portable-runtime/default.nix"]
   c16 --> m99["features/terminal/default.nix"]
-  c16 --> m130["hosts/physical/mimir2/default.nix"]
-  c17["mimir2 + workstation"]
+  c16 --> m129["hosts/physical/loki/default.nix"]
+  c17["mimir2"]
   c17 --> m0["features/annotation/default.nix"]
+  c17 --> m5["features/code-navigation/default.nix"]
   c17 --> m8["features/common-tooling/default.nix"]
   c17 --> m18["features/darwin-speech/default.nix"]
+  c17 --> m29["features/development/default.nix"]
   c17 --> m34["features/dotfiles/default.nix"]
   c17 --> m35["features/fonts/default.nix"]
   c17 --> m51["features/internal-pki/default.nix"]
@@ -416,12 +415,10 @@ flowchart LR
   c17 --> m79["features/opencode-desktop/default.nix"]
   c17 --> m84["features/portable-runtime/default.nix"]
   c17 --> m99["features/terminal/default.nix"]
-  c17 --> m121["flake.nix"]
   c17 --> m130["hosts/physical/mimir2/default.nix"]
-  c18["loki + workstation"]
+  c18["mimir2 + workstation"]
   c18 --> m0["features/annotation/default.nix"]
   c18 --> m8["features/common-tooling/default.nix"]
-  c18 --> m16["features/darwin-keyboard/default.nix"]
   c18 --> m18["features/darwin-speech/default.nix"]
   c18 --> m34["features/dotfiles/default.nix"]
   c18 --> m35["features/fonts/default.nix"]
@@ -432,7 +429,22 @@ flowchart LR
   c18 --> m84["features/portable-runtime/default.nix"]
   c18 --> m99["features/terminal/default.nix"]
   c18 --> m121["flake.nix"]
-  c18 --> m129["hosts/physical/loki/default.nix"]
+  c18 --> m130["hosts/physical/mimir2/default.nix"]
+  c19["loki + workstation"]
+  c19 --> m0["features/annotation/default.nix"]
+  c19 --> m8["features/common-tooling/default.nix"]
+  c19 --> m16["features/darwin-keyboard/default.nix"]
+  c19 --> m18["features/darwin-speech/default.nix"]
+  c19 --> m34["features/dotfiles/default.nix"]
+  c19 --> m35["features/fonts/default.nix"]
+  c19 --> m51["features/internal-pki/default.nix"]
+  c19 --> m62["features/mcp/default.nix"]
+  c19 --> m73["features/nix-index/default.nix"]
+  c19 --> m79["features/opencode-desktop/default.nix"]
+  c19 --> m84["features/portable-runtime/default.nix"]
+  c19 --> m99["features/terminal/default.nix"]
+  c19 --> m121["flake.nix"]
+  c19 --> m129["hosts/physical/loki/default.nix"]
 ```
 
 ## Files outside the evaluated graphs
@@ -500,182 +512,183 @@ before merging. These checks do not establish semantic redundancy.
 
 S = system import; H = Home Manager import; I = flake wiring import; A = selected Den aspect owner.
 
-| Module | Flake wiring | Registered Den aspects | apps | bragi | certs | donar | forgejo | forgejo-lab | frigg | homepage | k3s | nextcloud | openbao | proxy | wodan | loki | mimir2 | mimir2 + workstation | loki + workstation |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [features/annotation/default.nix](../features/annotation/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H/S | A/H | H | H/S |
-| [features/boot/default.nix](../features/boot/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/browsers/_home.nix](../features/browsers/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/browsers/default.nix](../features/browsers/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/cachix/default.nix](../features/cachix/default.nix) | · | I | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A | A | · | · |
-| [features/code-navigation/default.nix](../features/code-navigation/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/codex-browser/_home.nix](../features/codex-browser/_home.nix) | · | I | · | H | · | · | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/codex-browser/default.nix](../features/codex-browser/default.nix) | · | I | · | A/H | · | · | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/common-tooling/default.nix](../features/common-tooling/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/communication/_home.nix](../features/communication/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/communication/_work.nix](../features/communication/_work.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/communication/default.nix](../features/communication/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/containers/_home.nix](../features/containers/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/containers/default.nix](../features/containers/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | S | · | · | S |
-| [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | H | · | · | H |
-| [features/darwin-keyboard/default.nix](../features/darwin-keyboard/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | H/S |
-| [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H | H | H |
-| [features/darwin-speech/default.nix](../features/darwin-speech/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | A/H | H | H |
-| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/desktop-apps/default.nix](../features/desktop-apps/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/desktop-runtime/default.nix](../features/desktop-runtime/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/development/_cloud.nix](../features/development/_cloud.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/development/_core.nix](../features/development/_core.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/development/_gamedev-forge.nix](../features/development/_gamedev-forge.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/development/_lab.nix](../features/development/_lab.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/development/_mantle.nix](../features/development/_mantle.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/development/_security.nix](../features/development/_security.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/development/_tooling.nix](../features/development/_tooling.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/development/default.nix](../features/development/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/dotfiles/_agent-skills.nix](../features/dotfiles/_agent-skills.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/dotfiles/_dotfiles.nix](../features/dotfiles/_dotfiles.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/dotfiles/_portable-dotfiles.nix](../features/dotfiles/_portable-dotfiles.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/dotfiles/_worktrunk.nix](../features/dotfiles/_worktrunk.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/dotfiles/default.nix](../features/dotfiles/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/fonts/default.nix](../features/fonts/default.nix) | · | I | A/S | A/H/S | A/S | A/H/S | A/S | A/S | A/H/S | A/S | A/S | A/S | A/S | A/S | A/H/S | A/H/S | A/H | H | H/S |
-| [features/forgejo/_nixos.nix](../features/forgejo/_nixos.nix) | · | I | · | · | · | · | S | S | · | · | · | · | · | · | · | · | · | · | · |
-| [features/forgejo/_openbao.nix](../features/forgejo/_openbao.nix) | · | · | · | · | · | · | S | S | · | · | · | · | · | · | · | · | · | · | · |
-| [features/forgejo/default.nix](../features/forgejo/default.nix) | · | I | · | · | · | · | A/S | A/S | · | · | · | · | · | · | · | · | · | · | · |
-| [features/full-workstation-apps/_home.nix](../features/full-workstation-apps/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/full-workstation-apps/_taskbar.nix](../features/full-workstation-apps/_taskbar.nix) | · | · | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/full-workstation-apps/default.nix](../features/full-workstation-apps/default.nix) | · | I | · | · | · | A/H | · | · | · | · | · | · | · | · | A/H | · | · | · | · |
-| [features/gaming/_home.nix](../features/gaming/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/gaming/default.nix](../features/gaming/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · |
-| [features/homepage/_monitor.nix](../features/homepage/_monitor.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · |
-| [features/homepage/_nitter.nix](../features/homepage/_nitter.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · |
-| [features/homepage/default.nix](../features/homepage/default.nix) | · | I | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · |
-| [features/hyprland/default.nix](../features/hyprland/default.nix) | · | I | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/i18n/default.nix](../features/i18n/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/i3/_home.nix](../features/i3/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/i3/default.nix](../features/i3/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/internal-pki/default.nix](../features/internal-pki/default.nix) | · | I | A/S | A/H/S | A/S | A/H/S | A/S | A/S | A/H/S | A/S | A/S | A/S | A/S | A/S | A/H/S | A/H/S | A/H | H | H/S |
-| [features/k3s/_headlamp.nix](../features/k3s/_headlamp.nix) | · | I | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · |
-| [features/k3s/_nixos.nix](../features/k3s/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · |
-| [features/k3s/default.nix](../features/k3s/default.nix) | · | I | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · |
-| [features/kde-runtime/default.nix](../features/kde-runtime/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/keyboard/_home.nix](../features/keyboard/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/keyboard/default.nix](../features/keyboard/default.nix) | · | I | · | A/H/S | · | A/H/S | · | · | A/H/S | · | · | · | · | · | A/H/S | · | · | · | · |
-| [features/laptop/default.nix](../features/laptop/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | · | · | · | · | · |
-| [features/location/default.nix](../features/location/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/mcp/_agent-memory.nix](../features/mcp/_agent-memory.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/mcp/_home.nix](../features/mcp/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/mcp/default.nix](../features/mcp/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H/S | A/H | H | H/S |
-| [features/media/_apps.nix](../features/media/_apps.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/media/_production.nix](../features/media/_production.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/media/_tools.nix](../features/media/_tools.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/media/default.nix](../features/media/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · |
-| [features/nextcloud/_nixos.nix](../features/nextcloud/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · |
-| [features/nextcloud/_openbao.nix](../features/nextcloud/_openbao.nix) | · | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · |
-| [features/nextcloud/default.nix](../features/nextcloud/default.nix) | · | I | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · |
-| [features/niri/_home.nix](../features/niri/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/niri/default.nix](../features/niri/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/nix-index/_home.nix](../features/nix-index/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/nix-index/default.nix](../features/nix-index/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/nixos-base/default.nix](../features/nixos-base/default.nix) | · | I | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A | A | · | · |
-| [features/nvidia-workstation/default.nix](../features/nvidia-workstation/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · |
-| [features/openbao-backup/default.nix](../features/openbao-backup/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · |
-| [features/openbao/_nixos.nix](../features/openbao/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · |
-| [features/openbao/default.nix](../features/openbao/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · |
-| [features/opencode-desktop/default.nix](../features/opencode-desktop/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/pihole-tls/default.nix](../features/pihole-tls/default.nix) | · | I | · | · | A/S | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · |
-| [features/plasma/_home.nix](../features/plasma/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/plasma/default.nix](../features/plasma/default.nix) | · | I | · | · | · | A/H/S | · | · | A/H/S | · | · | · | · | · | A/H/S | · | · | · | · |
-| [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H | H | H |
-| [features/portable-runtime/default.nix](../features/portable-runtime/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | A/H | H | H |
-| [features/proxmox-vm/default.nix](../features/proxmox-vm/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
-| [features/selfhosted-apps/_nixos.nix](../features/selfhosted-apps/_nixos.nix) | · | I | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/selfhosted-apps/default.nix](../features/selfhosted-apps/default.nix) | · | I | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/server-locale/default.nix](../features/server-locale/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
-| [features/server-nix/default.nix](../features/server-nix/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | · | · | · | · |
-| [features/storage-optimization/default.nix](../features/storage-optimization/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/terminal/_archives.nix](../features/terminal/_archives.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/_config.nix](../features/terminal/_config.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/terminal/_data.nix](../features/terminal/_data.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/_locate.nix](../features/terminal/_locate.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | H | H | H | H |
-| [features/terminal/_network.nix](../features/terminal/_network.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/_packages.nix](../features/terminal/_packages.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/_shell.nix](../features/terminal/_shell.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/_system.nix](../features/terminal/_system.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · |
-| [features/terminal/default.nix](../features/terminal/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | A/H | A/H | H | H |
-| [features/whatpulse/_home.nix](../features/whatpulse/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · |
-| [features/whatpulse/default.nix](../features/whatpulse/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · |
-| [features/window-management/default.nix](../features/window-management/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [features/wireguard-gui/default.nix](../features/wireguard-gui/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [features/workstation-extra/_default.nix](../features/workstation-extra/_default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-core.nix](../features/workstation-extra/_development-core.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-default.nix](../features/workstation-extra/_development-default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-mantle.nix](../features/workstation-extra/_development-mantle.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-packages.nix](../features/workstation-extra/_development-packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-security.nix](../features/workstation-extra/_development-security.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_development-tooling.nix](../features/workstation-extra/_development-tooling.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_media-tools.nix](../features/workstation-extra/_media-tools.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-archives.nix](../features/workstation-extra/_terminal-archives.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-data.nix](../features/workstation-extra/_terminal-data.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-default.nix](../features/workstation-extra/_terminal-default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-network.nix](../features/workstation-extra/_terminal-network.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-packages.nix](../features/workstation-extra/_terminal-packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-shell.nix](../features/workstation-extra/_terminal-shell.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/_terminal-system.nix](../features/workstation-extra/_terminal-system.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-extra/default.nix](../features/workstation-extra/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [features/workstation-runtime/default.nix](../features/workstation-runtime/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · |
-| [flake.nix](../flake.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [hosts/default.nix](../hosts/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/bragi/default.nix](../hosts/physical/bragi/default.nix) | · | I | · | A/H/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/bragi/hardware-configuration.nix](../hosts/physical/bragi/hardware-configuration.nix) | · | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/donar/default.nix](../hosts/physical/donar/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/donar/hardware-configuration.nix](../hosts/physical/donar/hardware-configuration.nix) | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/frigg/default.nix](../hosts/physical/frigg/default.nix) | · | I | · | · | · | · | · | · | A/H/S | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/frigg/hardware-configuration.nix](../hosts/physical/frigg/hardware-configuration.nix) | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/loki/default.nix](../hosts/physical/loki/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | H/S |
-| [hosts/physical/mimir2/default.nix](../hosts/physical/mimir2/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | H | · |
-| [hosts/physical/wodan/_home.nix](../hosts/physical/wodan/_home.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/wodan/_proxmox-lab-host.nix](../hosts/physical/wodan/_proxmox-lab-host.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/physical/wodan/default.nix](../hosts/physical/wodan/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · |
-| [hosts/physical/wodan/hardware-configuration.nix](../hosts/physical/wodan/hardware-configuration.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · |
-| [hosts/virtual/apps/default.nix](../hosts/virtual/apps/default.nix) | · | I | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/apps/hardware-configuration.nix](../hosts/virtual/apps/hardware-configuration.nix) | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/certs/default.nix](../hosts/virtual/certs/default.nix) | · | I | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/forgejo-lab/default.nix](../hosts/virtual/forgejo-lab/default.nix) | · | I | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/forgejo/default.nix](../hosts/virtual/forgejo/default.nix) | · | I | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/homepage/default.nix](../hosts/virtual/homepage/default.nix) | · | I | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/homepage/hardware-configuration.nix](../hosts/virtual/homepage/hardware-configuration.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · |
-| [hosts/virtual/k3s/default.nix](../hosts/virtual/k3s/default.nix) | · | I | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · |
-| [hosts/virtual/nextcloud/default.nix](../hosts/virtual/nextcloud/default.nix) | · | I | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · |
-| [hosts/virtual/openbao/default.nix](../hosts/virtual/openbao/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · |
-| [hosts/virtual/proxy/default.nix](../hosts/virtual/proxy/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · |
-| [nix/acli.nix](../nix/acli.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/ca-blacklist.nix](../nix/ca-blacklist.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/ca-security.nix](../nix/ca-security.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/constructors.nix](../nix/constructors.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/default.nix](../nix/default.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
-| [nix/evaluate.nix](../nix/evaluate.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/forgejo-image.nix](../nix/forgejo-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/headlamp.nix](../nix/headlamp.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/nextcloud-image.nix](../nix/nextcloud-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/openbao-image.nix](../nix/openbao-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/outputs.nix](../nix/outputs.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/packages.nix](../nix/packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/proxmox-lab.nix](../nix/proxmox-lab.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/proxy-image.nix](../nix/proxy-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/public.nix](../nix/public.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/service-images.nix](../nix/service-images.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [nix/system-tools.nix](../nix/system-tools.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [policy/default.nix](../policy/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [policy/lib.nix](../policy/lib.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [policy/module.nix](../policy/module.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [policy/native.nix](../policy/native.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [profiles/desktop-base.nix](../profiles/desktop-base.nix) | · | I | · | A | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · |
-| [profiles/desktop.nix](../profiles/desktop.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [profiles/full-workstation.nix](../profiles/full-workstation.nix) | · | I | · | · | · | A | · | · | · | · | · | · | · | · | A | · | · | · | · |
-| [profiles/i3-workstation.nix](../profiles/i3-workstation.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| [profiles/interactive.nix](../profiles/interactive.nix) | · | I | · | A | · | A | · | · | A | · | · | · | · | · | A | A | A | · | · |
-| [profiles/kde-workstation.nix](../profiles/kde-workstation.nix) | · | I | · | · | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · |
-| [profiles/portable-home.nix](../profiles/portable-home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A | A | · | · |
-| [profiles/proxmox-guest.nix](../profiles/proxmox-guest.nix) | · | I | A | · | A | · | A | · | · | A | A | A | A | A | · | · | · | · | · |
-| [profiles/workstation-base.nix](../profiles/workstation-base.nix) | · | I | · | · | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · |
-| [profiles/workstation.nix](../profiles/workstation.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Module | Flake wiring | Registered Den aspects | apps | bragi | certs | donar | forgejo | forgejo-lab | frigg | homepage | k3s | nextcloud | openbao | proxy | wodan | woodpecker | loki | mimir2 | mimir2 + workstation | loki + workstation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [features/annotation/default.nix](../features/annotation/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H/S | A/H | H | H/S |
+| [features/boot/default.nix](../features/boot/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/browsers/_home.nix](../features/browsers/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/browsers/default.nix](../features/browsers/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/cachix/default.nix](../features/cachix/default.nix) | · | I | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A | A | · | · |
+| [features/code-navigation/default.nix](../features/code-navigation/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/codex-browser/_home.nix](../features/codex-browser/_home.nix) | · | I | · | H | · | · | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/codex-browser/default.nix](../features/codex-browser/default.nix) | · | I | · | A/H | · | · | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/common-tooling/default.nix](../features/common-tooling/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/communication/_home.nix](../features/communication/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/communication/_work.nix](../features/communication/_work.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/communication/default.nix](../features/communication/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/containers/_home.nix](../features/containers/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/containers/default.nix](../features/containers/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | S | · | · | S |
+| [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | · | · | H |
+| [features/darwin-keyboard/default.nix](../features/darwin-keyboard/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | H/S |
+| [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H | H | H |
+| [features/darwin-speech/default.nix](../features/darwin-speech/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | A/H | H | H |
+| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/desktop-apps/default.nix](../features/desktop-apps/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/desktop-runtime/default.nix](../features/desktop-runtime/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/development/_cloud.nix](../features/development/_cloud.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/development/_core.nix](../features/development/_core.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/development/_gamedev-forge.nix](../features/development/_gamedev-forge.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/development/_lab.nix](../features/development/_lab.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/development/_mantle.nix](../features/development/_mantle.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/development/_security.nix](../features/development/_security.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/development/_tooling.nix](../features/development/_tooling.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/development/default.nix](../features/development/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/dotfiles/_agent-skills.nix](../features/dotfiles/_agent-skills.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/dotfiles/_dotfiles.nix](../features/dotfiles/_dotfiles.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/dotfiles/_portable-dotfiles.nix](../features/dotfiles/_portable-dotfiles.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/dotfiles/_worktrunk.nix](../features/dotfiles/_worktrunk.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/dotfiles/default.nix](../features/dotfiles/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/fonts/default.nix](../features/fonts/default.nix) | · | I | A/S | A/H/S | A/S | A/H/S | A/S | A/S | A/H/S | A/S | A/S | A/S | A/S | A/S | A/H/S | A/S | A/H/S | A/H | H | H/S |
+| [features/forgejo/_nixos.nix](../features/forgejo/_nixos.nix) | · | I | · | · | · | · | S | S | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/forgejo/_openbao.nix](../features/forgejo/_openbao.nix) | · | · | · | · | · | · | S | S | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/forgejo/default.nix](../features/forgejo/default.nix) | · | I | · | · | · | · | A/S | A/S | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/full-workstation-apps/_home.nix](../features/full-workstation-apps/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/full-workstation-apps/_taskbar.nix](../features/full-workstation-apps/_taskbar.nix) | · | · | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/full-workstation-apps/default.nix](../features/full-workstation-apps/default.nix) | · | I | · | · | · | A/H | · | · | · | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/gaming/_home.nix](../features/gaming/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/gaming/default.nix](../features/gaming/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · | · |
+| [features/homepage/_monitor.nix](../features/homepage/_monitor.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · |
+| [features/homepage/_nitter.nix](../features/homepage/_nitter.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · |
+| [features/homepage/default.nix](../features/homepage/default.nix) | · | I | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · |
+| [features/hyprland/default.nix](../features/hyprland/default.nix) | · | I | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/i18n/default.nix](../features/i18n/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/i3/_home.nix](../features/i3/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/i3/default.nix](../features/i3/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/internal-pki/default.nix](../features/internal-pki/default.nix) | · | I | A/S | A/H/S | A/S | A/H/S | A/S | A/S | A/H/S | A/S | A/S | A/S | A/S | A/S | A/H/S | A/S | A/H/S | A/H | H | H/S |
+| [features/k3s/_headlamp.nix](../features/k3s/_headlamp.nix) | · | I | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · |
+| [features/k3s/_nixos.nix](../features/k3s/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · |
+| [features/k3s/default.nix](../features/k3s/default.nix) | · | I | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · |
+| [features/kde-runtime/default.nix](../features/kde-runtime/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/keyboard/_home.nix](../features/keyboard/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/keyboard/default.nix](../features/keyboard/default.nix) | · | I | · | A/H/S | · | A/H/S | · | · | A/H/S | · | · | · | · | · | A/H/S | · | · | · | · | · |
+| [features/laptop/default.nix](../features/laptop/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · |
+| [features/location/default.nix](../features/location/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/mcp/_agent-memory.nix](../features/mcp/_agent-memory.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/mcp/_home.nix](../features/mcp/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/mcp/default.nix](../features/mcp/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H/S | A/H | H | H/S |
+| [features/media/_apps.nix](../features/media/_apps.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/media/_production.nix](../features/media/_production.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/media/_tools.nix](../features/media/_tools.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/media/default.nix](../features/media/default.nix) | · | I | · | · | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/nextcloud/_nixos.nix](../features/nextcloud/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · |
+| [features/nextcloud/_openbao.nix](../features/nextcloud/_openbao.nix) | · | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · |
+| [features/nextcloud/default.nix](../features/nextcloud/default.nix) | · | I | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · |
+| [features/niri/_home.nix](../features/niri/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/niri/default.nix](../features/niri/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/nix-index/_home.nix](../features/nix-index/_home.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/nix-index/default.nix](../features/nix-index/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/nixos-base/default.nix](../features/nixos-base/default.nix) | · | I | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A/S | A | A | · | · |
+| [features/nvidia-workstation/default.nix](../features/nvidia-workstation/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/openbao-backup/default.nix](../features/openbao-backup/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/openbao/_nixos.nix](../features/openbao/_nixos.nix) | · | I | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · |
+| [features/openbao/default.nix](../features/openbao/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · |
+| [features/opencode-desktop/default.nix](../features/opencode-desktop/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/pihole-tls/default.nix](../features/pihole-tls/default.nix) | · | I | · | · | A/S | · | · | · | · | · | · | · | · | · | A/H | · | · | · | · | · |
+| [features/plasma/_home.nix](../features/plasma/_home.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/plasma/default.nix](../features/plasma/default.nix) | · | I | · | · | · | A/H/S | · | · | A/H/S | · | · | · | · | · | A/H/S | · | · | · | · | · |
+| [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H | H | H |
+| [features/portable-runtime/default.nix](../features/portable-runtime/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | A/H | H | H |
+| [features/proxmox-vm/default.nix](../features/proxmox-vm/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | A/S | · | · | · | · |
+| [features/selfhosted-apps/_nixos.nix](../features/selfhosted-apps/_nixos.nix) | · | I | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/selfhosted-apps/default.nix](../features/selfhosted-apps/default.nix) | · | I | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/server-locale/default.nix](../features/server-locale/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | A/S | · | · | · | · |
+| [features/server-nix/default.nix](../features/server-nix/default.nix) | · | I | A/S | · | A/S | · | A/S | A/S | · | A/S | A/S | A/S | A/S | A/S | · | A/S | · | · | · | · |
+| [features/storage-optimization/default.nix](../features/storage-optimization/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/terminal/_archives.nix](../features/terminal/_archives.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/_config.nix](../features/terminal/_config.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/terminal/_data.nix](../features/terminal/_data.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/_locate.nix](../features/terminal/_locate.nix) | · | I | · | H | · | H | · | · | H | · | · | · | · | · | H | · | H | H | H | H |
+| [features/terminal/_network.nix](../features/terminal/_network.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/_packages.nix](../features/terminal/_packages.nix) | · | I | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/_shell.nix](../features/terminal/_shell.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/_system.nix](../features/terminal/_system.nix) | · | · | · | · | · | H | · | · | H | · | · | · | · | · | H | · | · | · | · | · |
+| [features/terminal/default.nix](../features/terminal/default.nix) | · | I | · | A/H | · | A/H | · | · | A/H | · | · | · | · | · | A/H | · | A/H | A/H | H | H |
+| [features/whatpulse/_home.nix](../features/whatpulse/_home.nix) | · | I | · | · | · | H | · | · | · | · | · | · | · | · | H | · | · | · | · | · |
+| [features/whatpulse/default.nix](../features/whatpulse/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · | · |
+| [features/window-management/default.nix](../features/window-management/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [features/wireguard-gui/default.nix](../features/wireguard-gui/default.nix) | · | I | · | A/S | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [features/workstation-extra/_default.nix](../features/workstation-extra/_default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-core.nix](../features/workstation-extra/_development-core.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-default.nix](../features/workstation-extra/_development-default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-mantle.nix](../features/workstation-extra/_development-mantle.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-packages.nix](../features/workstation-extra/_development-packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-security.nix](../features/workstation-extra/_development-security.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_development-tooling.nix](../features/workstation-extra/_development-tooling.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_media-tools.nix](../features/workstation-extra/_media-tools.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-archives.nix](../features/workstation-extra/_terminal-archives.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-data.nix](../features/workstation-extra/_terminal-data.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-default.nix](../features/workstation-extra/_terminal-default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-network.nix](../features/workstation-extra/_terminal-network.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-packages.nix](../features/workstation-extra/_terminal-packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-shell.nix](../features/workstation-extra/_terminal-shell.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/_terminal-system.nix](../features/workstation-extra/_terminal-system.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-extra/default.nix](../features/workstation-extra/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [features/workstation-runtime/default.nix](../features/workstation-runtime/default.nix) | · | I | · | · | · | A/S | · | · | A/S | · | · | · | · | · | A/S | · | · | · | · | · |
+| [flake.nix](../flake.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [hosts/default.nix](../hosts/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/bragi/default.nix](../hosts/physical/bragi/default.nix) | · | I | · | A/H/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/bragi/hardware-configuration.nix](../hosts/physical/bragi/hardware-configuration.nix) | · | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/donar/default.nix](../hosts/physical/donar/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/donar/hardware-configuration.nix](../hosts/physical/donar/hardware-configuration.nix) | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/frigg/default.nix](../hosts/physical/frigg/default.nix) | · | I | · | · | · | · | · | · | A/H/S | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/frigg/hardware-configuration.nix](../hosts/physical/frigg/hardware-configuration.nix) | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/loki/default.nix](../hosts/physical/loki/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | H/S |
+| [hosts/physical/mimir2/default.nix](../hosts/physical/mimir2/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A/H | H | · |
+| [hosts/physical/wodan/_home.nix](../hosts/physical/wodan/_home.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/wodan/_proxmox-lab-host.nix](../hosts/physical/wodan/_proxmox-lab-host.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/wodan/default.nix](../hosts/physical/wodan/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | A/H/S | · | · | · | · | · |
+| [hosts/physical/wodan/hardware-configuration.nix](../hosts/physical/wodan/hardware-configuration.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · |
+| [hosts/virtual/apps/default.nix](../hosts/virtual/apps/default.nix) | · | I | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/apps/hardware-configuration.nix](../hosts/virtual/apps/hardware-configuration.nix) | · | · | S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/certs/default.nix](../hosts/virtual/certs/default.nix) | · | I | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/forgejo-lab/default.nix](../hosts/virtual/forgejo-lab/default.nix) | · | I | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/forgejo/default.nix](../hosts/virtual/forgejo/default.nix) | · | I | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/homepage/default.nix](../hosts/virtual/homepage/default.nix) | · | I | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/homepage/hardware-configuration.nix](../hosts/virtual/homepage/hardware-configuration.nix) | · | · | · | · | · | · | · | · | · | S | · | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/k3s/default.nix](../hosts/virtual/k3s/default.nix) | · | I | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · | · |
+| [hosts/virtual/nextcloud/default.nix](../hosts/virtual/nextcloud/default.nix) | · | I | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · | · |
+| [hosts/virtual/openbao/default.nix](../hosts/virtual/openbao/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · | · |
+| [hosts/virtual/proxy/default.nix](../hosts/virtual/proxy/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · | · | · |
+| [hosts/virtual/woodpecker/default.nix](../hosts/virtual/woodpecker/default.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | A/S | · | · | · | · |
+| [nix/acli.nix](../nix/acli.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/ca-blacklist.nix](../nix/ca-blacklist.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/ca-security.nix](../nix/ca-security.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/constructors.nix](../nix/constructors.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/default.nix](../nix/default.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | H | H |
+| [nix/evaluate.nix](../nix/evaluate.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/forgejo-image.nix](../nix/forgejo-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/headlamp.nix](../nix/headlamp.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/nextcloud-image.nix](../nix/nextcloud-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/openbao-image.nix](../nix/openbao-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/outputs.nix](../nix/outputs.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/packages.nix](../nix/packages.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/proxmox-lab.nix](../nix/proxmox-lab.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/proxy-image.nix](../nix/proxy-image.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/public.nix](../nix/public.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/service-images.nix](../nix/service-images.nix) | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [nix/system-tools.nix](../nix/system-tools.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [policy/default.nix](../policy/default.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [policy/lib.nix](../policy/lib.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [policy/module.nix](../policy/module.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [policy/native.nix](../policy/native.nix) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [profiles/desktop-base.nix](../profiles/desktop-base.nix) | · | I | · | A | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · | · |
+| [profiles/desktop.nix](../profiles/desktop.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [profiles/full-workstation.nix](../profiles/full-workstation.nix) | · | I | · | · | · | A | · | · | · | · | · | · | · | · | A | · | · | · | · | · |
+| [profiles/i3-workstation.nix](../profiles/i3-workstation.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| [profiles/interactive.nix](../profiles/interactive.nix) | · | I | · | A | · | A | · | · | A | · | · | · | · | · | A | · | A | A | · | · |
+| [profiles/kde-workstation.nix](../profiles/kde-workstation.nix) | · | I | · | · | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · | · |
+| [profiles/portable-home.nix](../profiles/portable-home.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | A | A | · | · |
+| [profiles/proxmox-guest.nix](../profiles/proxmox-guest.nix) | · | I | A | · | A | · | A | · | · | A | A | A | A | A | · | A | · | · | · | · |
+| [profiles/workstation-base.nix](../profiles/workstation-base.nix) | · | I | · | · | · | A | · | · | A | · | · | · | · | · | A | · | · | · | · | · |
+| [profiles/workstation.nix](../profiles/workstation.nix) | · | I | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |

@@ -19,7 +19,9 @@
       lib,
       main-user,
       ...
-    }: {
+    }: let
+      ci = lib.importJSON ../../../infra/network/woodpecker.json;
+    in {
       networking = {
         hostName = "forgejo";
         useDHCP = false;
@@ -58,6 +60,7 @@
         qemuGuest.enable = true;
         forgejo.settings = {
           server.HTTP_ADDR = lib.mkForce "127.0.0.1";
+          webhook.ALLOWED_HOST_LIST = "external,${ci.hostName}";
           repository = {
             DEFAULT_BRANCH = "master";
             DEFAULT_PRIVATE = "private";

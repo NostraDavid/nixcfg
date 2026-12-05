@@ -95,6 +95,28 @@ deploy-proxy target="david@192.168.2.111":
 deploy-certs target="david@192.168.2.113":
   @just app-vm-deploy certs "{{target}}"
 
+# Evaluate the Woodpecker VM, its disk image and deployment assertions.
+[group('proxmox')]
+woodpecker-check:
+  @nix eval .#nixosConfigurations.woodpecker.config.system.build.toplevel.drvPath
+  @nix eval .#packages.x86_64-linux.woodpecker-image.drvPath
+  @nix eval .#checks.x86_64-linux.woodpecker-architecture.drvPath
+
+# Build the Woodpecker root disk for Proxmox import.
+[group('proxmox')]
+woodpecker-image:
+  @nix build .#woodpecker-image --no-link --print-out-paths
+
+# Address the VM directly for SSH before its public DNS route exists.
+[group('proxmox')]
+woodpecker-address:
+  @jq -er '.address' infra/network/woodpecker.json
+
+# Deploy Woodpecker on its dedicated VM.
+[group('proxmox')]
+deploy-woodpecker target=("david@" + `just woodpecker-address`):
+  @nixos-rebuild switch --flake .#woodpecker --target-host {{quote(target)}} --use-remote-sudo
+
 # Check the current Pi-hole certificate, its publication and all HTTPS identities.
 [group('proxmox')]
 pihole-tls-check:
