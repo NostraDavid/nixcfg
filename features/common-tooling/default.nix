@@ -63,7 +63,10 @@ _: {
             })
           ]
           # Work accounts use distinct Home Manager usernames.
-          ++ lib.optional (config.home.username == "david") unstable.forgejo-cli;
+          ++ lib.optionals (config.home.username == "david") [
+            unstable.forgejo-cli
+            unstable.git-credential-oauth # Browser login for NDTK Forgejo discovery
+          ];
       };
     };
   };

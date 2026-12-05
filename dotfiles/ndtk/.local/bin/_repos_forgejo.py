@@ -11,9 +11,11 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -21,10 +23,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path.home() / ".local" / "bin"))
 import _repos_github as repos
 
-API = "https://forgejo.powerlan.empire/api/v1/user/repos"
-WALLET = "kdewallet"
-WALLET_FOLDER = "NDTK"
-WALLET_ENTRY = "forgejo.powerlan.empire"
+HOST = "forgejo.powerlan.empire"
+ORIGIN = f"https://{HOST}"
+API = f"{ORIGIN}/api/v1/user/repos"
+OAUTH_HELPER = "git-credential-oauth"
 
 
 class CredentialError(Exception):
@@ -32,43 +34,65 @@ class CredentialError(Exception):
 
 
 def discovery_token() -> str:
-    if token := os.environ.get("FORGEJO_TOKEN"):
-        return token
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("GIT_") and key != "FORGEJO_TOKEN"
+    }
+    config = (
+        ("oauthClientId", "a4792ccc-144e-407e-86c9-5e7d8d9c3269"),
+        ("oauthAuthURL", "/login/oauth/authorize"),
+        ("oauthTokenURL", "/login/oauth/access_token"),
+    )
+    env.update(
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_CONFIG_COUNT=str(len(config)),
+    )
+    for index, (key, value) in enumerate(config):
+        env[f"GIT_CONFIG_KEY_{index}"] = f"credential.{ORIGIN}.{key}"
+        env[f"GIT_CONFIG_VALUE_{index}"] = value
 
-    hint = (
-        f"Unlock KWallet '{WALLET}' in KWallet Manager and check the password entry "
-        f"'{WALLET_ENTRY}' in folder '{WALLET_FOLDER}'."
+    print(
+        "Opening your browser to authorize Forgejo repository discovery…",
+        file=sys.stderr,
     )
     try:
-        result = subprocess.run(  # noqa: S603 - fixed arguments, no shell
-            [  # noqa: S607 - resolve kwallet-query via PATH
-                "kwallet-query",
-                "--folder",
-                WALLET_FOLDER,
-                "--read-password",
-                WALLET_ENTRY,
-                WALLET,
-            ],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            encoding="utf-8",
-            check=False,
-            timeout=60,
-        )
+        # Ignore TMPDIR, which might point into the caller's checkout.
+        with tempfile.TemporaryDirectory(dir="/tmp") as directory:
+            cwd = Path(directory).resolve()
+            env["GIT_CEILING_DIRECTORIES"] = str(cwd.parent)
+            result = subprocess.run(  # noqa: S603 - fixed arguments, no shell
+                [OAUTH_HELPER, "get"],
+                input=f"protocol=https\nhost={HOST}\n\n".encode("ascii"),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                cwd=cwd,
+                env=env,
+                check=False,
+                timeout=180,
+            )
     except FileNotFoundError:
         raise CredentialError(
-            "KWallet is unavailable: kwallet-query was not found on PATH."
+            f"Forgejo OAuth is unavailable: {OAUTH_HELPER} was not found on PATH."
         ) from None
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
-        raise CredentialError(f"Could not read the Forgejo token. {hint}") from None
+    except subprocess.TimeoutExpired:
+        raise CredentialError(
+            "Forgejo OAuth timed out waiting for browser authorization."
+        ) from None
+    except OSError:
+        raise CredentialError("Could not run the Forgejo OAuth helper.") from None
 
     if result.returncode != 0:
-        raise CredentialError(f"Could not read the Forgejo token. {hint}")
-    token = result.stdout.strip()
-    if not token:
-        raise CredentialError(f"The Forgejo token is missing or empty. {hint}")
-    return token
+        raise CredentialError("Forgejo OAuth failed. Check the browser and try again.")
+    passwords = [
+        line.removeprefix(b"password=")
+        for line in result.stdout.split(b"\n")
+        if line.startswith(b"password=")
+    ]
+    if len(passwords) != 1 or not re.fullmatch(rb"[!-~]+", passwords[0]):
+        raise CredentialError("Forgejo OAuth did not return a valid access token.")
+    return passwords[0].decode("ascii")
 
 
 class RejectRedirects(HTTPRedirectHandler):
@@ -83,7 +107,7 @@ def repository_urls(token: str) -> list[str]:
     while True:
         request = Request(  # noqa: S310 - fixed HTTPS endpoint
             f"{API}?limit=50&page={page}",
-            headers={"Authorization": f"token {token}", "Accept": "application/json"},
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
         )
         with opener.open(request, timeout=30) as response:
             records = json.load(response)
@@ -93,7 +117,8 @@ def repository_urls(token: str) -> list[str]:
             url = record["ssh_url"]
             name = repos.repo_path_part(url)
             if (
-                repos.url_host(url) != "forgejo.powerlan.empire"
+                repos.url_host(url) != HOST
+                or (not url.startswith("ssh://") and ("://" in url or "::" in url))
                 or len(name.split("/")) != 2
                 or any(part in {"", ".", ".."} for part in name.split("/"))
             ):
@@ -112,82 +137,154 @@ def run_tests(verbose: bool) -> int:
     from urllib.request import HTTPSHandler  # noqa: PLC0415 - used only by test
 
     class Tests(unittest.TestCase):
-        def test_wallet_by_default(self) -> None:
+        def test_oauth_handshake(self) -> None:
+            checkout_dir = Path(__file__).resolve().parent
+            stderr = io.StringIO()
             with (
-                mock.patch.dict(os.environ, {}, clear=True),
+                mock.patch.dict(
+                    os.environ,
+                    {
+                        "DISPLAY": ":0",
+                        "FORGEJO_TOKEN": "fixture-pat",
+                        "GIT_CONFIG_COUNT": "1",
+                        "GIT_CONFIG_KEY_0": "credential.helper",
+                        "GIT_CONFIG_VALUE_0": "fixture-helper",
+                        "GIT_CONFIG_GLOBAL": "/fixture/gitconfig",
+                        "GIT_DIR": "/fixture/.git",
+                        "GIT_TRACE": "1",
+                        "GIT_TRACE2_EVENT": "1",
+                        "TMPDIR": str(checkout_dir),
+                    },
+                    clear=True,
+                ),
                 mock.patch.object(
                     subprocess,
                     "run",
                     return_value=subprocess.CompletedProcess(
-                        [], 0, stdout="fixture-token\n"
+                        [],
+                        0,
+                        stdout=(
+                            b"capability[]=authtype\nusername=oauth2\n"
+                            b"password=fixture-token=\n"
+                            b"oauth_refresh_token=fixture-refresh\n"
+                        ),
                     ),
-                ) as query,
+                ) as helper,
+                contextlib.redirect_stderr(stderr),
             ):
-                self.assertEqual(discovery_token(), "fixture-token")
-            self.assertEqual(
-                query.call_args.args[0],
-                [
-                    "kwallet-query",
-                    "--folder",
-                    "NDTK",
-                    "--read-password",
-                    "forgejo.powerlan.empire",
-                    "kdewallet",
-                ],
+                self.assertEqual(discovery_token(), "fixture-token=")
+            self.assertIn("Opening your browser", stderr.getvalue())
+            self.assertNotIn("fixture-", stderr.getvalue())
+            cwd = helper.call_args.kwargs["cwd"]
+            self.assertFalse(cwd.is_relative_to(checkout_dir))
+            self.assertFalse(cwd.exists())
+            helper.assert_called_once_with(
+                ["git-credential-oauth", "get"],
+                input=b"protocol=https\nhost=forgejo.powerlan.empire\n\n",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                cwd=cwd,
+                env={
+                    "DISPLAY": ":0",
+                    "TMPDIR": str(checkout_dir),
+                    "GIT_CEILING_DIRECTORIES": str(cwd.parent),
+                    "GIT_CONFIG_GLOBAL": os.devnull,
+                    "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_CONFIG_COUNT": "3",
+                    "GIT_CONFIG_KEY_0": "credential.https://forgejo.powerlan.empire.oauthClientId",
+                    "GIT_CONFIG_VALUE_0": "a4792ccc-144e-407e-86c9-5e7d8d9c3269",
+                    "GIT_CONFIG_KEY_1": "credential.https://forgejo.powerlan.empire.oauthAuthURL",
+                    "GIT_CONFIG_VALUE_1": "/login/oauth/authorize",
+                    "GIT_CONFIG_KEY_2": "credential.https://forgejo.powerlan.empire.oauthTokenURL",
+                    "GIT_CONFIG_VALUE_2": "/login/oauth/access_token",
+                },
+                check=False,
+                timeout=180,
             )
-            self.assertNotIn("env", query.call_args.kwargs)
-            self.assertEqual(query.call_args.kwargs["stdout"], subprocess.PIPE)
-            self.assertEqual(query.call_args.kwargs["stderr"], subprocess.DEVNULL)
 
-        def test_wallet_failures(self) -> None:
+        def test_oauth_failures_are_redacted(self) -> None:
+            invalid_output = "did not return a valid access token"
             cases = (
-                (FileNotFoundError("private diagnostic"), None, "kwallet-query"),
+                (FileNotFoundError("fixture-private"), 0, b"", "was not found"),
+                (OSError("fixture-private"), 0, b"", "Could not run"),
                 (
                     subprocess.TimeoutExpired(
-                        ["kwallet-query"], 60, output=b"private diagnostic"
+                        ["git-credential-oauth"],
+                        180,
+                        output=b"password=fixture-private\n",
+                        stderr=b"fixture-private",
                     ),
-                    None,
-                    "Could not read",
+                    0,
+                    b"",
+                    "timed out",
                 ),
-                (
-                    None,
-                    subprocess.CompletedProcess([], 1, stdout="private diagnostic"),
-                    "Could not read",
-                ),
-                (
-                    None,
-                    subprocess.CompletedProcess([], 0, stdout="\n"),
-                    "missing or empty",
-                ),
+                (None, 1, b"password=fixture-private\n", "Forgejo OAuth failed"),
+                (None, 0, b"", invalid_output),
+                (None, 0, b"oauth_refresh_token=fixture-private\n", invalid_output),
+                (None, 0, b"password=\n", invalid_output),
+                (None, 0, b"password=fixture-private\npassword=\n", invalid_output),
+                (None, 0, b"password=fixture-private \n", invalid_output),
+                (None, 0, b"password=fixture-private\t\n", invalid_output),
+                (None, 0, b"password=fixture-private\r\n", invalid_output),
+                (None, 0, b"password=fixture-private\x7f\n", invalid_output),
+                (None, 0, b"password=fixture-private\xff\n", invalid_output),
             )
-            for error, result, message in cases:
+            for index, (error, code, output, message) in enumerate(cases):
                 stdout = io.StringIO()
                 stderr = io.StringIO()
                 with (
-                    self.subTest(message=message),
+                    self.subTest(case=index),
                     mock.patch.dict(os.environ, {}, clear=True),
                     mock.patch.object(
-                        subprocess, "run", side_effect=error, return_value=result
+                        subprocess,
+                        "run",
+                        side_effect=error,
+                        return_value=subprocess.CompletedProcess(
+                            [], code, stdout=output
+                        ),
                     ),
-                    mock.patch.object(shutil, "which", return_value="/test/git"),
-                    mock.patch.object(sys, "argv", ["repos", "check"]),
+                    mock.patch(f"{__name__}.repository_urls") as discover,
+                    mock.patch.object(sys, "argv", ["repos", "clone"]),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
                 ):
                     self.assertEqual(main(), 1)
+                    discover.assert_not_called()
                     self.assertEqual(stdout.getvalue(), "")
                     self.assertIn(message, stderr.getvalue())
-                    self.assertNotIn("private diagnostic", stderr.getvalue())
+                    self.assertNotIn("fixture-private", stderr.getvalue())
 
-        def test_environment_override(self) -> None:
-            with (
-                mock.patch.dict(
-                    os.environ, {"FORGEJO_TOKEN": "fixture-override"}, clear=True
-                ),
-                mock.patch.object(subprocess, "run") as query,
-            ):
-                self.assertEqual(discovery_token(), "fixture-override")
-            query.assert_not_called()
+        def test_check_only_checks_executables(self) -> None:
+            for available in (True, False):
+                stdout = io.StringIO()
+                stderr = io.StringIO()
+                with (
+                    self.subTest(available=available),
+                    mock.patch.object(
+                        shutil,
+                        "which",
+                        return_value="/fixture/executable" if available else None,
+                    ) as which,
+                    mock.patch.object(subprocess, "run") as helper,
+                    mock.patch(f"{__name__}.repository_urls") as discover,
+                    mock.patch.object(sys, "argv", ["repos", "check"]),
+                    contextlib.redirect_stdout(stdout),
+                    contextlib.redirect_stderr(stderr),
+                ):
+                    self.assertEqual(main(), 0 if available else 1)
+                    self.assertEqual(
+                        which.call_args_list,
+                        [mock.call("git"), mock.call("git-credential-oauth")],
+                    )
+                    helper.assert_not_called()
+                    discover.assert_not_called()
+                    self.assertEqual(stdout.getvalue(), "OK\n" if available else "")
+                    self.assertEqual(
+                        stderr.getvalue(),
+                        ""
+                        if available
+                        else "missing executable: git\nmissing executable: git-credential-oauth\n",
+                    )
 
         def test_redirect_is_rejected(self) -> None:
             redirect = mock.Mock(code=302, msg="Found")
@@ -207,8 +304,23 @@ def run_tests(verbose: bool) -> int:
             )
             self.assertEqual(
                 request.call_args.args[0].get_header("Authorization"),
-                "token fixture-token",
+                "Bearer fixture-token",
             )
+
+        def test_repository_url_must_use_ssh(self) -> None:
+            for url in (
+                "https://forgejo.powerlan.empire/owner/repo.git",
+                "forgejo.powerlan.empire::owner/repo.git",
+            ):
+                with (
+                    self.subTest(url=url),
+                    mock.patch(f"{__name__}.build_opener") as opener,
+                    self.assertRaisesRegex(ValueError, "invalid repository URL"),
+                ):
+                    opener.return_value.open.return_value = io.BytesIO(
+                        json.dumps([{"ssh_url": url}]).encode("utf-8")
+                    )
+                    repository_urls("fixture-token")
 
         def test_pagination(self) -> None:
             record = {
@@ -231,30 +343,28 @@ def main() -> int:
     args = repos.parse_args(provider="forgejo")
     if args.command == "test":
         return run_tests(args.verbose)
-    errors = []
-    if args.command == "check" and not shutil.which("git"):
-        errors.append("missing executable: git")
-    try:
-        token = discovery_token()
-    except CredentialError as exc:
-        errors.append(str(exc))
-        token = ""
-    if errors or args.command == "check":
+    if args.command == "check":
+        errors = [
+            f"missing executable: {command}"
+            for command in ("git", OAUTH_HELPER)
+            if not shutil.which(command)
+        ]
         print(
             "\n".join(errors) if errors else "OK",
             file=sys.stderr if errors else sys.stdout,
         )
         return int(bool(errors))
     try:
-        urls = repository_urls(token)
-    except HTTPError as exc:
-        exc.close()
-        print(
-            f"Forgejo repository discovery failed (HTTP {exc.code}).", file=sys.stderr
-        )
-        return 1
-    except Exception:  # noqa: BLE001 - API failures can contain server data or credentials
-        print("Forgejo repository discovery failed.", file=sys.stderr)
+        urls = repository_urls(discovery_token())
+    except Exception as exc:  # noqa: BLE001 - API failures can contain server data or credentials
+        if isinstance(exc, CredentialError):
+            message = str(exc)
+        elif isinstance(exc, HTTPError):
+            exc.close()
+            message = f"Forgejo repository discovery failed (HTTP {exc.code})."
+        else:
+            message = "Forgejo repository discovery failed."
+        print(message, file=sys.stderr)
         return 1
 
     repos.configure_logging()

@@ -29,15 +29,23 @@ synchronizes Azure DevOps repositories. All default to `~/dev`. Run
 `repos PROVIDER --help` to list commands and `repos PROVIDER COMMAND --help` for
 command options.
 
-For one-time Forgejo setup, go to **Settings → Applications** in Forgejo and
-create a dedicated access token with `read:repository` and `read:user`. Grant
-access to private repositories only if you need to discover them. In **KWallet
-Manager**, open `kdewallet`, create the `NDTK` folder, and save the token in a
-**Password** entry named `forgejo.powerlan.empire`. Remove the token from your
-clipboard history if you copied it. `repos forgejo check` checks Git and reads
-the entry locally without calling Forgejo. Git clone and fetch still use SSH. An
-explicitly supplied, nonempty `FORGEJO_TOKEN` overrides KWallet for
-compatibility with existing headless setups.
+`repos forgejo clone` opens your browser to authorize repository discovery on
+`forgejo.powerlan.empire` using `git-credential-oauth`. No client registration
+is needed while Forgejo's built-in Git OAuth client is enabled (the default).
+Browser consent grants the token your full Forgejo account permissions. The
+command holds the access token only in memory for repository discovery, then
+discards it. Git clone and fetch still use SSH. `--dry-run` still opens the
+browser for discovery, but does not clone, fetch, or write repositories.
+
+Until your next normal Nix activation, run this from the Nix configuration
+checkout to put the helper on `PATH`:
+
+```sh
+nix shell .#unstable.git-credential-oauth -c repos forgejo clone
+```
+
+`repos forgejo check` verifies that Git and the helper are on `PATH` without
+opening a browser or contacting Forgejo.
 
 `repos PROVIDER` without a command shows help and does not synchronize anything.
 Every provider supports `--help`, `check` for local readiness, and `test` for
