@@ -23,11 +23,21 @@ repositories. `restore_repos restore TARGET_DIR` restores the configured
 inventory.
 
 `repos github clone [TARGET_DIR]` synchronizes personal and organization GitHub
-repositories. `repos forgejo clone [TARGET_DIR]` synchronizes accessible Forgejo
-repositories. Set `FORGEJO_TOKEN` to an API token with repository read access
-before running it. `repos azure clone --root TARGET_DIR` synchronizes Azure
-DevOps repositories. All default to `~/dev`. Run `repos PROVIDER --help` to list
-commands. Run `repos PROVIDER COMMAND --help` for command options.
+repositories. `repos forgejo clone [TARGET_DIR]` synchronizes repositories
+listed by the Forgejo user API. `repos azure clone --root TARGET_DIR`
+synchronizes Azure DevOps repositories. All default to `~/dev`. Run
+`repos PROVIDER --help` to list commands and `repos PROVIDER COMMAND --help` for
+command options.
+
+For one-time Forgejo setup, go to **Settings → Applications** in Forgejo and
+create a dedicated access token with `read:repository` and `read:user`. Grant
+access to private repositories only if you need to discover them. In **KWallet
+Manager**, open `kdewallet`, create the `NDTK` folder, and save the token in a
+**Password** entry named `forgejo.powerlan.empire`. Remove the token from your
+clipboard history if you copied it. `repos forgejo check` checks Git and reads
+the entry locally without calling Forgejo. Git clone and fetch still use SSH. An
+explicitly supplied, nonempty `FORGEJO_TOKEN` overrides KWallet for
+compatibility with existing headless setups.
 
 `repos PROVIDER` without a command shows help and does not synchronize anything.
 Every provider supports `--help`, `check` for local readiness, and `test` for
@@ -40,6 +50,11 @@ upstream. The other provider adds a `github` or `forgejo` remote and fetches it;
 it does not change existing push URLs or update worktrees from that remote.
 Check that matching names refer to the same project before syncing both
 providers.
+
+The Bash shortcut `forgejo auth login` passes the personal Forgejo host to `fj`.
+Browser login still requires a registered OAuth client for that host. `fj`
+stores login credentials in a plaintext JSON file, not in KWallet.
+`repos forgejo clone` does not use or require an `fj` login.
 
 Azure clones new repositories across all selected projects before updating
 existing repositories. It processes up to four repositories in parallel within
