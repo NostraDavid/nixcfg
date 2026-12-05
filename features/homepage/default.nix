@@ -1,6 +1,7 @@
 _: {
   den.aspects.homepage.nixos = {pkgs, ...}: let
     nextcloudUrl = "https://${(pkgs.lib.importJSON ../../infra/network/nextcloud.json).hostName}";
+    woodpeckerUrl = "https://${(pkgs.lib.importJSON ../../infra/network/woodpecker.json).hostName}";
     feedWidget = {
       type = "customapi";
       url = "http://127.0.0.1:3002/posts.json";
@@ -181,6 +182,13 @@ _: {
                 description = "Git-repositories en samenwerking";
                 siteMonitor = "https://forgejo.powerlan.empire/";
                 widget = tls "forgejo";
+              };
+            }
+            {
+              Woodpecker = {
+                icon = "${woodpeckerUrl}/favicons/favicon-light-default.svg";
+                href = "${woodpeckerUrl}/";
+                description = "CI-pipelines voor Forgejo";
               };
             }
             {

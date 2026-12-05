@@ -117,6 +117,7 @@ in {
     assert nitterFeed.serviceConfig.RestrictAddressFamilies == ["AF_INET" "AF_INET6"];
     assert lib.hasInfix "http://127.0.0.1:3002/posts.json" (builtins.toJSON dashboard.services);
     assert builtins.map builtins.attrNames dashboard.settings.layout == [["Infrastructuur"] ["Diensten"] ["Apps"] ["Beheer"] ["Updates"]];
+    assert lib.any (group: lib.any (tile: (tile.Woodpecker.href or null) == "https://ci.powerlan.empire/") (group.Diensten or [])) dashboard.services;
     assert builtins.elem "-/run/homepage-monitor/credentials.env" homepage.systemd.services.homepage-dashboard.serviceConfig.EnvironmentFile;
     assert !(proxy.systemd.services ? pihole-tls-publish);
     assert !(wodan.systemd.services ? pihole-tls-publish);

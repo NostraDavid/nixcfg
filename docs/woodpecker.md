@@ -123,10 +123,13 @@ vanuit een aparte, schone checkout zonder lokale credentials of
 
 ## Registreer OAuth en start Woodpecker
 
-Maak in Forgejo onder **Sitebeheer → Instellingen → Applicaties** een
-vertrouwelijke OAuth2-applicatie `Woodpecker CI`. Gebruik exact
+Maak via
+[Gebruikersinstellingen → Applicaties](https://forgejo.powerlan.empire/user/settings/applications)
+een vertrouwelijke OAuth2-applicatie `Woodpecker CI`. Gebruik exact
 `https://ci.powerlan.empire/authorize` als redirect-URI. Bewaar de client-ID en
-het clientgeheim in de wachtwoordkluis.
+het clientgeheim in de wachtwoordkluis. De app-eigenaar bepaalt niet welke
+repo's bereikbaar zijn: Woodpecker krijgt de rechten van het account dat de
+aanmelding toestaat.
 
 Controleer op VM 116 dat `/srv/woodpecker` als `ext4` gemount is. Alleen dan:
 
