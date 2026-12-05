@@ -145,6 +145,7 @@ in {
     assert server.environment.WOODPECKER_SERVER_ADDR == "127.0.0.1:8000";
     assert server.environment.WOODPECKER_GRPC_ADDR == agent.environment.WOODPECKER_SERVER;
     assert agent.environment.WOODPECKER_BACKEND_DOCKER_VOLUMES == "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro";
+    assert ci.fileSystems."/srv/woodpecker".noCheck;
     assert builtins.elem "srv-woodpecker.mount" ci.systemd.services.woodpecker-server.bindsTo;
     assert builtins.elem "srv-woodpecker.mount" ci.systemd.services.docker.bindsTo;
     assert builtins.elem "woodpecker-job-network.service" ci.systemd.services.docker.requires;

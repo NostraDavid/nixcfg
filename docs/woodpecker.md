@@ -54,8 +54,10 @@ gaan niet mee naar de Nix-store.
 De gast initialiseert alleen een volledig lege disk met serienummer
 `woodpecker-state`. Een bestaande ext4-disk met het juiste label blijft
 behouden; andere inhoud wordt geweigerd. Formatteer bij een fout geen disk
-handmatig. Stop en controleer serienummer, label en mount. De datadisk bevat
-SQLite, Docker-cache, server- en agentgeheimen en de interne Caddy-CA.
+handmatig. Stop en controleer serienummer, label en mount. NixOS voert geen
+automatische `fsck` uit op deze datadisk: controleer het bestandssysteem zo
+nodig offline, nadat je de identiteit van de disk hebt bevestigd. De datadisk
+bevat SQLite, Docker-cache, server- en agentgeheimen en de interne Caddy-CA.
 
 ## Publiceer HTTPS en DNS
 
@@ -185,8 +187,9 @@ curl --fail --silent --show-error --write-out '%{http_code}\n' \
    requests van forks. Verleen niemand CI-toegang alleen om een workflow te
    laten draaien.
 3. Commit een kleine `.woodpecker.yaml` naar de gekozen repo. Vervang
-   `<pilot-image>` door een vooraf goedgekeurd image met een shell dat de
-   Docker-daemon kan ophalen.
+   `<pilot-image>` door een vooraf goedgekeurd image met een shell en `base64`
+   dat de Docker-daemon kan ophalen. De Woodpecker-agent gebruikt `base64` om de
+   stapcommando's te starten.
 
    ```yaml
    when:
@@ -201,7 +204,8 @@ curl --fail --silent --show-error --write-out '%{http_code}\n' \
 4. Push een wijziging en open een interne pull request vanuit een vertrouwde
    branch. Controleer bij beide gebeurtenissen in Forgejo de aflevering van de
    Woodpecker-webhook (HTTP 2xx). Controleer daarna in Woodpecker of de juiste
-   commit is gekloond en de Docker-stap slaagt. Controleer ook of Forgejo de
+   commit is gekloond en of `pilot-ok` daadwerkelijk in de staplog verschijnt:
+   vertrouw niet alleen op de groene status. Controleer ook of Forgejo de
    geslaagde status bij de commit en de pull request toont.
 
 Voer alleen beoordeelde workflows uit. Voor toegang vanuit jobcontainers tot het
