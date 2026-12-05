@@ -6873,11 +6873,11 @@
         "NixOS:homepage"
       ],
       "kind": "feature",
-      "lines": 387,
+      "lines": 395,
       "merge_into": null,
       "parents": [],
       "path": "features/homepage/default.nix",
-      "sha256": "40955fa445c33d6074569262c8183e5b6821fa0dc4110a1d11f5c45c9ec6df0c",
+      "sha256": "ef8a89e47bcdf6f51bcc300fef1e5c07edca36ed3e94eae5a206bb67517ea33a",
       "status": "used"
     },
     {
