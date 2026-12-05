@@ -374,6 +374,7 @@
           "hosts/virtual/nextcloud/default.nix",
           "hosts/virtual/openbao/default.nix",
           "hosts/virtual/proxy/default.nix",
+          "hosts/virtual/woodpecker/default.nix",
           "profiles/desktop-base.nix",
           "profiles/desktop.nix",
           "profiles/full-workstation.nix",
@@ -499,6 +500,7 @@
         "hosts/virtual/nextcloud/default.nix",
         "hosts/virtual/openbao/default.nix",
         "hosts/virtual/proxy/default.nix",
+        "hosts/virtual/woodpecker/default.nix",
         "profiles/desktop-base.nix",
         "profiles/desktop.nix",
         "profiles/full-workstation.nix",
@@ -578,6 +580,7 @@
         "hosts/virtual/nextcloud/default.nix",
         "hosts/virtual/openbao/default.nix",
         "hosts/virtual/proxy/default.nix",
+        "hosts/virtual/woodpecker/default.nix",
         "profiles/desktop-base.nix",
         "profiles/desktop.nix",
         "profiles/full-workstation.nix",
@@ -4637,6 +4640,136 @@
       "composition": {
         "edges": [
           [
+            "host-woodpecker",
+            "proxmox-guest"
+          ],
+          [
+            "nixos-base",
+            "cachix"
+          ],
+          [
+            "nixos-base",
+            "fonts"
+          ],
+          [
+            "nixos-base",
+            "internal-pki"
+          ],
+          [
+            "proxmox-guest",
+            "proxmox-vm"
+          ],
+          [
+            "proxmox-guest",
+            "server-locale"
+          ],
+          [
+            "proxmox-guest",
+            "server-nix"
+          ],
+          [
+            "proxmox-vm",
+            "proxmox-zswap"
+          ]
+        ],
+        "kind": "NixOS",
+        "name": "woodpecker",
+        "nodes": [
+          {
+            "file": "hosts/virtual/woodpecker/default.nix",
+            "id": "host-woodpecker"
+          },
+          {
+            "file": "features/cachix/default.nix",
+            "id": "cachix"
+          },
+          {
+            "file": "features/fonts/default.nix",
+            "id": "fonts"
+          },
+          {
+            "file": "features/internal-pki/default.nix",
+            "id": "internal-pki"
+          },
+          {
+            "file": "features/nixos-base/default.nix",
+            "id": "nixos-base"
+          },
+          {
+            "file": "profiles/proxmox-guest.nix",
+            "id": "proxmox-guest"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-vm"
+          },
+          {
+            "file": "features/proxmox-vm/default.nix",
+            "id": "proxmox-zswap"
+          },
+          {
+            "file": "features/server-locale/default.nix",
+            "id": "server-locale"
+          },
+          {
+            "file": "features/server-nix/default.nix",
+            "id": "server-nix"
+          }
+        ]
+      },
+      "disabled": [],
+      "edges": [],
+      "id": "NixOS:woodpecker",
+      "kind": "NixOS",
+      "label": "woodpecker",
+      "layers": {
+        "aspects": [
+          "features/cachix/default.nix",
+          "features/fonts/default.nix",
+          "features/internal-pki/default.nix",
+          "features/nixos-base/default.nix",
+          "features/proxmox-vm/default.nix",
+          "features/server-locale/default.nix",
+          "features/server-nix/default.nix",
+          "hosts/virtual/woodpecker/default.nix",
+          "profiles/proxmox-guest.nix"
+        ],
+        "system": [
+          "features/cachix/default.nix",
+          "features/fonts/default.nix",
+          "features/internal-pki/default.nix",
+          "features/nixos-base/default.nix",
+          "features/proxmox-vm/default.nix",
+          "features/server-locale/default.nix",
+          "features/server-nix/default.nix",
+          "hosts/virtual/woodpecker/default.nix"
+        ]
+      },
+      "modules": [
+        "features/cachix/default.nix",
+        "features/fonts/default.nix",
+        "features/internal-pki/default.nix",
+        "features/nixos-base/default.nix",
+        "features/proxmox-vm/default.nix",
+        "features/server-locale/default.nix",
+        "features/server-nix/default.nix",
+        "hosts/virtual/woodpecker/default.nix"
+      ],
+      "roots": [
+        "features/cachix/default.nix",
+        "features/fonts/default.nix",
+        "features/internal-pki/default.nix",
+        "features/nixos-base/default.nix",
+        "features/proxmox-vm/default.nix",
+        "features/server-locale/default.nix",
+        "features/server-nix/default.nix",
+        "hosts/virtual/woodpecker/default.nix"
+      ]
+    },
+    {
+      "composition": {
+        "edges": [
+          [
             "host-loki",
             "darwin-keyboard"
           ],
@@ -5938,6 +6071,7 @@
         "NixOS:openbao",
         "NixOS:proxy",
         "NixOS:wodan",
+        "NixOS:woodpecker",
         "Darwin:loki",
         "Home Manager:mimir2"
       ],
@@ -6547,6 +6681,7 @@
         "NixOS:openbao",
         "NixOS:proxy",
         "NixOS:wodan",
+        "NixOS:woodpecker",
         "Darwin:loki",
         "Home Manager:mimir2",
         "optional:mimir2 + workstation",
@@ -6823,6 +6958,7 @@
         "NixOS:openbao",
         "NixOS:proxy",
         "NixOS:wodan",
+        "NixOS:woodpecker",
         "Darwin:loki",
         "Home Manager:mimir2",
         "optional:mimir2 + workstation",
@@ -7256,6 +7392,7 @@
         "NixOS:openbao",
         "NixOS:proxy",
         "NixOS:wodan",
+        "NixOS:woodpecker",
         "Darwin:loki",
         "Home Manager:mimir2"
       ],
@@ -7449,7 +7586,8 @@
         "NixOS:k3s",
         "NixOS:nextcloud",
         "NixOS:openbao",
-        "NixOS:proxy"
+        "NixOS:proxy",
+        "NixOS:woodpecker"
       ],
       "kind": "feature",
       "lines": 93,
@@ -7503,7 +7641,8 @@
         "NixOS:k3s",
         "NixOS:nextcloud",
         "NixOS:openbao",
-        "NixOS:proxy"
+        "NixOS:proxy",
+        "NixOS:woodpecker"
       ],
       "kind": "feature",
       "lines": 14,
@@ -7525,7 +7664,8 @@
         "NixOS:k3s",
         "NixOS:nextcloud",
         "NixOS:openbao",
-        "NixOS:proxy"
+        "NixOS:proxy",
+        "NixOS:woodpecker"
       ],
       "kind": "feature",
       "lines": 31,
@@ -8112,11 +8252,11 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 19,
+      "lines": 20,
       "merge_into": null,
       "parents": [],
       "path": "hosts/default.nix",
-      "sha256": "7d6a43db65fc39cb36d525cd9bcf1c7012c39a8411191d817d184fda2bee54a1",
+      "sha256": "536cbf91439fca5f71e1a0c0a8756d3aa4c96e0d7abf6af070e2e661a74faf8d",
       "status": "unobserved"
     },
     {
@@ -8333,11 +8473,11 @@
         "NixOS:certs"
       ],
       "kind": "host",
-      "lines": 309,
+      "lines": 310,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/certs/default.nix",
-      "sha256": "e5b7ad154b0e87613c482d92770b6c5d4016b9c8956cfd9b8b2555c019a34cdc",
+      "sha256": "07d25f0bf9a8a8dae1ec3acaeb2726ad97e7950fe7cda0dc2a9ac92878c88142",
       "status": "used"
     },
     {
@@ -8361,11 +8501,11 @@
         "NixOS:forgejo"
       ],
       "kind": "host",
-      "lines": 143,
+      "lines": 146,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/forgejo/default.nix",
-      "sha256": "0573ff86e470e47aed503a4d49f3b051465bf8b055e3496d54ee5dc1f75ee91f",
+      "sha256": "110c94a8d71f093d8c52b5e8141b0ac1298cfd42cbf3db1b8c3351210a134dc9",
       "status": "used"
     },
     {
@@ -8448,11 +8588,25 @@
         "NixOS:proxy"
       ],
       "kind": "host",
-      "lines": 323,
+      "lines": 343,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/proxy/default.nix",
-      "sha256": "fda5034cdef308879e930903b67b74dca599005e398eb3685baf0a06bec709fa",
+      "sha256": "c123e2626e0e700fa24e0a6194fb87c285fcf628357509166476fb0a2dca29f8",
+      "status": "used"
+    },
+    {
+      "children": [],
+      "contexts": [
+        "wiring:Registered Den aspects",
+        "NixOS:woodpecker"
+      ],
+      "kind": "host",
+      "lines": 259,
+      "merge_into": null,
+      "parents": [],
+      "path": "hosts/virtual/woodpecker/default.nix",
+      "sha256": "a7cd0c2385f0ce2fa6940a11430e27bb93c2e59a1a95afc87b7e84823f50b334",
       "status": "used"
     },
     {
@@ -8672,13 +8826,13 @@
         "wiring:Flake wiring"
       ],
       "kind": "infrastructure",
-      "lines": 38,
+      "lines": 51,
       "merge_into": null,
       "parents": [
         "nix/default.nix"
       ],
       "path": "nix/service-images.nix",
-      "sha256": "102aec9b89e41587fada1dedbeefa8de1f7c64eedcda10672f29f4acc986dca0",
+      "sha256": "ca2bd9a24c869ba89566e83dd9b8ca6424789d9a80e1306f24d5325bd1413d88",
       "status": "wiring-only"
     },
     {
@@ -8855,7 +9009,8 @@
         "NixOS:k3s",
         "NixOS:nextcloud",
         "NixOS:openbao",
-        "NixOS:proxy"
+        "NixOS:proxy",
+        "NixOS:woodpecker"
       ],
       "kind": "profile",
       "lines": 9,
@@ -8907,7 +9062,8 @@
       "k3sPoc": true,
       "portableAgentSkills": true,
       "structure": true,
-      "wodanKeyboard": true
+      "wodanKeyboard": true,
+      "woodpecker": true
     },
     "report": [],
     "valid": true
@@ -24311,6 +24467,472 @@
           "name": "zuban",
           "origin": "home:david",
           "version": "0.10.2"
+        }
+      ]
+    },
+    {
+      "kind": "virtual",
+      "name": "woodpecker",
+      "packages": [
+        {
+          "name": "acl",
+          "origin": "system",
+          "version": "2.4.0"
+        },
+        {
+          "name": "age",
+          "origin": "system",
+          "version": "1.3.2"
+        },
+        {
+          "name": "attr",
+          "origin": "system",
+          "version": "2.6.0"
+        },
+        {
+          "name": "bash-interactive",
+          "origin": "system",
+          "version": "5.3p9"
+        },
+        {
+          "name": "bcache-tools",
+          "origin": "system",
+          "version": "1.1"
+        },
+        {
+          "name": "bind",
+          "origin": "system",
+          "version": "9.20.31"
+        },
+        {
+          "name": "btop",
+          "origin": "system",
+          "version": "1.4.8"
+        },
+        {
+          "name": "bzip2",
+          "origin": "system",
+          "version": "1.0.8"
+        },
+        {
+          "name": "coreutils-full",
+          "origin": "system",
+          "version": "9.11"
+        },
+        {
+          "name": "cpio",
+          "origin": "system",
+          "version": "2.15"
+        },
+        {
+          "name": "curl",
+          "origin": "system",
+          "version": "8.23.0"
+        },
+        {
+          "name": "dbus",
+          "origin": "system",
+          "version": "1.16.2"
+        },
+        {
+          "name": "dbus-broker",
+          "origin": "system",
+          "version": "37"
+        },
+        {
+          "name": "dfdu",
+          "origin": "system",
+          "version": "0.6.0"
+        },
+        {
+          "name": "diffutils",
+          "origin": "system",
+          "version": "3.12"
+        },
+        {
+          "name": "docker",
+          "origin": "system",
+          "version": "29.9.3"
+        },
+        {
+          "name": "dosfstools",
+          "origin": "system",
+          "version": "4.2"
+        },
+        {
+          "name": "duls",
+          "origin": "system",
+          "version": "1.1.3"
+        },
+        {
+          "name": "e2fsprogs",
+          "origin": "system",
+          "version": "1.47.4"
+        },
+        {
+          "name": "findutils",
+          "origin": "system",
+          "version": "4.10.0"
+        },
+        {
+          "name": "fontconfig",
+          "origin": "system",
+          "version": "2.17.1"
+        },
+        {
+          "name": "fuse",
+          "origin": "system",
+          "version": "2.9.9"
+        },
+        {
+          "name": "fuse",
+          "origin": "system",
+          "version": "3.17.4"
+        },
+        {
+          "name": "gawk",
+          "origin": "system",
+          "version": "5.4.1"
+        },
+        {
+          "name": "git",
+          "origin": "system",
+          "version": "2.54.0"
+        },
+        {
+          "name": "git-lfs",
+          "origin": "system",
+          "version": "3.8.1"
+        },
+        {
+          "name": "glibc",
+          "origin": "system",
+          "version": "2.42"
+        },
+        {
+          "name": "glibc-locales",
+          "origin": "system",
+          "version": "2.42"
+        },
+        {
+          "name": "gnugrep",
+          "origin": "system",
+          "version": "3.12"
+        },
+        {
+          "name": "gnused",
+          "origin": "system",
+          "version": "4.10"
+        },
+        {
+          "name": "gnutar",
+          "origin": "system",
+          "version": "1.35"
+        },
+        {
+          "name": "grub",
+          "origin": "system",
+          "version": "2.12"
+        },
+        {
+          "name": "gzip",
+          "origin": "system",
+          "version": "1.14"
+        },
+        {
+          "name": "hicolor-icon-theme",
+          "origin": "system",
+          "version": "0.18"
+        },
+        {
+          "name": "hostname-debian",
+          "origin": "system",
+          "version": "3.25"
+        },
+        {
+          "name": "iperf",
+          "origin": "system",
+          "version": "2.2.1"
+        },
+        {
+          "name": "iperf",
+          "origin": "system",
+          "version": "3.20"
+        },
+        {
+          "name": "iproute2",
+          "origin": "system",
+          "version": "7.0.0"
+        },
+        {
+          "name": "iptables",
+          "origin": "system",
+          "version": "1.8.13"
+        },
+        {
+          "name": "iputils",
+          "origin": "system",
+          "version": "20250605"
+        },
+        {
+          "name": "kbd",
+          "origin": "system",
+          "version": "2.9.0"
+        },
+        {
+          "name": "kexec-tools",
+          "origin": "system",
+          "version": "2.0.32"
+        },
+        {
+          "name": "kmod",
+          "origin": "system",
+          "version": "31"
+        },
+        {
+          "name": "less",
+          "origin": "system",
+          "version": "692"
+        },
+        {
+          "name": "libcap",
+          "origin": "system",
+          "version": "2.77"
+        },
+        {
+          "name": "libressl",
+          "origin": "system",
+          "version": "4.2.3"
+        },
+        {
+          "name": "linux-pam",
+          "origin": "system",
+          "version": "1.7.2"
+        },
+        {
+          "name": "lvm2",
+          "origin": "system",
+          "version": "2.03.39"
+        },
+        {
+          "name": "man-db",
+          "origin": "system",
+          "version": "2.13.1"
+        },
+        {
+          "name": "mc",
+          "origin": "system",
+          "version": "4.8.33"
+        },
+        {
+          "name": "mkpasswd",
+          "origin": "system",
+          "version": "5.6.6"
+        },
+        {
+          "name": "nano",
+          "origin": "system",
+          "version": "9.3"
+        },
+        {
+          "name": "ncurses",
+          "origin": "system",
+          "version": "6.6"
+        },
+        {
+          "name": "neovim",
+          "origin": "system",
+          "version": "0.12.4"
+        },
+        {
+          "name": "nix",
+          "origin": "system",
+          "version": "2.34.9"
+        },
+        {
+          "name": "nix-bash-completions",
+          "origin": "system",
+          "version": "0.6.8"
+        },
+        {
+          "name": "nix-info",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-build-vms",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-configuration-reference-manpage",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-enter",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-firewall-tool",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-generate-config",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-help",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-install",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-manual-html",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-option",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "nixos-rebuild-ng",
+          "origin": "system",
+          "version": "26.05"
+        },
+        {
+          "name": "nixos-version",
+          "origin": "system",
+          "version": ""
+        },
+        {
+          "name": "opencode-v2",
+          "origin": "system",
+          "version": "2.4.4"
+        },
+        {
+          "name": "openresolv",
+          "origin": "system",
+          "version": "3.17.4"
+        },
+        {
+          "name": "openssh",
+          "origin": "system",
+          "version": "10.6p2"
+        },
+        {
+          "name": "openssl",
+          "origin": "system",
+          "version": "3.6.5"
+        },
+        {
+          "name": "patch",
+          "origin": "system",
+          "version": "2.8"
+        },
+        {
+          "name": "perl",
+          "origin": "system",
+          "version": "5.42.3"
+        },
+        {
+          "name": "procps",
+          "origin": "system",
+          "version": "4.0.6"
+        },
+        {
+          "name": "rsync",
+          "origin": "system",
+          "version": "3.5.2"
+        },
+        {
+          "name": "shadow",
+          "origin": "system",
+          "version": "4.19.4"
+        },
+        {
+          "name": "shared-mime-info",
+          "origin": "system",
+          "version": "2.4"
+        },
+        {
+          "name": "sound-theme-freedesktop",
+          "origin": "system",
+          "version": "0.8"
+        },
+        {
+          "name": "strace",
+          "origin": "system",
+          "version": "7.3"
+        },
+        {
+          "name": "sudo",
+          "origin": "system",
+          "version": "1.9.17p2"
+        },
+        {
+          "name": "superfile",
+          "origin": "system",
+          "version": "1.6.0"
+        },
+        {
+          "name": "systemd",
+          "origin": "system",
+          "version": "260.5"
+        },
+        {
+          "name": "texinfo-interactive",
+          "origin": "system",
+          "version": "7.2"
+        },
+        {
+          "name": "time",
+          "origin": "system",
+          "version": "1.10"
+        },
+        {
+          "name": "tree",
+          "origin": "system",
+          "version": "2.3.2"
+        },
+        {
+          "name": "tuios",
+          "origin": "system",
+          "version": "0.13.3"
+        },
+        {
+          "name": "util-linux",
+          "origin": "system",
+          "version": "2.42.4"
+        },
+        {
+          "name": "vim",
+          "origin": "system",
+          "version": "9.2.1252"
+        },
+        {
+          "name": "which",
+          "origin": "system",
+          "version": "2.23"
+        },
+        {
+          "name": "xz",
+          "origin": "system",
+          "version": "5.8.4"
+        },
+        {
+          "name": "zstd",
+          "origin": "system",
+          "version": "1.5.7"
         }
       ]
     }
