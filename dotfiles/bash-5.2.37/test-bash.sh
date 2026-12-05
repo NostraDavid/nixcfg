@@ -87,11 +87,16 @@ warning=$(HOME="$tmp" OSTYPE=darwin24 PATH="$tmp/available-bin" BASH_ENV="$tmp/.
 [[ -z $warning ]]
 
 rm "$tmp/.bash_aliases.work"
+printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' >"$tmp/available-bin/fj"
+chmod +x "$tmp/available-bin/fj"
 # shellcheck disable=SC2016 # The child shell expands BASH_ALIASES.
 HOME="$tmp" PATH="$tmp/available-bin" BASH_ENV="$tmp/.bash_aliases" "$bash_bin" --noprofile --norc -c '
+    shopt -s expand_aliases
     [[ ${BASH_ALIASES[vi]} == nvim ]] || exit 1
     [[ ${BASH_ALIASES[grep]} == "grep --color=auto" ]] || exit 1
-    [[ ${BASH_ALIASES[forgejo]} == fj ]] || exit 1
+    [[ $(forgejo auth login) == "$(printf "%s\n" auth login --host forgejo.powerlan.empire)" ]] || exit 1
+    [[ $(forgejo auth login --host other.example) == "$(printf "%s\n" auth login --host other.example)" ]] || exit 1
+    [[ $(forgejo repo view "org/example") == "$(printf "%s\n" repo view org/example)" ]] || exit 1
     [[ ${BASH_ALIASES[ll]} == "lsd --all --icon=never --human-readable --group-dirs=first --long --classify" ]] || exit 1
     if alias work_only >/dev/null 2>&1; then exit 1; fi
 '

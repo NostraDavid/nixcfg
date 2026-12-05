@@ -13,7 +13,7 @@ alias dka='docker rm -f $(docker ps -aq)'
 alias dsa='docker stop $(docker ps -a -q)'
 alias egrep='grep -E --color=auto'
 alias fgrep='fgrep --color=auto'
-alias forgejo='fj'
+alias forgejo='forgejo_f'
 alias get_filetypes='find . -type f -iname ".*" | file -f - >out.txt'
 alias getsizes='du -h . | sort -rh | head -5'
 alias gitfilebranch='git log --oneline --branches --'
@@ -28,6 +28,14 @@ alias sed='sed -E'
 alias sudo='sudo '
 alias vi='nvim'
 alias lg='lazygit'
+
+forgejo_f() {
+    # Give the bare login shortcut a host without changing other fj commands.
+    if [[ $# -eq 2 && $1 == auth && $2 == login ]]; then
+        set -- "$@" --host forgejo.powerlan.empire
+    fi
+    command fj "$@"
+}
 
 missing_alias_commands=
 if command -v lsd >/dev/null 2>&1; then
