@@ -56,13 +56,23 @@
         ];
       };
     };
-    homeManager = {local, ...}: {
+    homeManager = {
+      local,
+      stable,
+      ...
+    }: {
       imports = [
         # These integrations declare options; host features select their settings.
         inputs.plasma-manager.homeModules.plasma-manager
         inputs.codex-desktop-linux.homeManagerModules.default
       ];
-      programs.home-manager.enable = true;
+      programs = {
+        home-manager.enable = true;
+        google-chrome = {
+          enable = true;
+          package = stable.google-chrome;
+        };
+      };
       home = {
         username = "david";
         homeDirectory = "/home/david";

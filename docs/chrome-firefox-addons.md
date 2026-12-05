@@ -1,9 +1,9 @@
 # Chrome and Firefox add-ons on Wodan
 
-Google Chrome is enabled only for Wodan. Firefox, Chromium and the default
-browser are unchanged. The Firefox inventory on 2026-11-03 contained 53 active
-user extensions and two disabled user extensions; Firefox's built-in extensions
-are excluded.
+Google Chrome is enabled on Wodan and Frigg. The extension policy described here
+applies only to Wodan. Firefox, Chromium and the default browser are unchanged.
+The Firefox inventory on 2026-11-03 contained 53 active user extensions and two
+disabled user extensions; Firefox's built-in extensions are excluded.
 
 ## Installation and activation
 
