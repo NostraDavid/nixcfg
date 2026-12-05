@@ -6156,11 +6156,11 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 70,
+      "lines": 73,
       "merge_into": null,
       "parents": [],
       "path": "features/common-tooling/default.nix",
-      "sha256": "e82cdcc176bed33f47954752ae33ddc8b500e79ed8795cf5a663043c6daa2fd9",
+      "sha256": "5c11454959152f08ef008d44cf6585b339a6162471054d961501de6a65e1bd82",
       "status": "used"
     },
     {
@@ -8330,11 +8330,11 @@
         "NixOS:frigg"
       ],
       "kind": "host",
-      "lines": 77,
+      "lines": 87,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/frigg/default.nix",
-      "sha256": "025d3e141878b15e12fbb568b45ae9aa891df1e0126d76b9c273477628cb23ef",
+      "sha256": "3809d2b6cfab1991764b3aa0fe4d5d26d091d31aa14e99d55e821c354cab157b",
       "status": "used"
     },
     {
@@ -8602,11 +8602,11 @@
         "NixOS:woodpecker"
       ],
       "kind": "host",
-      "lines": 259,
+      "lines": 261,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/woodpecker/default.nix",
-      "sha256": "a7cd0c2385f0ce2fa6940a11430e27bb93c2e59a1a95afc87b7e84823f50b334",
+      "sha256": "5fd64686b3ec81134f9b9611e85fe44b9e8f67175ef8ce080824b2ca3b712b59",
       "status": "used"
     },
     {
@@ -9779,6 +9779,11 @@
           "name": "git",
           "origin": "system",
           "version": "2.54.0"
+        },
+        {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
         },
         {
           "name": "git-lfs",
@@ -11611,6 +11616,11 @@
           "name": "git",
           "origin": "home:david",
           "version": "2.56.1"
+        },
+        {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
         },
         {
           "name": "git-lfs",
@@ -15516,6 +15526,11 @@
           "version": "2.56.1"
         },
         {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
+        },
+        {
           "name": "git-lfs",
           "origin": "home:david",
           "version": "3.8.1"
@@ -15579,6 +15594,11 @@
           "name": "gofumpt",
           "origin": "home:david",
           "version": "0.12.0"
+        },
+        {
+          "name": "google-chrome",
+          "origin": "home:david",
+          "version": "158.0.8127.107"
         },
         {
           "name": "gparted",
@@ -18859,6 +18879,11 @@
           "version": "2.56.1"
         },
         {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
+        },
+        {
           "name": "git-lfs",
           "origin": "home:david",
           "version": "3.8.1"
@@ -19613,6 +19638,11 @@
           "name": "git",
           "origin": "home:david",
           "version": "2.56.1"
+        },
+        {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
         },
         {
           "name": "git-lfs",
@@ -22187,6 +22217,11 @@
           "name": "git",
           "origin": "home:david",
           "version": "2.56.1"
+        },
+        {
+          "name": "git-credential-oauth",
+          "origin": "home:david",
+          "version": "0.18.0"
         },
         {
           "name": "git-lfs",

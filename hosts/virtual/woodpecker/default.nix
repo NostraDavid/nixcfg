@@ -79,6 +79,8 @@
         ${state} = {
           device = dataDevice;
           fsType = "ext4";
+          # A rejected disk must not be modified by systemd-fsck before validation.
+          noCheck = true;
           options = ["nofail" "x-systemd.device-timeout=11min"];
         };
       };

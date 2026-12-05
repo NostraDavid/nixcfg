@@ -58,20 +58,20 @@ Dependencies, service-only packages, manual installations and external work prof
 | Machine | Unique configured package names |
 | --- | ---: |
 | apps | 91 |
-| bragi | 185 |
+| bragi | 186 |
 | certs | 89 |
-| donar | 573 |
+| donar | 574 |
 | forgejo | 90 |
 | forgejo-lab | 89 |
-| frigg | 528 |
+| frigg | 530 |
 | homepage | 90 |
 | k3s | 90 |
-| loki | 155 |
-| mimir2 | 144 |
+| loki | 156 |
+| mimir2 | 145 |
 | nextcloud | 92 |
 | openbao | 91 |
 | proxy | 89 |
-| wodan | 558 |
+| wodan | 559 |
 | woodpecker | 90 |
 
 ## Entry points
