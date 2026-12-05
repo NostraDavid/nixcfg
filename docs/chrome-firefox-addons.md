@@ -84,6 +84,18 @@ corresponding Chrome product, not identical behavior or migrated settings.
 | ClearURLs                                             | [Neat URL](https://chromewebstore.google.com/detail/jchobbjgibcahbheicfocecmhocglkco)                             | MV3 tracking-parameter cleaner; not all ClearURLs features                           |
 | Flagfox                                               | [Country Flags & IP Whois](https://chromewebstore.google.com/detail/bffjckjhidlcnenenacdahhpbacpgapo)             | Similar server-country lookup; optional external lookup services                     |
 
+## Additional Chrome extensions
+
+The policy also installs two official browser-use extensions beyond the Firefox
+inventory:
+
+- [OpenCode Browse](https://opencode.ai/product/browse)
+- [ChatGPT](https://help.openai.com/en/articles/20001277-using-the-built-in-browser-in-the-chatgpt-desktop-app)
+  (the browser-use extension, not ChatGPT Search)
+
+The policy installs only the extensions. OpenCode Browse still needs its local
+companion and pairing; ChatGPT website access is configured separately.
+
 ## Native features and unavailable equivalents
 
 | Firefox extension           | Chrome treatment                                                                                                                |
