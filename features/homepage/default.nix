@@ -2,6 +2,7 @@ _: {
   den.aspects.homepage.nixos = {pkgs, ...}: let
     nextcloudUrl = "https://${(pkgs.lib.importJSON ../../infra/network/nextcloud.json).hostName}";
     woodpeckerUrl = "https://${(pkgs.lib.importJSON ../../infra/network/woodpecker.json).hostName}";
+    headlampUrl = "https://${(pkgs.lib.importJSON ../../infra/network/headlamp.json).hostName}/";
     feedWidget = {
       type = "customapi";
       url = "http://127.0.0.1:3002/posts.json";
@@ -90,11 +91,11 @@ _: {
         {
           Infrastructuur = [
             {
-              "K3s Dashboard" = {
+              Headlamp = {
                 icon = "/icons/k3s.svg";
-                href = "https://k3s.powerlan.empire/";
-                description = "Headlamp · cluster, workloads en logs";
-                siteMonitor = "https://k3s.powerlan.empire/";
+                href = headlampUrl;
+                description = "K3s · cluster, workloads en logs";
+                siteMonitor = headlampUrl;
                 widget = tls "k3s";
               };
             }

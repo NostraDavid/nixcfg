@@ -90,6 +90,7 @@ in {
       && lib.hasInfix "/dotfiles/agents/.agents/gitignore/scripts/generate_gitignore.py" (home.home.file.".local/bin/generate_gitignore".source.buildCommand or ""))
     homes; true;
   homepage = let
+    headlamp = lib.importJSON ../infra/network/headlamp.json;
     proxy = flake.nixosConfigurations.proxy.config;
     homepage = flake.nixosConfigurations.homepage.config;
     dashboard = homepage.services.homepage-dashboard;
@@ -118,6 +119,13 @@ in {
     assert lib.hasInfix "http://127.0.0.1:3002/posts.json" (builtins.toJSON dashboard.services);
     assert builtins.map builtins.attrNames dashboard.settings.layout == [["Infrastructuur"] ["Diensten"] ["Apps"] ["Beheer"] ["Updates"]];
     assert lib.any (group: lib.any (tile: (tile.Woodpecker.href or null) == "https://ci.powerlan.empire/") (group.Diensten or [])) dashboard.services;
+    assert lib.any (group:
+      lib.any (tile:
+        (tile.Headlamp.href or null)
+        == "https://${headlamp.hostName}/"
+        && (tile.Headlamp.siteMonitor or null) == tile.Headlamp.href)
+      (group.Infrastructuur or []))
+    dashboard.services;
     assert builtins.elem "-/run/homepage-monitor/credentials.env" homepage.systemd.services.homepage-dashboard.serviceConfig.EnvironmentFile;
     assert !(proxy.systemd.services ? pihole-tls-publish);
     assert !(wodan.systemd.services ? pihole-tls-publish);
@@ -158,10 +166,13 @@ in {
     assert lib.hasInfix network.hostName ca.extraConfig;
     assert forgejo.settings.webhook.ALLOWED_HOST_LIST == "external,${network.hostName}"; true;
   headlampDashboard = let
+    network = lib.importJSON ../infra/network/headlamp.json;
     node = flake.nixosConfigurations.k3s.config;
-    proxy = flake.nixosConfigurations.proxy.config;
+    proxy = flake.nixosConfigurations.proxy.config.services.caddy.virtualHosts;
+    ca = flake.nixosConfigurations.certs.config.services.caddy.virtualHosts."https://192.168.2.113:8443";
     manifests = node.services.k3s.manifests.headlamp.content;
     deployment = builtins.head (builtins.filter (item: item.kind == "Deployment") manifests);
+    ingress = builtins.head (builtins.filter (item: item.kind == "Ingress") manifests);
     pod = deployment.spec.template.spec;
     web = builtins.head pod.containers;
     auth = builtins.fromJSON node.environment.etc."kubernetes/headlamp-authentication.json".text;
@@ -183,16 +194,24 @@ in {
     assert !web.securityContext.allowPrivilegeEscalation;
     assert web.imagePullPolicy == "Never";
     assert builtins.elem "-oidc-use-pkce" web.args;
+    assert builtins.elem "-oidc-callback-url=https://${network.hostName}/oidc-callback" web.args;
+    assert map (rule: rule.host) ingress.spec.rules == [network.hostName];
     assert builtins.elem "-unsafe-use-service-account-token=false" web.args;
     assert !(lib.any (arg: lib.hasInfix "skip-tls-verify" arg || lib.hasInfix "client-secret" arg) web.args);
     assert lib.all (binding: lib.all (subject: subject.kind == "Group" && subject.name == "freeipa:grp-infra-admin") binding.subjects) bindings;
     assert lib.all (role: lib.all (rule: !(lib.any (name: builtins.elem name ["*" "secrets" "pods/exec" "clusterroles" "clusterrolebindings"]) rule.resources)) role.rules) roles;
     assert lib.all (role: role.kind != "Role" || role.metadata.namespace == "apps-poc") roles;
     assert lib.any (item: item.kind == "Middleware" && item.spec.headers.customRequestHeaders."X-Forwarded-Proto" == "https") manifests;
-    assert proxy.services.caddy.virtualHosts."k3s.powerlan.empire".logFormat == null;
-    assert lib.hasInfix "query errors=*" proxy.services.caddy.virtualHosts."k3s.powerlan.empire".extraConfig;
-    assert lib.hasInfix "HTML 403" proxy.services.caddy.virtualHosts."k3s.powerlan.empire".extraConfig;
-    assert lib.hasInfix "reverse_proxy 192.168.2.106:8080" proxy.services.caddy.virtualHosts."k3s.powerlan.empire".extraConfig; true;
+    assert proxy.${network.hostName}.logFormat == null;
+    assert lib.hasInfix "query errors=*" proxy.${network.hostName}.extraConfig;
+    assert lib.hasInfix "HTML 403" proxy.${network.hostName}.extraConfig;
+    assert lib.hasInfix "reverse_proxy 192.168.2.106:8080" proxy.${network.hostName}.extraConfig;
+    assert lib.hasInfix "domains ${network.hostName} " ca.extraConfig;
+    assert !(lib.hasInfix network.legacyHostName ca.extraConfig);
+    assert !(builtins.hasAttr network.legacyHostName proxy);
+    assert proxy."http://${network.legacyHostName}".extraConfig == "abort";
+    assert proxy."http://${network.legacyHostName}".logFormat == null;
+    assert !(builtins.hasAttr "https://${network.legacyHostName}" proxy); true;
   k3sPoc = let
     node = flake.nixosConfigurations.k3s.config;
     manifests = node.services.k3s.manifests.poc.content;

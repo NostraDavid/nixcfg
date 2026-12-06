@@ -5,6 +5,7 @@
   ...
 }: let
   oidc = builtins.fromJSON (builtins.readFile ./headlamp-oidc.json);
+  headlamp = lib.importJSON ../../infra/network/headlamp.json;
   ca = builtins.readFile ../../certs/forgejo-ca.crt;
   security = {
     allowPrivilegeEscalation = false;
@@ -34,7 +35,7 @@
     "-oidc-scopes=k3s"
     "-oidc-use-pkce"
     "-oidc-ca-file=/etc/headlamp/ca.crt"
-    "-oidc-callback-url=https://k3s.powerlan.empire/oidc-callback"
+    "-oidc-callback-url=https://${headlamp.hostName}/oidc-callback"
     "-session-ttl=900"
     "-unsafe-use-service-account-token=false"
     "-log-level=warn"
@@ -306,7 +307,7 @@ in {
           ingressClassName = "traefik";
           rules = [
             {
-              host = "k3s.powerlan.empire";
+              host = headlamp.hostName;
               http.paths = [
                 {
                   path = "/";

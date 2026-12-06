@@ -108,6 +108,28 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual((name, value["status"], value["days"]), ("home", "Fout", "?"))
         self.assertNotIn("private", json.dumps(value))
 
+    def test_headlamp_certificate_probe_follows_canonical_host(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            mock.patch.object(monitor, "RUNTIME", Path(temporary)),
+            mock.patch.object(
+                monitor,
+                "certificate",
+                side_effect=lambda item: (item[0], {"status": "OK"}),
+            ) as certificate,
+            mock.patch.object(monitor, "run", return_value=b"192.168.2.111\n"),
+            mock.patch.object(monitor, "Bao", side_effect=ValueError),
+            mock.patch.object(monitor, "private_json", side_effect=OSError),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            monitor.collect(monitor.NEXTCLOUD_NETWORK, monitor.HEADLAMP_NETWORK)
+            status = json.loads((Path(temporary) / "status.json").read_text())
+        certificate.assert_any_call(("k3s", "headlamp.powerlan.empire"))
+        self.assertNotIn(
+            mock.call(("k3s", "k3s.powerlan.empire")), certificate.call_args_list
+        )
+        self.assertEqual(status["certificates"]["k3s"]["status"], "OK")
+
     def test_env_has_only_own_credentials_and_rejects_injection(self) -> None:
         proxmox = {
             "username": "homepage@pve!dashboard",
