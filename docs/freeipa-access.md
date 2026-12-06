@@ -18,6 +18,10 @@ De rol `platform-admin` bevat uitsluitend `nostradavid-adm` en
 herstel. Bestaande `ipausers`, persoonsgroepen, `engineers` en `editors` vallen
 buiten deze reconciliatie.
 
+`engi` is het beheeraccount voor de VM-gasten. De aparte rol `guest-admin` geeft
+via `grp-guest-admin` login en sudo op ingeschreven gasten in `hg-guest-admin`.
+Dit wijzigt geen directe Proxmox-, Headlamp-, OpenBao- of Forgejo-beheergroepen.
+
 ## FreeIPA toepassen
 
 Vanaf de repo op de beheerwerkplek:
@@ -39,10 +43,11 @@ script. Een tweede `apply` hoort geen wijzigingen te melden.
 
 Het beleid maakt hostgroepen voor `ldap`, `pihole` en `datavault`. De HBAC- en
 sudo-regels laten de twee `-adm`-accounts die hosts beheren. Het ingebouwde
-`admin`-account krijgt hersteltoegang op de LDAP-host. Normale accounts krijgen
-hierdoor geen SSH of sudo. `allow_all` blijft voorlopig aan. Test vanaf de
-consoles en met `ipa hbactest` of beide beheerdersaccounts kunnen inloggen en
-sudo gebruiken en of een gewoon account wordt geweigerd. Zet daarna
+`admin`-account krijgt hersteltoegang op de LDAP-host. `engi` krijgt op deze
+drie gasten een eigen toegangsregel; de overige gewone accounts krijgen hierdoor
+geen SSH of sudo. `allow_all` blijft voorlopig aan. Test vanaf de consoles en
+met `ipa hbactest` of beide beheerdersaccounts kunnen inloggen en sudo gebruiken
+en of een gewoon account wordt geweigerd. Zet daarna
 `settings.enforce_hbac = true` in `policy.toml` en voer `plan` en `apply`
 opnieuw uit. Het script toetst de gerichte regels voordat het `allow_all`
 uitschakelt. Houd een Proxmox-console en het FreeIPA-`admin`-account beschikbaar
@@ -116,9 +121,44 @@ VM-stapel nodig heeft, en controleer dit met `just tofu-proxmox-plan`.
 
 ## Volgende hosts en diensten
 
-De huidige NixOS-VM's zijn nog niet bij FreeIPA ingeschreven. Sluit ze één voor
-één aan nadat de HBAC-regels op de bestaande hosts werken. Test FreeIPA-login en
-sudo vóór het terugnemen van de lokale wachtwoordloze `david`-toegang.
+De gastrol geldt pas op een VM die tegen FreeIPA authenticeert en de
+toepasselijke PAM- en sudo-regels gebruikt. Een geslaagde LDAP-opzoeking of
+`ipa hbactest` bewijst geen aanmelding op de console. Test eerst per bestaande
+gast met `id engi`, een echte console-aanmelding en `sudo -l` als `engi`.
+Controleer ook dat een gewone ontwikkelaar geen beheerdersrechten krijgt.
+
+De huidige NixOS-VM's zijn nog niet bij FreeIPA ingeschreven. Inventariseer ook
+niet-declaratieve gasten, en schrijf Linux-gasten één voor één in met een eigen
+hostidentiteit. Voeg pas na geverifieerde inschrijving de exacte FQDN toe aan
+`hg-guest-admin`. Behoud het bestaande lokale `david`-account en de
+operatorconsole als herstelroute. Houd SSH via sleutels; zet geen wachtwoord- of
+root-SSH aan om console-aanmelding mogelijk te maken. Voor SSH als `engi` is een
+afzonderlijk geverifieerde publieke sleutel nodig.
+
+| Bekende gasten                                                        | Eerst verifiëren                                                                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 101 (FreeIPA), 102 (Pi-hole), 104 (datavault)                         | Declaratief in `hg-guest-admin`; live PAM, login en sudo per gast controleren.                                  |
+| 103, 106 (K3s), 110–113, 115–116 en 211                               | Per draaiende NixOS-gast inschrijven en testen; de brondefinitie bewijst niet dat alle VM's zijn geïnstalleerd. |
+| 105 (status/OS te bevestigen), 108 (Windows), 109 (Home Assistant OS) | Inventaris en ondersteunde gastaanmelding met de beheerder bevestigen.                                          |
+| Geïsoleerde labs en herstelkopieën                                    | Als aparte omgeving testen, met een eigen hostidentiteit; kopieer geen productiesleutel of keytab.              |
+
+Openen van noVNC vereist nog altijd een bevoegde Proxmox-sessie. Het
+`login:`-scherm in die console is een aanmelding op de gast. Op een correct
+ingeschreven Linux-gast kan `engi` daar met het eigen FreeIPA-wachtwoord
+inloggen, zonder dat wachtwoord-SSH ingeschakeld is. Voor Windows en Home
+Assistant OS moet de beheerder de eigen ondersteunde accountmethode gebruiken;
+Linux-HBAC en sudo wijzigen die gasten niet.
+
+Rootrechten op een gast geven ook controle over de diensten op die gast. Root op
+de FreeIPA-, OpenBao- of K3s-gast geeft daarom indirect meer gezag dan alleen
+een machinenaam, ook zonder afzonderlijke Proxmox- of Headlamp-ACL. Controleer
+die gevolgen vóór live uitrol en behoud een geteste terugweg.
+
+Trek deze gastrol in door `guest-admin = []` in `[roles]` te zetten en het
+beleid opnieuw toe te passen. Laat de benoemde groep en regels staan zodat de
+reconciliatie `engi` uit de bestaande groep kan verwijderen. Een Git-revert
+alleen verwijdert geen FreeIPA-objecten die daarna niet meer in Git staan.
+
 Controleer op de datavault welke ACL de bestaande POSIX-groep `media-center`
 afdwingt. Pi-hole-webbeheer en toekomstige apps krijgen pas centraal beheer
 nadat hun eigen aanmeldroute dat recht ook afdwingt. MFA volgt later, zoals
