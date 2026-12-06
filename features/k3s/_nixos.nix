@@ -335,7 +335,7 @@ in {
                   };
                 }
               ];
-            }) ["poc.apps.example.invalid" "ctb.apps.example.invalid" "huishoudboekje.apps.example.invalid" "recepten.apps.example.invalid"];
+            }) ["poc.apps.example.invalid" "huishoudboekje.apps.example.invalid" "recepten.apps.example.invalid"];
           };
         }
         {
