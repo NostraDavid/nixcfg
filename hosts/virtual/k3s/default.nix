@@ -56,7 +56,10 @@
         initrd.availableKernelModules = ["virtio_blk"];
         kernelParams = ["console=ttyS0"];
         kernel.sysctl."net.ipv4.ip_forward" = 1;
+        supportedFilesystems = ["nfs"];
       };
+      # CTB uses NFSv4.2 over TCP; no legacy port mapper is needed.
+      services.rpcbind.enable = lib.mkForce false;
       services.qemuGuest.enable = true;
       security.sudo.wheelNeedsPassword = false;
       users.users.${main-user} = {
