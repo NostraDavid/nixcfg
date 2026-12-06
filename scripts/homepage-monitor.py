@@ -39,8 +39,8 @@ OPENBAO_SECONDS = 18
 REVOKE_SECONDS = 4
 SYSTEMCTL_SECONDS = 2
 SERVICES = ("forgejo-reader", "proxmox-reader")
+HEADLAMP_NETWORK = Path(__file__).resolve().parents[1] / "infra/network/headlamp.json"
 SITES = {
-    "k3s": "k3s.powerlan.empire",
     "home": "home.powerlan.empire",
     "proxmox": "proxmox.powerlan.empire",
     "pihole": "pihole.powerlan.empire",
@@ -318,7 +318,7 @@ def collect_openbao(result: dict) -> None:
         )
 
 
-def collect(nextcloud_network: Path) -> None:
+def collect(nextcloud_network: Path, headlamp_network: Path) -> None:
     now = time.time()
     RUNTIME.mkdir(mode=0o755, exist_ok=True)
     result = {
@@ -327,7 +327,10 @@ def collect(nextcloud_network: Path) -> None:
         "rotation": {"status": "Onbekend", "last": None},
         "credentials": {"status": "Fout"},
     }
-    sites = SITES | {"nextcloud": json.loads(nextcloud_network.read_text())["hostName"]}
+    sites = SITES | {
+        "k3s": json.loads(headlamp_network.read_text())["hostName"],
+        "nextcloud": json.loads(nextcloud_network.read_text())["hostName"],
+    }
     result["certificates"] = certificates(sites)
     try:
         answer = (
@@ -386,6 +389,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["collect", "serve", "receive-backup"])
     parser.add_argument("--nextcloud-network", type=Path, default=NEXTCLOUD_NETWORK)
+    parser.add_argument("--headlamp-network", type=Path, default=HEADLAMP_NETWORK)
     args = parser.parse_args()
     if args.command == "serve":
         http.server.ThreadingHTTPServer(("127.0.0.1", 3001), Handler).serve_forever()
@@ -402,7 +406,7 @@ def main() -> None:
         STATE.mkdir(mode=0o700, exist_ok=True)
         atomic(STATE / "offhost-backup.json", json.dumps(data).encode())
     else:
-        collect(args.nextcloud_network)
+        collect(args.nextcloud_network, args.headlamp_network)
 
 
 if __name__ == "__main__":

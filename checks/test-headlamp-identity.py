@@ -14,6 +14,7 @@ SPEC = importlib.util.spec_from_file_location(
 )
 identity = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(identity)
+CALLBACKS = identity.callbacks(ROOT / "infra/network/headlamp.json")
 
 
 class ReadOnlyFixture:
@@ -38,7 +39,9 @@ class IdentityBoundaryTests(unittest.TestCase):
         client = Mock()
         client.optional.return_value = None
         client.request.side_effect = lambda path, _data=None: {
-            "identity/oidc/client/headlamp": {"data": {"client_id": "a" * 32}},
+            "identity/oidc/client/headlamp": {
+                "data": {"client_id": "a" * 32, "redirect_uris": [CALLBACKS[0]]}
+            },
             "identity/oidc/provider/k3s/.well-known/openid-configuration": {
                 "issuer": identity.ISSUER
             },
@@ -46,7 +49,7 @@ class IdentityBoundaryTests(unittest.TestCase):
         with patch.object(
             identity, "ldap_group", return_value=("auth_ldap_fixture", "group")
         ):
-            identity.reconcile(client)
+            identity.reconcile(client, CALLBACKS)
         scope = next(
             call.args[1]
             for call in client.request.call_args_list
@@ -69,7 +72,7 @@ class IdentityBoundaryTests(unittest.TestCase):
             }
         )
         with self.assertRaisesRegex(ValueError, "public PKCE"):
-            identity.reconcile(client)
+            identity.reconcile(client, CALLBACKS)
 
     def test_foreign_signing_key_is_not_reassigned(self) -> None:
         client = ReadOnlyFixture(
@@ -80,7 +83,72 @@ class IdentityBoundaryTests(unittest.TestCase):
             }
         )
         with self.assertRaisesRegex(ValueError, "public PKCE"):
-            identity.reconcile(client)
+            identity.reconcile(client, CALLBACKS)
+
+    def test_cutover_replaces_the_old_callback_without_changing_client_id(self) -> None:
+        self.assertEqual(
+            CALLBACKS,
+            (
+                "https://headlamp.powerlan.empire/oidc-callback",
+                "https://k3s.powerlan.empire/oidc-callback",
+            ),
+        )
+        path = "identity/oidc/client/headlamp"
+        client = Mock()
+        previous = {
+            "key": identity.KEY,
+            "client_type": "public",
+            "client_id": "a" * 32,
+            "redirect_uris": [CALLBACKS[1]],
+        }
+        client.optional.side_effect = lambda name: (
+            {"data": previous} if name == path else None
+        )
+        client.request.side_effect = lambda name, data=None: (
+            {"data": {**previous, "redirect_uris": [CALLBACKS[0]]}}
+            if name == path and data is None
+            else {"issuer": identity.ISSUER}
+        )
+        with patch.object(
+            identity, "ldap_group", return_value=("auth_ldap_fixture", "group")
+        ):
+            result = identity.reconcile(client, CALLBACKS)
+        update = next(
+            call.args[1]
+            for call in client.request.call_args_list
+            if call.args[0] == path and len(call.args) == 2
+        )
+        self.assertEqual(update["redirect_uris"], [CALLBACKS[0]])
+        self.assertEqual(result["client_id"], previous["client_id"])
+
+    def test_unrelated_registered_redirect_is_not_overwritten(self) -> None:
+        client = ReadOnlyFixture(
+            {
+                "identity/oidc/client/headlamp": {
+                    "data": {
+                        "key": identity.KEY,
+                        "client_type": "public",
+                        "redirect_uris": ["https://unrelated.invalid/callback"],
+                    }
+                }
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "unrelated redirect URI"):
+            identity.reconcile(client, CALLBACKS)
+
+    def test_rejects_mismatched_redirect_readback(self) -> None:
+        client = Mock()
+        client.optional.return_value = None
+        client.request.return_value = {
+            "data": {"client_id": "a" * 32, "redirect_uris": [CALLBACKS[1]]}
+        }
+        with (
+            patch.object(
+                identity, "ldap_group", return_value=("auth_ldap_fixture", "group")
+            ),
+            self.assertRaisesRegex(ValueError, "redirects differ"),
+        ):
+            identity.reconcile(client, CALLBACKS)
 
     def test_internal_group_is_not_changed_into_an_ldap_group(self) -> None:
         client = ReadOnlyFixture(

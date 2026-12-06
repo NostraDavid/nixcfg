@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 import sys
+from pathlib import Path
 
 from openbao import Bao
 
@@ -14,7 +15,19 @@ KEY = "k3s-headlamp"
 ASSIGNMENT = "k3s-infra-admin"
 ISSUER_HOST = "https://openbao.powerlan.empire"
 ISSUER = ISSUER_HOST + "/v1/identity/oidc/provider/k3s"
-CALLBACK = "https://k3s.powerlan.empire/oidc-callback"
+NETWORK = Path(__file__).resolve().parents[1] / "infra/network/headlamp.json"
+
+
+def callbacks(network: Path) -> tuple[str, str]:
+    config = json.loads(network.read_text())
+    primary = config["hostName"]
+    legacy = config["legacyHostName"]
+    if primary == legacy or not all(
+        re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.powerlan\.empire", host)
+        for host in (primary, legacy)
+    ):
+        raise ValueError("Expected two distinct PowerLAN Headlamp hostnames")
+    return f"https://{primary}/oidc-callback", f"https://{legacy}/oidc-callback"
 
 
 def ldap_group(client: Bao) -> tuple[str, str]:
@@ -49,13 +62,16 @@ def ldap_group(client: Bao) -> tuple[str, str]:
     return accessor, group_id
 
 
-def reconcile(client: Bao) -> dict:
+def reconcile(client: Bao, redirect_pair: tuple[str, str]) -> dict:
     """Only configure the named resources; existing human policies stay intact."""
+    redirect_uris = [redirect_pair[0]]
     previous = client.optional(f"identity/oidc/client/{CLIENT}")
     if previous and (
         previous["data"]["key"] != KEY or previous["data"]["client_type"] != "public"
     ):
         raise ValueError("Existing OIDC client is not the expected public PKCE client")
+    if previous and set(previous["data"]["redirect_uris"]) - set(redirect_pair):
+        raise ValueError("Existing OIDC client has an unrelated redirect URI")
     accessor, group_id = ldap_group(client)
     client.request(
         f"identity/oidc/assignment/{ASSIGNMENT}",
@@ -69,7 +85,7 @@ def reconcile(client: Bao) -> dict:
     client.request(
         f"identity/oidc/client/{CLIENT}",
         {
-            "redirect_uris": [CALLBACK],
+            "redirect_uris": redirect_uris,
             "assignments": [ASSIGNMENT],
             "key": KEY,
             "client_type": "public",
@@ -81,6 +97,10 @@ def reconcile(client: Bao) -> dict:
     client_id = registered["client_id"]
     if not re.fullmatch(r"[A-Za-z0-9]{32}", client_id):
         raise ValueError("Unexpected OIDC client identifier")
+    if previous and client_id != previous["data"]["client_id"]:
+        raise ValueError("Existing Headlamp client identifier changed")
+    if sorted(registered["redirect_uris"]) != sorted(redirect_uris):
+        raise ValueError("Registered OIDC redirects differ from the requested set")
     client.request(
         f"identity/oidc/key/{KEY}",
         {
@@ -117,6 +137,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["configure", "check"])
     parser.add_argument("--ca", default="/etc/ssl/certs/ca-certificates.crt")
+    parser.add_argument("--headlamp-network", type=Path, default=NETWORK)
     args = parser.parse_args()
     if args.command == "check":
         public = Bao(ISSUER_HOST, ca=args.ca)
@@ -134,7 +155,7 @@ def main() -> None:
         raise ValueError("Provide a temporary administrator token on stdin")
     client = Bao(ISSUER_HOST, token=token, ca=args.ca)
     try:
-        print(json.dumps(reconcile(client)))
+        print(json.dumps(reconcile(client, callbacks(args.headlamp_network))))
     finally:
         client.request("auth/token/revoke-self", {})
 

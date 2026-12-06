@@ -22,6 +22,7 @@
     }: let
       nextcloud = lib.importJSON ../../../infra/network/nextcloud.json;
       ci = lib.importJSON ../../../infra/network/woodpecker.json;
+      headlamp = lib.importJSON ../../../infra/network/headlamp.json;
       initializeDisk = pkgs.writeShellApplication {
         name = "proxy-initialize-disk";
         runtimeInputs = [
@@ -119,7 +120,12 @@
               + ''
                 reverse_proxy 192.168.2.106:8080
               '';
-            "k3s.powerlan.empire" = {
+            # Stop Caddy's automatic HTTP-to-HTTPS fallback for the retired host.
+            "http://${headlamp.legacyHostName}" = {
+              logFormat = lib.mkForce null;
+              extraConfig = "abort";
+            };
+            ${headlamp.hostName} = {
               # OIDC callbacks contain short-lived authorization codes.
               logFormat = lib.mkForce null;
               extraConfig = ''

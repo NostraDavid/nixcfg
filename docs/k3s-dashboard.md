@@ -1,8 +1,8 @@
 # Headlamp en persoonlijke FreeIPA-aanmelding
 
 Headlamp 0.43.0 draait binnen K3s op VM 106. De ingang is
-<https://k3s.powerlan.empire/>. Homepage op VM 103 bevat een dashboardkaart en
-een HTTPS-controle. Pi-hole verwijst de hostnaam naar proxy 111; die verzorgt
+<https://headlamp.powerlan.empire/>. Homepage op VM 103 bevat een Headlamp-kaart
+en een HTTPS-controle. Pi-hole verwijst de hostnaam naar proxy 111; die verzorgt
 HTTPS met een automatisch vernieuwd jaarcertificaat van CA 113.
 
 ## Aanmelding en identiteit
@@ -94,6 +94,42 @@ bestaande menselijke OpenBao-policies veranderen niet.
 `just deploy-homepage` beheren de uitrol. `just k3s-headlamp-check` controleert
 de publieke OIDC-discovery. `just k3s-headlamp-test` controleert dat een
 conflicterende bestaande client of groep niet wordt overschreven.
+
+## Hostnaam migreren
+
+De nieuwe hostnaam staat in `infra/network/headlamp.json`. De oude naam staat
+daar om de bestaande callback gecontroleerd te vervangen en Caddy de
+HTTP-verbinding voor die host te laten sluiten zonder antwoord. De oude host
+heeft geen TLS-configuratie. De OpenBao-issuer, client-ID, groepsregels en
+Kubernetes-rechten veranderen niet.
+
+1. Voeg in Pi-hole `headlamp.powerlan.empire` toe met adres `192.168.2.111`. Rol
+   de bijgewerkte certificaat-allowlist uit met `just deploy-certs`. Verifieer
+   DNS voordat de proxy het certificaat aanvraagt.
+2. Gebruik in een kort onderhoudsvenster de bestaande procedure voor een
+   kortlevend OpenBao-beheertoken via stdin en voer
+   `nix run path:.#headlamp-identity -- configure` uit. De tool controleert dat
+   de bestaande client-ID gelijk blijft en dat alleen
+   `https://headlamp.powerlan.empire/oidc-callback` geregistreerd staat.
+   Vergelijk de publieke client-ID met `features/k3s/headlamp-oidc.json`.
+   Verander geen RBAC of LDAP-groepen.
+3. Rol `just deploy-k3s` en daarna `just deploy-proxy` uit in een kort
+   onderhoudsvenster. Headlamp kan tijdens de omschakeling niet bereikbaar zijn
+   en lopende aanmeldingen kunnen opnieuw moeten beginnen. Controleer vertrouwd
+   HTTPS, een nieuwe bevoegde aanmelding en geweigerde toegang voor een
+   niet-bevoegd account op de nieuwe host. `k3s-headlamp-check` alleen bewijst
+   geen werkende callback. Controleer ook dat HTTP op de nieuwe host naar HTTPS
+   verwijst en dat HTTP op de oude host wordt gesloten zonder antwoord. Gebruik
+   zo nodig `curl` met `--resolve k3s.powerlan.empire:80:192.168.2.111` om
+   `http://k3s.powerlan.empire/` rechtstreeks op de proxy te testen.
+4. Rol `just deploy-homepage` uit en controleer de Headlamp-link, monitoring en
+   HTTPS-status op <https://home.powerlan.empire/>. Verwijder vervolgens het
+   oude DNS-record voor `k3s.powerlan.empire`.
+
+Voor rollback: herstel de oude DNS-naam, certificaattoestemming en
+geregistreerde callback. Gebruik de vorige versie van `headlamp-identity` om de
+oude callback opnieuw te registreren. Herstel ook de vorige Headlamp-, proxy- en
+Homepage-configuratie.
 
 De officiële documentatie beschrijft
 [OpenBao als OIDC-provider](https://openbao.org/docs/2.6.x/concepts/oidc-provider/)
