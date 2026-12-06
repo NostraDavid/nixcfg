@@ -41,7 +41,7 @@ Deze adressen tonen dezelfde, duidelijk gemarkeerde testapp:
 
 `https://ctb.apps.powerlan.empire/` hoort bij het CTB-dashboard in de eigen
 namespace `ctb`, niet bij de POC. CTB gebruikt Keycloak voor aanmelding en leest
-een vastgezette generatie openbare candledata van de aparte data-VM. De
+een alleen-lezen export van openbare candledata van de aparte data-VM. De
 huishoudboekje- en receptenapp krijgen later ieder een eigen namespace. Homepage
 controleert de TLS- en bereikbaarheidsstatus van deze adressen. Headlamp op
 `https://headlamp.powerlan.empire/` gebruikt persoonlijke
@@ -69,9 +69,20 @@ uit.
 NixOS beheert ook het Dashboard-manifest op `.#k3s`. Leg bij herstel het
 geverifieerde OCI-archief onder `/var/lib/rancher/k3s/ctb-releases/` met zijn
 SHA-256 als bestandsnaam en `.oci.tar` als extensie. De NixOS-unit controleert
-de checksum en importeert de vastgelegde image-digest als die ontbreekt. Het
-Dashboard blijft op de vastgelegde snapshot tot een nieuw geverifieerd snapshot
-is geselecteerd.
+de checksum en importeert de vastgelegde image-digest als die ontbreekt.
+
+De timer `ctb-snapshot-publish.timer` controleert elke twee minuten of voor
+beide markten nieuwe gesloten minuten klaar zijn. Hij zet eerst de bijbehorende
+contracten klaar en publiceert elke gevalideerde Parquet/manifest-combinatie
+zonder bestaande bestanden te overschrijven. Het Dashboard leest via de stabiele
+alleen-lezen export `/ctb-dashboard-live`; nieuwe publicaties herstarten de pod
+niet. De vorige vaste snapshotclaim blijft beschikbaar voor rollback.
+
+Controleer de laatste succesvolle grens in
+`/srv/ctb-data/snapshots/ctb-dashboard-live/publication.json` op de data-VM en
+lees een bekende candle via het Dashboard. `/health/ready` bewijst alleen dat
+het Dashboard bereikbaar is, niet dat de data vers zijn. Bij een onvolledig
+nieuw venster blijft de vorige publicatie staan.
 
 ## Geheimen en rechten
 

@@ -22,6 +22,7 @@
     imports = [
       ./nfs.nix
       ./producer.nix
+      ./publish.nix
     ];
 
     boot = {
