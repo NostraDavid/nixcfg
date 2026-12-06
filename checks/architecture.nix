@@ -244,7 +244,10 @@ in {
     k3s = flake.nixosConfigurations.k3s.config;
     objects = k3s.services.k3s.manifests.ctb-dashboard.content;
     one = kind: builtins.head (builtins.filter (obj: obj.kind == kind) objects);
-    container = builtins.head (one "Deployment").spec.template.spec.containers;
+    pod = (one "Deployment").spec.template.spec;
+    container = builtins.head pod.containers;
+    liveVolume = builtins.head (builtins.filter (obj: obj.kind == "PersistentVolume" && obj.spec.nfs.path == "/${ctb.dashboardLiveExport}") objects);
+    claim = builtins.head (builtins.filter (volume: volume.name == "curated") pod.volumes);
   in
     assert data.fileSystems."/srv/ctb-data".device == "/dev/disk/by-uuid/${ctb.dataVolumeUuid}";
     assert identity.fileSystems."/srv/ctb-identity".device == "/dev/disk/by-uuid/${ctb.identityVolumeUuid}";
@@ -278,6 +281,15 @@ in {
       path = "/${ctb.dashboardSnapshot}";
       readOnly = true;
     };
+    assert liveVolume.spec.nfs.readOnly && liveVolume.spec.nfs.server == ctb.dataAddress;
+    assert claim.persistentVolumeClaim
+    == {
+      claimName = liveVolume.metadata.name;
+      readOnly = true;
+    };
+    assert builtins.elem "lookupcache=none" liveVolume.spec.mountOptions;
+    assert data.systemd.services.ctb-snapshot-publish.serviceConfig.PrivateNetwork;
+    assert data.systemd.timers.ctb-snapshot-publish.timerConfig.OnCalendar == "*-*-* *:0/2:15";
     assert container.image == ctb.dashboardImage && container.securityContext.readOnlyRootFilesystem;
     assert !data.services.openssh.openFirewall && !identity.services.openssh.openFirewall; true;
   certificateTrust = let
