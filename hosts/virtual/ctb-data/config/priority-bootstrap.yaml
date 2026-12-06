@@ -1,0 +1,4 @@
+ops:
+  configure_priority_ingestion:
+    config:
+      policy_path: dagster-runtime/priority.json

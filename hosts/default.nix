@@ -8,6 +8,8 @@
     ./physical/wodan
     ./virtual/apps
     ./virtual/certs
+    ./virtual/ctb-data
+    ./virtual/ctb-keycloak
     ./virtual/forgejo
     ./virtual/forgejo-lab
     ./virtual/homepage

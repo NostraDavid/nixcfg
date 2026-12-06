@@ -1,0 +1,8 @@
+telemetry:
+  enabled: false
+run_launcher:
+  module: ctb_dagster_runtime.run_recovery
+  class: ManagedRunLauncher
+run_queue:
+  dequeue_interval_seconds: 1
+  max_concurrent_runs: 1

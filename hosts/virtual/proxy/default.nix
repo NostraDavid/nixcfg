@@ -23,6 +23,7 @@
       nextcloud = lib.importJSON ../../../infra/network/nextcloud.json;
       ci = lib.importJSON ../../../infra/network/woodpecker.json;
       headlamp = lib.importJSON ../../../infra/network/headlamp.json;
+      ctb = lib.importJSON ../../../infra/network/ctb.json;
       initializeDisk = pkgs.writeShellApplication {
         name = "proxy-initialize-disk";
         runtimeInputs = [
@@ -105,11 +106,44 @@
               + ''
                 reverse_proxy 192.168.2.106:8080
               '';
-            "ctb.apps.powerlan.empire".extraConfig =
-              acmeTls
-              + ''
+            ${ctb.hostName} = {
+              logFormat = lib.mkForce null;
+              extraConfig = ''
+                ${acmeTls}
                 reverse_proxy 192.168.2.106:8080
               '';
+            };
+            ${ctb.previewHostName} = {
+              logFormat = lib.mkForce null;
+              extraConfig = ''
+                ${acmeTls}
+                reverse_proxy 192.168.2.106:8080
+              '';
+            };
+            ${ctb.identityHostName} = {
+              logFormat = lib.mkForce null;
+              extraConfig = ''
+                ${acmeTls}
+                @registration path /realms/ctb/login-actions/registration /realms/ctb/login-actions/registration/*
+                @ctbLogin path /realms/ctb/.well-known/openid-configuration /realms/ctb/protocol/openid-connect/auth /realms/ctb/protocol/openid-connect/token /realms/ctb/protocol/openid-connect/certs /realms/ctb/protocol/openid-connect/logout /realms/ctb/login-actions/* /resources/*
+                route {
+                  respond @registration 404
+                  reverse_proxy @ctbLogin https://${ctb.identityAddress}:${toString ctb.identityBackendPort} {
+                    header_up Host ${ctb.identityBackendHostName}
+                    header_up X-Forwarded-Host ${ctb.identityHostName}
+                    header_up X-Forwarded-Proto https
+                    header_up X-Forwarded-Port 443
+                    header_up -Forwarded
+                    header_up -X-Forwarded-Prefix
+                    transport http {
+                      tls_server_name ${ctb.identityBackendHostName}
+                      tls_trust_pool file /srv/proxy/keycloak-backend-root.crt
+                    }
+                  }
+                  respond 404
+                }
+              '';
+            };
             "huishoudboekje.apps.powerlan.empire".extraConfig =
               acmeTls
               + ''
