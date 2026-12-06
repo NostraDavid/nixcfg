@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "market_mode": "explicit",
+  "markets": [
+    "BTC-EUR",
+    "ADA-EUR"
+  ],
+  "start": "2026-12-06T00:00:00Z",
+  "public_request_mode": "anonymous"
+}

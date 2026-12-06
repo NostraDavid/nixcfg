@@ -3,6 +3,7 @@ _: {
     nextcloudUrl = "https://${(pkgs.lib.importJSON ../../infra/network/nextcloud.json).hostName}";
     woodpeckerUrl = "https://${(pkgs.lib.importJSON ../../infra/network/woodpecker.json).hostName}";
     headlampUrl = "https://${(pkgs.lib.importJSON ../../infra/network/headlamp.json).hostName}/";
+    ctbUrl = "https://${(pkgs.lib.importJSON ../../infra/network/ctb.json).hostName}";
     feedWidget = {
       type = "customapi";
       url = "http://127.0.0.1:3002/posts.json";
@@ -247,11 +248,11 @@ _: {
               };
             }
             {
-              "CTB · POC" = {
+              CTB = {
                 icon = "/icons/k3s.svg";
-                href = "https://ctb.apps.powerlan.empire/";
-                description = "Testapp op K3s; de productieapp volgt later";
-                siteMonitor = "https://ctb.apps.powerlan.empire/healthz";
+                href = "${ctbUrl}/";
+                description = "Candledashboard voor BTC-EUR en ADA-EUR";
+                siteMonitor = "${ctbUrl}/health/ready";
                 widget = tls "ctb";
               };
             }

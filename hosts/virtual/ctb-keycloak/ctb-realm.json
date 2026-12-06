@@ -1,0 +1,46 @@
+{
+  "realm": "ctb",
+  "displayName": "CTB",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": false,
+  "editUsernameAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "eventsEnabled": false,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "clients": [
+    {
+      "clientId": "ctb-dashboard",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "https://ctb.apps.powerlan.empire/auth/callback",
+        "https://ctb-preview.apps.powerlan.empire/auth/callback"
+      ],
+      "webOrigins": [
+        "https://ctb.apps.powerlan.empire",
+        "https://ctb-preview.apps.powerlan.empire"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://ctb.apps.powerlan.empire/logged-out##https://ctb-preview.apps.powerlan.empire/logged-out"
+      },
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": []
+    }
+  ]
+}

@@ -346,6 +346,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-ctb-data": {
+      "locked": {
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      }
+    },
     "nixpkgs-darwin": {
       "locked": {
         "lastModified": 1796171705,
@@ -485,6 +501,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-vex": "nixos-vex",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-ctb-data": "nixpkgs-ctb-data",
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "plasma-manager": "plasma-manager",

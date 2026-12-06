@@ -1,0 +1,7 @@
+{
+  "research_markets": [
+    "BTC-EUR",
+    "ADA-EUR"
+  ],
+  "reason": "Initial bounded public candle producer; no historical campaign selected."
+}

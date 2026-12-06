@@ -216,6 +216,8 @@ in {
     node = flake.nixosConfigurations.k3s.config;
     manifests = node.services.k3s.manifests.poc.content;
     deployment = builtins.head (builtins.filter (item: item.kind == "Deployment") manifests);
+    ingress = builtins.head (builtins.filter (item: item.kind == "Ingress") manifests);
+    ctb = lib.importJSON ../infra/network/ctb.json;
     pod = deployment.spec.template.spec;
     agent = builtins.elemAt pod.containers 1;
     policy = builtins.readFile ../features/k3s/policy.hcl;
@@ -226,6 +228,7 @@ in {
     assert (builtins.fromJSON node.services.k3s.manifests.traefik-config.content.spec.valuesContent).ports.traefik.port == 9000;
     assert builtins.elem "--secrets-encryption-provider=secretbox" node.services.k3s.extraFlags;
     assert node.fileSystems."/var/lib/rancher/k3s".device == "/dev/disk/by-label/k3s-state";
+    assert lib.all (rule: rule.host != ctb.hostName && rule.host != ctb.previewHostName) ingress.spec.rules;
     assert !pod.automountServiceAccountToken;
     assert pod.securityContext.runAsNonRoot;
     assert lib.all (container: container.securityContext.readOnlyRootFilesystem && !container.securityContext.allowPrivilegeEscalation && container.imagePullPolicy == "Never") pod.containers;
@@ -234,6 +237,49 @@ in {
     assert lib.hasInfix "services/data/k3s/poc" policy;
     assert !(lib.hasInfix "services/data/*" policy);
     assert !(lib.any (item: item.kind == "Secret") manifests); true;
+  ctbGuests = let
+    ctb = lib.importJSON ../infra/network/ctb.json;
+    data = flake.nixosConfigurations.ctb-data.config;
+    identity = flake.nixosConfigurations.ctb-keycloak.config;
+    k3s = flake.nixosConfigurations.k3s.config;
+    objects = k3s.services.k3s.manifests.ctb-dashboard.content;
+    one = kind: builtins.head (builtins.filter (obj: obj.kind == kind) objects);
+    container = builtins.head (one "Deployment").spec.template.spec.containers;
+  in
+    assert data.fileSystems."/srv/ctb-data".device == "/dev/disk/by-uuid/${ctb.dataVolumeUuid}";
+    assert identity.fileSystems."/srv/ctb-identity".device == "/dev/disk/by-uuid/${ctb.identityVolumeUuid}";
+    assert data.services.ctb-data-vm.k3sNodeIPv4 == ["192.168.2.106"];
+    assert data.systemd.services.ctb-producer.serviceConfig.User == "ctb-producer";
+    assert data.systemd.services.ctb-producer.unitConfig.AssertPathIsMountPoint == "/srv/ctb-data";
+    assert identity.services.postgresql.settings.listen_addresses == "";
+    assert identity.services.keycloak.database.host == "/run/postgresql";
+    assert identity.services.keycloak.database.passwordFile == null;
+    assert identity.services.keycloak.settings.http-host == "127.0.0.1";
+    assert identity.services.keycloak.settings.hostname == "https://${ctb.identityHostName}";
+    assert (one "Ingress").spec.rules
+    == [
+      {
+        host = ctb.hostName;
+        http.paths = [
+          {
+            path = "/";
+            pathType = "Prefix";
+            backend.service = {
+              name = "ctb-dashboard";
+              port.name = "http";
+            };
+          }
+        ];
+      }
+    ];
+    assert (one "PersistentVolume").spec.nfs
+    == {
+      server = ctb.dataAddress;
+      path = "/${ctb.dashboardSnapshot}";
+      readOnly = true;
+    };
+    assert container.image == ctb.dashboardImage && container.securityContext.readOnlyRootFilesystem;
+    assert !data.services.openssh.openFirewall && !identity.services.openssh.openFirewall; true;
   certificateTrust = let
     blacklist = pkgs: import ../nix/ca-blacklist.nix pkgs.cacert.version;
     systems = builtins.attrValues flake.nixosConfigurations ++ builtins.attrValues flake.darwinConfigurations;

@@ -26,26 +26,52 @@ vervanging toegestaan. De nieuwe configuratie staat in `hosts/virtual/k3s` en
 
 ## Verkeer en adressen
 
-De vier hostnamen verwijzen via Pi-hole naar proxy 111. Caddy vraagt hiervoor
+De POC-hostnamen verwijzen via Pi-hole naar proxy 111. Caddy vraagt hiervoor
 jaarcertificaten aan bij de bestaande CA op VM 113. De proxy stuurt HTTP door
 naar Traefik op `192.168.2.106:8080`. Alleen de proxy mag die poort benaderen.
 Traefik gebruikt het hostnetwerk; er is geen publiek bereikbare NodePort of
 extra TLS-uitgever. De Kubernetes-API op poort 6443 is alleen bereikbaar vanaf
 het beheernetwerk en de OpenBao-VM voor tokenvalidatie.
 
-Alle vier adressen tonen voorlopig dezelfde, duidelijk gemarkeerde testapp:
+Deze adressen tonen dezelfde, duidelijk gemarkeerde testapp:
 
 - `https://poc.apps.powerlan.empire/`
-- `https://ctb.apps.powerlan.empire/`
 - `https://huishoudboekje.apps.powerlan.empire/`
 - `https://recepten.apps.powerlan.empire/`
 
-De echte CTB-, huishoudboekje- en receptenapp zijn nog niet uitgerold. Zij
-krijgen later ieder een eigen namespace, deployment, geheimbeleid en eventueel
-opslag. Alle POC-adressen worden op Homepage geregistreerd, inclusief TLS- en
-bereikbaarheidscontrole. Headlamp op `https://headlamp.powerlan.empire/`
-gebruikt persoonlijke FreeIPA-beheeraccounts; zie
-[het dashboard](k3s-dashboard.md).
+`https://ctb.apps.powerlan.empire/` hoort bij het CTB-dashboard in de eigen
+namespace `ctb`, niet bij de POC. CTB gebruikt Keycloak voor aanmelding en leest
+een vastgezette generatie openbare candledata van de aparte data-VM. De
+huishoudboekje- en receptenapp krijgen later ieder een eigen namespace. Homepage
+controleert de TLS- en bereikbaarheidsstatus van deze adressen. Headlamp op
+`https://headlamp.powerlan.empire/` gebruikt persoonlijke
+FreeIPA-beheeraccounts; zie [het dashboard](k3s-dashboard.md).
+
+## CTB-gasten beheren
+
+- VM 117 (`ctb-data`) beheert de Dagster-producent en exporteert snapshots
+  alleen-lezen aan K3s. De Dagster-status en de gegevens staan op de bestaande
+  ext4-datadisk. De producent gebruikt een vastgezette CTB-release onder
+  `/opt/ctb/releases/`; die release moet apart worden geleverd.
+- VM 118 (`ctb-keycloak`) draait Keycloak, PostgreSQL en een interne TLS-proxy.
+  PostgreSQL gebruikt alleen een lokale Unix-socket. De bestaande database en
+  TLS-autoriteit staan op de aparte ext4-datadisk. Wachtwoorden en privésleutels
+  staan niet in Nix. De herstelconfiguratie weigert een lege schijf.
+
+De NixOS-doelen zijn `.#ctb-data` en `.#ctb-keycloak`. Controleer eerst de
+SSH-hostsleutel en voer `nixos-rebuild dry-activate` uit met `--target-host` en
+`--sudo`. Gebruik daarna `switch` op de bestaande VM. Bouw herstelimages met
+`nix build .#ctb-data-image` of `nix build .#ctb-keycloak-image`. Gebruik bij
+herstel de bijbehorende bestaande of herstelde datadisk met de vastgelegde UUID.
+Het image maakt geen nieuwe datadisk en voert de productiebootstrap niet opnieuw
+uit.
+
+NixOS beheert ook het Dashboard-manifest op `.#k3s`. Leg bij herstel het
+geverifieerde OCI-archief onder `/var/lib/rancher/k3s/ctb-releases/` met zijn
+SHA-256 als bestandsnaam en `.oci.tar` als extensie. De NixOS-unit controleert
+de checksum en importeert de vastgelegde image-digest als die ontbreekt. Het
+Dashboard blijft op de vastgelegde snapshot tot een nieuw geverifieerd snapshot
+is geselecteerd.
 
 ## Geheimen en rechten
 

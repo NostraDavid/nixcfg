@@ -335,7 +335,7 @@ in {
                   };
                 }
               ];
-            }) ["poc.apps.powerlan.empire" "ctb.apps.powerlan.empire" "huishoudboekje.apps.powerlan.empire" "recepten.apps.powerlan.empire"];
+            }) ["poc.apps.powerlan.empire" "huishoudboekje.apps.powerlan.empire" "recepten.apps.powerlan.empire"];
           };
         }
         {

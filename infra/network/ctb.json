@@ -1,0 +1,14 @@
+{
+  "hostName": "ctb.apps.powerlan.empire",
+  "previewHostName": "ctb-preview.apps.powerlan.empire",
+  "dashboardImage": "forgejo.powerlan.empire/nostradavid/ctb-dashboard@sha256:e6fdc2a6ab579314618a0982b7bf7b2c28dbd430951e574cf5d8fda632dc0c59",
+  "dashboardArchiveSha256": "7204d9a39bf22be37aa116723139cf498fc5f8517472959d5b085bd7a17b3534",
+  "dashboardSnapshot": "ctb-candles-20261206T225645Z",
+  "dataAddress": "192.168.2.117",
+  "dataVolumeUuid": "460d16ce-f963-435d-922a-d0d90031ce93",
+  "identityHostName": "ctb-keycloak.apps.powerlan.empire",
+  "identityBackendHostName": "ctb-keycloak-backend.powerlan.empire",
+  "identityAddress": "192.168.2.118",
+  "identityBackendPort": 8443,
+  "identityVolumeUuid": "48be9af9-d91e-48d2-9629-cc1d960b47b2"
+}
