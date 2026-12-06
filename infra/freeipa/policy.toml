@@ -17,6 +17,7 @@ team-media = ["mediacenter"]
 
 [roles]
 platform-admin = ["nostradavid-adm", "poweremperor-adm"]
+guest-admin = ["engi"]
 
 [grants.admins]
 existing = true
@@ -40,6 +41,11 @@ teams = ["team-infra"]
 [grants.grp-vm-operator]
 existing = true
 posix = true
+
+[grants.grp-guest-admin]
+description = "Operating system administration of enrolled VM guests"
+posix = true
+roles = ["guest-admin"]
 
 [grants.grp-vpn-user]
 existing = true
@@ -67,6 +73,12 @@ teams = ["team-media"]
 hg-identity = ["ldap.powerlan.empire"]
 hg-network = ["pihole.powerlan.empire"]
 hg-storage = ["datavault.powerlan.empire"]
+# Keep this list limited to confirmed, enrolled VM guests.
+hg-guest-admin = [
+  "ldap.powerlan.empire",
+  "pihole.powerlan.empire",
+  "datavault.powerlan.empire",
+]
 
 [hbac.hbac-platform-admin]
 groups = ["grp-infra-admin"]
@@ -78,6 +90,11 @@ users = ["admin"]
 hostgroups = ["hg-identity"]
 services = ["sshd", "login", "sudo", "sudo-i"]
 
+[hbac.hbac-guest-admin]
+groups = ["grp-guest-admin"]
+hostgroups = ["hg-guest-admin"]
+services = ["sshd", "login", "sudo", "sudo-i"]
+
 [sudo.sudo-platform-admin]
 groups = ["grp-infra-admin"]
 hostgroups = ["hg-identity", "hg-network", "hg-storage"]
@@ -85,6 +102,10 @@ hostgroups = ["hg-identity", "hg-network", "hg-storage"]
 [sudo.sudo-admin-recovery]
 users = ["admin"]
 hostgroups = ["hg-identity"]
+
+[sudo.sudo-guest-admin]
+groups = ["grp-guest-admin"]
+hostgroups = ["hg-guest-admin"]
 
 [settings]
 # Change to true only after real SSH and sudo checks on enrolled hosts.

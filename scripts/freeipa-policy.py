@@ -489,6 +489,10 @@ def test_hbac(env: dict[str, str]) -> None:
         ),
         ("admin", "ldap.powerlan.empire", "sshd", "hbac-admin-recovery", True),
         ("engi", "ldap.powerlan.empire", "sshd", "hbac-platform-admin", False),
+        ("engi", "ldap.powerlan.empire", "login", "hbac-guest-admin", True),
+        ("engi", "pihole.powerlan.empire", "sshd", "hbac-guest-admin", True),
+        ("engi", "datavault.powerlan.empire", "sudo", "hbac-guest-admin", True),
+        ("ldap_tester", "pihole.powerlan.empire", "login", "hbac-guest-admin", False),
     ]
     for user, host, service, rule, expected in cases:
         result = subprocess.run(  # noqa: S603 - Fixed test cases; arguments are not passed through a shell.

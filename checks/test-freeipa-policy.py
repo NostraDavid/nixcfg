@@ -39,8 +39,33 @@ assert groups["grp-forgejo-admin"]["members"] == {
 }
 assert groups["admins"]["members"] == {"admin", "nostradavid-adm", "poweremperor-adm"}
 assert groups["media-center"]["members"] == {"mediacenter"}
-assert set(hostgroups) == {"hg-identity", "hg-network", "hg-storage"}
-assert len(hbac) == len(sudo_rules) == 2
+assert groups["grp-guest-admin"]["members"] == {"engi"}
+assert groups["grp-guest-admin"]["posix"]
+for name in (
+    "admins",
+    "grp-infra-admin",
+    "grp-proxmox-admin",
+    "grp-ro-monitor",
+    "grp-vm-operator",
+    "grp-forgejo-admin",
+):
+    assert "engi" not in groups[name]["members"], name
+assert set(hostgroups) == {"hg-identity", "hg-network", "hg-storage", "hg-guest-admin"}
+assert hostgroups["hg-guest-admin"] == {
+    "ldap.powerlan.empire",
+    "pihole.powerlan.empire",
+    "datavault.powerlan.empire",
+}
+assert hbac["hbac-guest-admin"] == {
+    "groups": ["grp-guest-admin"],
+    "hostgroups": ["hg-guest-admin"],
+    "services": ["sshd", "login", "sudo", "sudo-i"],
+}
+assert sudo_rules["sudo-guest-admin"] == {
+    "groups": ["grp-guest-admin"],
+    "hostgroups": ["hg-guest-admin"],
+}
+assert len(hbac) == len(sudo_rules) == 3
 assert not enforce_hbac
 
 
@@ -85,7 +110,9 @@ assert hbac_state == {
 
 
 def fake_hbactest(args: list[str], **_kwargs: object) -> SimpleNamespace:
-    denied = "--user=engi" in args
+    denied = ("--user=engi" in args and "--rules=hbac-platform-admin" in args) or (
+        "--user=ldap_tester" in args and "--rules=hbac-guest-admin" in args
+    )
     return SimpleNamespace(
         returncode=1 if denied else 0,
         stdout=f"Access granted: {not denied}\n",
