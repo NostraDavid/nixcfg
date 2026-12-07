@@ -6,19 +6,19 @@
   stdenvNoCC,
 }: let
   pname = "pandacode";
-  version = "0.3.171";
+  version = "0.3.173";
   assets = {
     x86_64-linux = {
       name = "PandaCode-Linux-x86_64.AppImage";
-      hash = "sha256-WpLFvl/Ye16hCjTMEtvwbCEJZKDkK1ZmNZCQpl/zJh0=";
+      hash = "sha256-4Uwty1qmOSkSDtJly9njJqJ/dHEXA3AQj1MpOUvZjnw=";
     };
     aarch64-linux = {
       name = "PandaCode-Linux-aarch64.AppImage";
-      hash = "sha256-c1zGQgeNM06OozEt87lCaP4wbZzquWwmp907GdmW7U8=";
+      hash = "sha256-kAl9Pk8dnWWOPQTC41z6jEec8DFBBuJd8Q6K5nWGh7I=";
     };
     aarch64-darwin = {
       name = "PandaCode-macOS-arm64.app.tar.gz";
-      hash = "sha256-jH4mQcyxL9ilIkIqeDCgmuzUUZbsvKatzisQm7QETk0=";
+      hash = "sha256-vlbcd7Qjw6hTgWlaLsVzK2LjGwh60RziFL58DcYUllI=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system};
