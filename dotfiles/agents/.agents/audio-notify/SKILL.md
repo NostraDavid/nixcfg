@@ -84,5 +84,6 @@ not retry notifications, substitute another player, or change system permissions
 to make a sound play.
 
 Set `AGENT_NOTIFY_MUTE=1` to disable playback. An explicit request for silence
-also suppresses notifications for its stated duration. Use the existing voice,
-device, and volume settings.
+also suppresses notifications for its stated duration. The script plays each
+notification at half the usual level without changing the OS volume or output
+device. Regular `say` calls keep their usual volume.

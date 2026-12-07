@@ -26,10 +26,11 @@ pronunciation_fixes() {
     sed -f "${XDG_CONFIG_HOME:-$HOME/.config}/say/piper.sed"
 }
 
+piper_args=(--model "$model" --config "$config" --output-file "$output_file" --volume "${SAY_PIPER_VOLUME:-1.0}")
 if (($# > 0)); then
-    printf '%s\n' "$*" | pronunciation_fixes | piper --model "$model" --config "$config" --output-file "$output_file"
+    printf '%s\n' "$*" | pronunciation_fixes | piper "${piper_args[@]}"
 else
-    pronunciation_fixes | piper --model "$model" --config "$config" --output-file "$output_file"
+    pronunciation_fixes | piper "${piper_args[@]}"
 fi
 
 if [[ -n "${SAY_PIPER_TTS_PLAYER:-}" ]]; then
