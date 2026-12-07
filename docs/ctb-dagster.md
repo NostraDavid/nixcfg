@@ -60,10 +60,13 @@ De webrelease voegt alleen de gehashte wheels uit
 `hosts/virtual/ctb-data/dagster-view/requirements.txt` toe aan de bestaande
 CTB-release. Installeer ze zonder afhankelijkheden en zonder netwerk op VM 117;
 pak de vooraf gebouwde en gecontroleerde `site-packages` uit onder
-`/opt/ctb/dagster-view/<producentrevisie>/` als root. Zet daarna pas het bestand
+`/opt/ctb/dagster-view/<webpaketrevisie>/` als root. Zet daarna pas het bestand
 `/etc/ctb/dagster-view/ready`. De producent-venv zelf blijft ongewijzigd.
-Dagster 1.13.31 verklaart geen officiële ondersteuning voor Python 3.15. Test de
-webrelease daarom opnieuw bij een upgrade van Dagster of Python.
+`dagsterWebPackagesRevision` kiest de webwheels; `producerRevision` kiest de
+producentrelease in `infra/network/ctb.json`. De twee revisies hoeven niet
+gelijk te zijn als de Python-ABI en de Dagster- en runtime-lock ongewijzigd
+blijven. Dagster 1.13.31 verklaart geen officiële ondersteuning voor Python
+3.15. Test de webrelease daarom opnieuw bij een upgrade van Dagster of Python.
 
 1. Installeer op VM 117 de bij de producent passende Dagster-webrelease en
    activeer alleen de data-VM-configuratie. Controleer lokaal
@@ -84,3 +87,31 @@ webrelease daarom opnieuw bij een upgrade van Dagster of Python.
    toegestane run via de wachtrij bij de bestaande daemon terechtkomt. Bij
    rollback zet je eerst de webserver terug naar alleen-lezen voordat je de
    strengere proxycontrole terugdraait.
+
+## Producentrelease bijwerken
+
+Bouw de vastgelegde `dagster-runtime/uv.lock` met `uv sync --locked --no-dev` op
+het definitieve releasepad op VM 117. Controleer het bronarchief, de
+servicegebruiker, de geselecteerde Python-versie en de geladen definities. Stop
+de viewer en de candlesensor en laat de wachtrij leeglopen. Stop de producent en
+pauzeer de publicatie- en projectietimers. NFS en PostgreSQL blijven draaien.
+
+Vervang het bestaande `var/bootstrap-v1.ok` atomair onder `.producer.lock` door
+de nieuwe revisie. Voer de bootstrap **niet** opnieuw uit. Zet de candlesensor
+terug op `RUNNING` voordat je de nieuwe NixOS-generatie activeert. Bij terugval
+horen de vorige generatie en de vorige marker bij elkaar. Behoud Dagster-opslag,
+Raw-captures en afgeleide publicaties.
+
+## Tickerreplay zonder netwerk
+
+Controleer de identiteit en checksum van de nieuwste geldige Raw-capture voor de
+gewenste scope. Start in deze volgorde en wacht steeds op `SUCCESS`:
+`bitvavo_canonical_ticker_prices_job`, `bitvavo_normalized_ticker_prices_job` en
+`bitvavo_curated_ticker_prices_job`. Gebruik voor alle markten in alle drie
+`resources.ticker_price_store.config.market: null`. Start geen Raw- of
+gecombineerde tickerjob voor een replay.
+
+Controleer dat elke publicatiereceipt naar dezelfde Raw-capture verwijst en dat
+de afgeleide artefacten op elkaar aansluiten. Een weggelaten prijs wordt bij
+alle markten als ontbrekend bewaard in Canonical; Normalized en Curated bevatten
+alleen de aanwezige exacte prijzen, met `source_null_price` als waarschuwing.
