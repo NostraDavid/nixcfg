@@ -87,6 +87,16 @@ let
   ];
   stable = flake.nixosConfigurations.wodan.pkgs;
   installed = map (p: p.outPath) wodan.home.packages;
+  speechEngine = home: lib.findFirst (p: (p.pname or "") == "espeak-ng") null home.home.packages;
+  speechWithoutMbrola = home: let
+    engine = speechEngine home;
+  in
+    engine
+    != null
+    && !(engine.mbrolaSupport or true)
+    && lib.any (p: (p.pname or "") == "piper-tts") home.home.packages
+    && !(home.home.file ? ".local/bin/say-espeak-ng-mbrola")
+    && !(home.home.file ? ".local/share/mbrola/nl2");
 in {
   synologyDrive = let
     package = (unstableFor "x86_64-linux").synology-drive-client;
@@ -347,8 +357,16 @@ in {
     && launcher.Service.LimitCORE == 0
     && lib.elem "drkonqi-coredump-launcher" (lib.splitString "," home.programs.plasma.session.sessionRestore.excludeApplications)) ["wodan" "donar" "frigg"]; true;
   macosTimeout = assert lib.all (home: toString home.home.file.".local/bin/timeout".source == "${(unstableFor "aarch64-darwin").coreutils}/bin/timeout" && lib.hasSuffix "-gtimeout" (toString home.home.file.".local/bin/gtimeout".source)) [loki darwinWorkstation]; assert !(mimir2.home.file ? ".local/bin/timeout"); true;
-  linuxSpeech = assert lib.all (home: lib.all (package: builtins.any (p: (p.pname or "") == package) home.home.packages) ["espeak-ng" "piper-tts"]) ([mimir2] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg" "bragi"]); true;
-  macosSpeech = assert lib.all (home: lib.all (name: builtins.any (p: (p.pname or "") == name) home.home.packages) ["espeak-ng" "piper-tts" "coreutils" "gnused"] && lib.all (path: builtins.hasAttr path home.home.file) [".local/bin/say" ".local/bin/say-piper-tts" ".config/say/espeak-ng-data" ".config/say/piper.sed" ".local/share/piper-voices/nl_NL-pim-medium.onnx" ".local/share/piper-voices/nl_NL-pim-medium.onnx.json"]) [loki darwinWorkstation]; true;
+  linuxSpeech = assert lib.all (home:
+    speechWithoutMbrola home
+    && (speechEngine home).outPath == flake.packages.x86_64-linux.espeak-ng.outPath)
+  ([mimir2 linuxWorkstation] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg" "bragi"]); true;
+  macosSpeech = assert lib.all (home:
+    speechWithoutMbrola home
+    && lib.all (name: lib.any (p: (p.pname or "") == name) home.home.packages) ["coreutils" "gnused"]
+    && toString home.home.file.".config/say/espeak-ng-data".source == "${speechEngine home}/share/espeak-ng-data"
+    && lib.all (path: builtins.hasAttr path home.home.file) [".local/bin/say" ".local/bin/say-espeak-ng" ".local/bin/say-piper-tts" ".config/say/piper.sed" ".local/share/piper-voices/nl_NL-pim-medium.onnx" ".local/share/piper-voices/nl_NL-pim-medium.onnx.json"])
+  [loki darwinWorkstation]; true;
   physicalTools = assert lib.all (name: checkSources "x86_64-linux" flake.nixosConfigurations.${name}.config.home-manager.users.david (["hurl" "sqruff" "worktrunk"] ++ cliTools)) ["wodan" "donar" "frigg" "bragi"]; true;
   worktrunkSkills = assert lib.all (home: lib.all (client: home.home.file.".${client}/skills/worktrunk".source == home.home.file.".agents/skills/worktrunk".source) ["codex" "copilot" "config/opencode"]) ([mimir2 loki linuxWorkstation darwinWorkstation] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg" "bragi"]); true;
   worktrunkIntegrations = assert lib.all (home:

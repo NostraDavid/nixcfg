@@ -94,16 +94,11 @@ in {
             else lib.removeSuffix ".py" (lib.removeSuffix ".sh" name)
           }"
           {source = mk "${dot}/ndtk/.local/bin/${name}";})
-        (lib.filterAttrs (_: kind: kind == "regular") (builtins.readDir ../../dotfiles/ndtk/.local/bin))
+        (lib.filterAttrs (name: kind: kind == "regular" && name != "say-espeak-ng-mbrola.sh") (builtins.readDir ../../dotfiles/ndtk/.local/bin))
         // {
           ".local/bin/repo_timestamps.py".source = mk "${dot}/ndtk/.local/bin/repo_timestamps.py";
         };
       forceAll = builtins.mapAttrs (_: file: file // {force = true;});
-      mbrolaNl2 = stable.mbrola-voices.override {
-        languages = [
-          "nl2"
-        ];
-      };
     in
       forceAll ({
           # cli-proxies
@@ -137,7 +132,6 @@ in {
           ".config/say/espeak-ng-data" = {source = "${local.espeak-ng}/share/espeak-ng-data";};
           ".config/say/piper.sed" = {source = mk "${dot}/espeak-ng-1.52.0/piper.sed";};
           ".groovylintrc.json" = {source = mk "${dot}/groovy-lint-15.2.0/.groovylintrc.json";};
-          ".local/share/mbrola/nl2" = {source = "${mbrolaNl2}/data/nl2";};
           ".local/share/piper-voices/en_US-amy-medium.onnx.json" = {source = mk "${dot}/piper-voices/en_US-amy-medium.onnx.json";};
           ".local/share/piper-voices/en_US-amy-medium.onnx" = {source = mk "${dot}/piper-voices/en_US-amy-medium.onnx";};
           ".local/share/piper-voices/nl_NL-mls-medium.onnx.json" = {source = mk "${dot}/piper-voices/nl_NL-mls-medium.onnx.json";};

@@ -72,7 +72,7 @@ and `nixcfg/codex-task` both identify `nixcfg`. Outside Git it omits the
 repository name. The notification script adds the spoken prefix; keep written
 replies free of this prefix. It requires an executable `say` and `timeout` on
 `PATH`; a shell alias cannot be called by `timeout`. Home Manager installs the
-`say` dispatcher and its eSpeak NG, MBROLA, and Piper backends under
+`say` dispatcher and its eSpeak NG and Piper backends under
 `~/.local/bin`. `notify.sh` selects the Piper backend explicitly; it uses the
 Dutch `nl_NL-pim-medium` model and keeps selected English terms in English.
 Playback gets thirty seconds to finish, followed by a one-second kill grace period.

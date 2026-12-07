@@ -483,7 +483,7 @@ before merging. These checks do not establish semantic redundancy.
 | [features/containers/_home.nix](../features/containers/_home.nix) | 15 | features/containers/default.nix |
 | [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | 50 | features/darwin-keyboard/default.nix |
 | [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | 8 | features/darwin-keyboard/default.nix |
-| [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | 38 | features/darwin-speech/default.nix |
+| [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | 31 | features/darwin-speech/default.nix |
 | [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | 22 | features/desktop-apps/default.nix |
 | [features/development/_core.nix](../features/development/_core.nix) | 46 | features/development/default.nix |
 | [features/dotfiles/_worktrunk.nix](../features/dotfiles/_worktrunk.nix) | 51 | features/dotfiles/default.nix |
