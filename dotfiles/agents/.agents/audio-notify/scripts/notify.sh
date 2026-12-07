@@ -78,7 +78,7 @@ if [[ -z ${lock_command:-} ]]; then
 fi
 
 # Attenuate only this notification; the OS output volume stays unchanged.
-export SAY_PIPER_VOLUME=0.5
+export SAY_PIPER_VOLUME=0.25
 
 # Keep the lock file in place so waiters always lock the same inode.
 if [[ $lock_command == lockf ]]; then
