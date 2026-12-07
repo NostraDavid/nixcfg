@@ -419,16 +419,16 @@
     "polars-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1787316388,
-        "narHash": "sha256-9SfrNDDEL2lN3o3u7vA5ZWhOiAhwZJYPZVjqQIVPo2o=",
+        "lastModified": 1796392138,
+        "narHash": "sha256-Ste/0WFA+i9EsL7qwmKBec28L/xSxONvmQzaYTWhvA8=",
         "owner": "polars-inc",
         "repo": "skills",
-        "rev": "70bec73cd09722411492dfd3613c73bb6df979b8",
+        "rev": "2a54e745c96793b10e4db3031af868a507b72d7c",
         "type": "github"
       },
       "original": {
         "owner": "polars-inc",
-        "ref": "v0.3.1",
+        "ref": "v0.4.1",
         "repo": "skills",
         "type": "github"
       }
