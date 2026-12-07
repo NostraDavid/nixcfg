@@ -14,6 +14,8 @@
   dashboardLabels."app.kubernetes.io/name" = dashboard;
   dashboardConfigMap = "ctb-dashboard-fmg5b64dkg";
   oidcCaConfigMap = "ctb-oidc-ca-c6h5cgbm5m";
+  sql = ctb.dashboardSqlEnabled;
+  sqlMount = "/etc/ctb/serving";
   archive = "/var/lib/rancher/k3s/ctb-releases/${ctb.dashboardArchiveSha256}.oci.tar";
   imageDigest = lib.last (lib.splitString "@" ctb.dashboardImage);
   volumeName = export: "ctb-curated-${lib.toLower export}";
@@ -166,20 +168,27 @@ in {
                   name = "dashboard";
                   image = ctb.dashboardImage;
                   imagePullPolicy = "IfNotPresent";
-                  env = [
-                    {
-                      name = "CTB_OIDC_CA_FILE";
-                      value = "/etc/ctb/oidc-ca/oidc-ca.pem";
-                    }
-                    {
-                      name = "CTB_PROJECT_ROOT";
-                      value = "/var/lib/ctb";
-                    }
-                    {
-                      name = "CTB_DASHBOARD_PUBLIC_ONLY";
-                      value = "1";
-                    }
-                  ];
+                  env =
+                    [
+                      {
+                        name = "CTB_OIDC_CA_FILE";
+                        value = "/etc/ctb/oidc-ca/oidc-ca.pem";
+                      }
+                      {
+                        name = "CTB_PROJECT_ROOT";
+                        value = "/var/lib/ctb";
+                      }
+                      {
+                        name = "CTB_DASHBOARD_PUBLIC_ONLY";
+                        value = "1";
+                      }
+                    ]
+                    ++ lib.optionals sql [
+                      {
+                        name = "CTB_DASHBOARD_SERVING_DSN_FILE";
+                        value = "${sqlMount}/conninfo";
+                      }
+                    ];
                   envFrom = [{configMapRef.name = dashboardConfigMap;}];
                   ports = [
                     {
@@ -212,54 +221,81 @@ in {
                     capabilities.drop = ["ALL"];
                     readOnlyRootFilesystem = true;
                   };
-                  volumeMounts = [
-                    {
-                      name = "oidc-ca";
-                      mountPath = "/etc/ctb/oidc-ca";
+                  volumeMounts =
+                    [
+                      {
+                        name = "oidc-ca";
+                        mountPath = "/etc/ctb/oidc-ca";
+                        readOnly = true;
+                      }
+                      {
+                        name = "curated";
+                        mountPath = "/var/lib/ctb/var/data/curated";
+                        readOnly = true;
+                        subPath = "curated";
+                      }
+                      {
+                        name = "curated";
+                        mountPath = "/var/lib/ctb/var/contracts/odcs";
+                        readOnly = true;
+                        subPath = "odcs";
+                      }
+                      {
+                        name = "tmp";
+                        mountPath = "/tmp";
+                      }
+                    ]
+                    ++ lib.optional sql {
+                      name = "serving-tls";
+                      mountPath = sqlMount;
                       readOnly = true;
-                    }
-                    {
-                      name = "curated";
-                      mountPath = "/var/lib/ctb/var/data/curated";
-                      readOnly = true;
-                      subPath = "curated";
-                    }
-                    {
-                      name = "curated";
-                      mountPath = "/var/lib/ctb/var/contracts/odcs";
-                      readOnly = true;
-                      subPath = "odcs";
-                    }
-                    {
-                      name = "tmp";
-                      mountPath = "/tmp";
-                    }
-                  ];
+                    };
                 }
               ];
-              securityContext = {
-                runAsGroup = 10001;
-                runAsNonRoot = true;
-                runAsUser = 10001;
-                seccompProfile.type = "RuntimeDefault";
-              };
-              volumes = [
+              securityContext =
                 {
-                  name = "oidc-ca";
-                  configMap.name = oidcCaConfigMap;
+                  runAsGroup = 10001;
+                  runAsNonRoot = true;
+                  runAsUser = 10001;
+                  seccompProfile.type = "RuntimeDefault";
                 }
-                {
-                  name = "curated";
-                  persistentVolumeClaim = {
-                    claimName = curatedVolume;
-                    readOnly = true;
+                // lib.optionalAttrs sql {fsGroup = 10001;};
+              volumes =
+                [
+                  {
+                    name = "oidc-ca";
+                    configMap.name = oidcCaConfigMap;
+                  }
+                  {
+                    name = "curated";
+                    persistentVolumeClaim = {
+                      claimName = curatedVolume;
+                      readOnly = true;
+                    };
+                  }
+                  {
+                    name = "tmp";
+                    emptyDir.sizeLimit = "64Mi";
+                  }
+                ]
+                ++ lib.optional sql {
+                  name = "serving-tls";
+                  secret = {
+                    secretName = "ctb-dashboard-serving";
+                    # Root-owned, readable by fsGroup, and accepted by libpq.
+                    defaultMode = 288; # 0440
+                    items =
+                      map (key: {
+                        inherit key;
+                        path = key;
+                      }) [
+                        "conninfo"
+                        "client.crt"
+                        "client.key"
+                        "server-ca.crt"
+                      ];
                   };
-                }
-                {
-                  name = "tmp";
-                  emptyDir.sizeLimit = "64Mi";
-                }
-              ];
+                };
             };
           };
         };
