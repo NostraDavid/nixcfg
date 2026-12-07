@@ -10,9 +10,18 @@ from pathlib import Path
 
 import dagster as dg
 import yaml
+from ctb_bitvavo.candles import PublicRawIngestionBusy
 from ctb_bitvavo.minute_candles import MinuteCandleQuery, read_minute_candles
 from ctb_bitvavo.query import DailyCandleQuery, read_daily_candles
-from ctb_dagster_runtime.admission import evaluate_admission
+from ctb_bitvavo.storage import MAX_MANIFEST_BYTES, read_bounded
+from ctb_dagster_runtime.admission import (
+    PolicyRevision,
+    PriorityPolicy,
+    bootstrap_policy,
+    configure_priority,
+    current_revision,
+    evaluate_admission,
+)
 from ctb_dagster_runtime.defs.incremental import (
     IncrementalConfig,
     eligible_end,
@@ -36,6 +45,9 @@ from ctb_dagster_runtime.planning import (
 ROOT = Path(os.environ["CTB_PROJECT_ROOT"])
 DECLARED_CONFIG = Path("/etc/ctb/producer/config")
 MARKETS = ["BTC-EUR", "ADA-EUR"]
+OPERATOR_MARKETLESS_ENDPOINTS = frozenset(
+    {"/ticker/price", "/ticker/book", "/ticker/24h"}
+)
 START = dt.datetime(2026, 11, 29, tzinfo=dt.UTC)
 HANDOFF = dt.datetime(2026, 12, 6, tzinfo=dt.UTC)
 SENSOR = "bitvavo_candle_backfill_sensor"
@@ -147,15 +159,66 @@ def check_plans(*, fresh: bool = False) -> StoredPlan | None:
     return seed
 
 
-def check_admission(instance: dg.DagsterInstance, *, initialized: bool = True) -> None:
+def load_operator_priority() -> PriorityPolicy | None:
+    path = DECLARED_CONFIG / "operator-priority.json"
+    try:
+        body = read_bounded(path, MAX_MANIFEST_BYTES)
+    except FileNotFoundError:
+        return None
+    policy = PriorityPolicy.model_validate_json(body)
+    require(
+        policy.campaign is None
+        and set(MARKETS) <= set(policy.research_markets)
+        and frozenset(policy.marketless_endpoints) == OPERATOR_MARKETLESS_ENDPOINTS,
+        "Operator priority must retain BTC-EUR/ADA-EUR and grant exactly the three public ticker endpoints",
+    )
+    return policy
+
+
+def check_admission(
+    instance: dg.DagsterInstance,
+    operator_policy: PriorityPolicy | None = None,
+    *,
+    initialized: bool = True,
+) -> PolicyRevision | None:
+    pinned = bootstrap_policy(ROOT)
+    require(
+        pinned.research_markets == MARKETS,
+        "Bootstrap policy differs from approved scope",
+    )
+    revision = current_revision(ROOT)
+    require(revision is not None or not initialized, "Missing pinned priority revision")
+    policy = revision.policy if revision else pinned
+    if policy == pinned:
+        mode = "research_only"
+    else:
+        require(policy == operator_policy, "Raw admission policy is not declared")
+        mode = "research_and_marketless_endpoints"
     decision = evaluate_admission(ROOT, instance)
     require(
-        decision.reason == "research_only"
-        and decision.allowed_markets == frozenset(MARKETS)
-        and not decision.allowed_marketless_endpoints
-        and (not initialized or decision.revision_id is not None),
-        "Pinned Raw admission is not BTC-EUR/ADA-EUR research-only",
+        decision.reason == mode
+        and decision.allowed_markets == frozenset(policy.research_markets)
+        and decision.allowed_marketless_endpoints
+        == frozenset(policy.marketless_endpoints)
+        and decision.revision_id == (str(revision.revision_id) if revision else None),
+        "Native Raw admission does not match the declared priority revision",
     )
+    return revision
+
+
+def apply_priority(
+    revision: PolicyRevision | None, target: PriorityPolicy | None
+) -> None:
+    if revision is None or target is None:
+        raise SystemExit(
+            "Applying priority requires a declaration and an existing revision"
+        )
+    if revision.policy != target:
+        try:
+            revision = configure_priority(ROOT, target, revision.revision_id)
+        except (PublicRawIngestionBusy, ValueError) as error:
+            raise SystemExit(str(error)) from None
+    print(json.dumps({"priority_revision": str(revision.revision_id)}))
 
 
 def check_sensors(instance: dg.DagsterInstance) -> None:
@@ -307,13 +370,27 @@ def main(mode: str) -> int:
                 "Unfinished run exists; do not bootstrap over live state",
             )
             return 0
-        require(mode in {"ready", "ledger"}, "Unknown check mode")
+        require(
+            mode
+            in {
+                "ready",
+                "ledger",
+                "apply-operator-priority",
+                "restore-bootstrap-priority",
+            },
+            "Unknown check mode",
+        )
         require(
             seed is not None and PRIORITY.is_file(),
             "Missing seed plan or pinned priority revision",
         )
-        check_admission(instance)
+        operator_policy = load_operator_priority()
+        revision = check_admission(instance, operator_policy)
         check_sensors(instance)
+        if mode == "apply-operator-priority":
+            apply_priority(revision, operator_policy)
+        if mode == "restore-bootstrap-priority":
+            apply_priority(revision, bootstrap_policy(ROOT))
         if mode == "ledger":
             return 0 if ledger(instance, seed) else 2
     return 0

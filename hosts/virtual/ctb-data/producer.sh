@@ -50,12 +50,17 @@ run | bootstrap)
     flock -n 9 || fail 'another producer or bootstrap owns the state lock'
     ;;
 ledger | recent) exec "$bin/python" "$checks" "$1" ;;
-*) fail 'usage: producer.sh {bootstrap|run|ledger|recent}' ;;
+apply-operator-priority | restore-bootstrap-priority) ;;
+*) fail 'usage: producer.sh {bootstrap|run|ledger|recent|apply-operator-priority|restore-bootstrap-priority}' ;;
 esac
 
-if [[ $1 == run ]]; then
+if [[ $1 == run || $1 == apply-operator-priority || $1 == restore-bootstrap-priority ]]; then
     [[ -f $marker && ! -L $marker && -O $marker && $(<"$marker") == "$release" ]] ||
         fail 'bootstrap marker missing or invalid'
+    if [[ $1 != run ]]; then
+        [[ $# == 1 ]] || fail "$1 accepts no arguments"
+        exec "$bin/python" "$checks" "$1"
+    fi
     "$bin/python" "$checks" ready
     exec setsid --wait "$bin/dagster-daemon" run -w "$workspace"
 fi

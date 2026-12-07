@@ -50,65 +50,95 @@
           }
         }
       '';
-      dagsterConfig = lib.optionalString (ctb.dagsterDashboardEnabled or false) ''
-        @dagster path /dagster /dagster/*
-        handle @dagster {
-          # Deferred filtering also covers WebSocket upgrade responses.
-          header {
-            defer
-            Cache-Control "private, no-store"
-            -CDN-Cache-Control
-            -Surrogate-Control
-            -Expires
-            -Set-Cookie
-            -Clear-Site-Data
-            Referrer-Policy no-referrer
-            X-Frame-Options DENY
-            +Content-Security-Policy "frame-ancestors 'none'"
-          }
-          reverse_proxy 192.168.2.106:8080 {
-            # Rewrite only the precheck; the original request is used after a 2xx.
-            method GET
-            rewrite /api/v1/config?
-            header_up Host ${ctb.hostName}
-            header_up -Authorization
-            header_up -Connection
-            header_up -Upgrade
-            header_up -Forwarded
-            transport http {
-              response_header_timeout 5s
+      dagsterOperator = ctb.dagsterOperatorEnabled or false;
+      dagsterPrecheck =
+        if dagsterOperator
+        then "/internal/dagster-access"
+        else "/api/v1/config";
+      dagsterConfig = assert (!dagsterOperator || ((ctb.dagsterDashboardEnabled or false) && builtins.isString (ctb.dagsterOperatorSubject or null)));
+        lib.optionalString (ctb.dagsterDashboardEnabled or false) ''
+          @dagster path /dagster /dagster/*
+          handle @dagster {
+            # Deferred filtering also covers WebSocket upgrade responses.
+            header {
+              defer
+              Cache-Control "private, no-store"
+              -CDN-Cache-Control
+              -Surrogate-Control
+              -Expires
+              -Set-Cookie
+              -Clear-Site-Data
+              Referrer-Policy no-referrer
+              X-Frame-Options DENY
+              +Content-Security-Policy "frame-ancestors 'none'"
             }
-            @authenticated status 2xx
-            handle_response @authenticated {
-              reverse_proxy https://${ctb.dataAddress}:8444 {
-                header_up Host ctb-dagster-backend.powerlan.empire
-                header_up -Cookie
-                header_up -Authorization
-                header_up -Forwarded
-                stream_timeout 5m
-                transport http {
-                  tls_server_name ctb-dagster-backend.powerlan.empire
-                  tls_trust_pool file /srv/proxy/ctb-dagster-backend-root.crt
+            ${lib.optionalString dagsterOperator ''
+            @unexpectedMethod not method GET HEAD POST
+            respond @unexpectedMethod 405
+            @foreignPost {
+              method POST
+              not header Origin https://${ctb.hostName}
+            }
+            respond @foreignPost 403
+            @foreignUpgrade {
+              header Upgrade *
+              not header Origin https://${ctb.hostName}
+            }
+            respond @foreignUpgrade 403
+          ''}
+            reverse_proxy 192.168.2.106:8080 {
+              # Rewrite only the precheck; the original request is used after a 2xx.
+              method GET
+              rewrite ${dagsterPrecheck}?
+              header_up Host ${ctb.hostName}
+              header_up -Authorization
+              header_up -Connection
+              header_up -Upgrade
+              header_up -Forwarded
+              transport http {
+                response_header_timeout 5s
+              }
+              @authenticated status ${
+            if dagsterOperator
+            then "204"
+            else "2xx"
+          }
+              handle_response @authenticated {
+                reverse_proxy https://${ctb.dataAddress}:8444 {
+                  header_up Host ctb-dagster-backend.powerlan.empire
+                  header_up -Cookie
+                  header_up -Authorization
+                  header_up -Forwarded
+                  stream_timeout 5m
+                  transport http {
+                    tls_server_name ctb-dagster-backend.powerlan.empire
+                    tls_trust_pool file /srv/proxy/ctb-dagster-backend-root.crt
+                  }
                 }
               }
-            }
-            @unauthenticated status 401
-            handle_response @unauthenticated {
-              @navigation {
-                method GET
-                header Sec-Fetch-Mode navigate
-                header Sec-Fetch-Dest document
+              @unauthenticated status 401
+              handle_response @unauthenticated {
+                @navigation {
+                  method GET
+                  header Sec-Fetch-Mode navigate
+                  header Sec-Fetch-Dest document
+                }
+                redir @navigation /login 302
+                header Content-Type "text/html; charset=utf-8"
+                respond `<a href="/login">Aanmelden bij CTB</a>` 401
               }
-              redir @navigation /login 302
-              header Content-Type "text/html; charset=utf-8"
-              respond `<a href="/login">Aanmelden bij CTB</a>` 401
+              ${lib.optionalString dagsterOperator ''
+            @deniedOperator status 403
+            handle_response @deniedOperator {
+              respond "Dagster vereist CTB-operatorrechten." 403
             }
-            handle_response {
-              respond 502
+          ''}
+              handle_response {
+                respond 502
+              }
             }
           }
-        }
-      '';
+        '';
     in {
       environment.systemPackages = [pkgs.openssl];
       networking = {

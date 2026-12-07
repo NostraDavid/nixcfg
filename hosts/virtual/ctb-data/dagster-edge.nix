@@ -1,9 +1,15 @@
-{lib, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   ctb = lib.importJSON ../../../infra/network/ctb.json;
   edge = "192.168.2.111";
   backend = "ctb-dagster-backend.powerlan.empire";
   port = 8444;
   listener = toString port;
+  operator = ctb.dagsterOperatorEnabled or false;
+  caddyUid = config.users.users.${config.services.caddy.user}.uid;
 in {
   config = lib.mkIf (ctb.dagsterDashboardEnabled or false) {
     services.caddy = {
@@ -52,14 +58,22 @@ in {
       '';
       nftables.tables.ctb-dagster = {
         family = "inet";
-        content = ''
-          chain input {
-            type filter hook input priority filter - 1; policy accept;
-            ip saddr ${edge} ip daddr ${ctb.dataAddress} tcp dport ${listener} return
-            tcp dport ${listener} drop
-            udp dport ${listener} drop
-          }
-        '';
+        content =
+          ''
+            chain input {
+              type filter hook input priority filter - 1; policy accept;
+              ip saddr ${edge} ip daddr ${ctb.dataAddress} tcp dport ${listener} return
+              tcp dport ${listener} drop
+              udp dport ${listener} drop
+            }
+          ''
+          + lib.optionalString operator ''
+            chain output {
+              type filter hook output priority filter - 1; policy accept;
+              ip daddr 127.0.0.1 tcp dport 3000 meta skuid { 0, ${toString caddyUid} } return
+              ip daddr 127.0.0.1 tcp dport 3000 reject with tcp reset
+            }
+          '';
       };
     };
   };

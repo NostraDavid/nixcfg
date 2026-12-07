@@ -393,9 +393,16 @@ _: {
               }
             ]
             ++ pkgs.lib.optional (ctb.dagsterDashboardEnabled or false) {
-              "Dagster · alleen-lezen" = {
+              ${
+                if ctb.dagsterOperatorEnabled or false
+                then "Dagster"
+                else "Dagster · alleen-lezen"
+              } = {
                 href = "${ctbUrl}/dagster/";
-                description = "Pipelines, uitvoeringen en logs";
+                description =
+                  if ctb.dagsterOperatorEnabled or false
+                  then "CTB-jobs starten, beheren en volgen"
+                  else "Pipelines, uitvoeringen en logs";
               };
             };
         }
