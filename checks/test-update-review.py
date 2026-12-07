@@ -5,13 +5,14 @@ import json
 import os
 import runpy
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from collections.abc import Iterator
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -53,13 +54,10 @@ class UpdateReviewTests(unittest.TestCase):
         self.env = {
             k: v
             for k, v in os.environ.items()
-            if not k.startswith("GIT_") and k != "NIXCFG_UPGRADE_LOG_DIR"
+            if not k.startswith(("GIT_", "NIXCFG_OPENCODE_"))
+            and k != "NIXCFG_UPGRADE_LOG_DIR"
         }
-        self.env.update(
-            NIXCFG_OPENCODE_BASE_URL="http://fixture.invalid",
-            NIXCFG_OPENCODE_MODEL="fixture",
-            NIXCFG_OPENCODE_REVIEW="1",
-        )
+        self.env["NIXCFG_OPENCODE_REVIEW"] = "1"
         self.target = self.repo / "pkgs/example/default.nix"
         self.target.parent.mkdir(parents=True)
         self.target.write_text("original pin\n" + "context\n" * 12 + "broken\n")
@@ -196,14 +194,10 @@ class UpdateReviewTests(unittest.TestCase):
             self.wait_for(job, expected)
             self.assertEqual(self.git("write-tree"), self.index)
 
-    def test_automatic_review_requires_endpoint_model_and_enabled_switch(self) -> None:
-        for key, value in (
-            ("NIXCFG_OPENCODE_BASE_URL", ""),
-            ("NIXCFG_OPENCODE_MODEL", ""),
-            ("NIXCFG_OPENCODE_REVIEW", "0"),
-        ):
-            with self.subTest(key=key, value=value):
-                job = self.run_update(success=False, **{key: value})
+    def test_automatic_review_requires_opt_in(self) -> None:
+        for value in ("", "0"):
+            with self.subTest(value=value):
+                job = self.run_update(success=False, NIXCFG_OPENCODE_REVIEW=value)
                 self.assertFalse((job / "status").exists())
                 self.assertFalse((job / "worker.log").exists())
 
@@ -237,6 +231,118 @@ class OpenCodeRunnerTests(unittest.TestCase):
             with self.assertRaises(self.runner["ReviewError"]):
                 assistant_report(stream([*events, ("error", {})]))
 
+    def test_selects_global_model_and_provider_without_loading_profile_tools(
+        self,
+    ) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        directory = root / "opencode"
+        directory.mkdir()
+        (directory / "opencode.json").write_text(
+            '{"model":"another/default","providers":{"gateway":{"name":"Fixture"}}}'
+        )
+        (directory / "opencode.jsonc").write_text(
+            """
+            {
+                // This profile is not itself a review configuration.
+                "model": "gateway/team/model#high",
+                "shell": "/bin/false",
+                "plugins": ["not-allowed"],
+                "mcp": {"servers": {"not-allowed": {}}},
+                "policies": [
+                    {"action":"provider.use","resource":"*","effect":"deny"},
+                    {"action":"provider.use","resource":"gateway","effect":"allow"},
+                ],
+                "providers": {
+                    "gateway": {
+                        "package": "@opencode/ai/providers/openai-compatible",
+                        "settings": {"baseURL": "{env:GATEWAY_URL}"},
+                        "models": {"team/model": {"modelID": "actual-id"}},
+                    },
+                    "another": {"settings": {"apiKey":"{file:unused-secret}"}},
+                },
+            }
+            """
+        )
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "XDG_CONFIG_HOME": str(root),
+                    "GATEWAY_URL": "https://fixture.invalid/v1",
+                },
+                clear=True,
+            ),
+            patch.dict(
+                self.runner["profile_documents"].__globals__,
+                SYSTEM_CONFIG=root / "system",
+            ),
+        ):
+            model, provider, settings, policies = self.runner["profile"]()
+        reviewer = self.runner["config"](model, provider, settings, policies)
+        self.assertEqual(model, "gateway/team/model#high")
+        self.assertEqual(reviewer["small_model"], model)
+        self.assertEqual(reviewer["shell"], self.runner["SHELL"])
+        self.assertNotIn("plugins", reviewer)
+        self.assertNotIn("mcp", reviewer)
+        self.assertEqual(set(reviewer["providers"]), {"gateway"})
+        self.assertEqual(settings["name"], "Fixture")
+        self.assertEqual(settings["settings"]["baseURL"], "https://fixture.invalid/v1")
+        self.assertEqual(settings["models"]["team/model"]["modelID"], "actual-id")
+        self.assertIn(
+            {"action": "plugin.use", "resource": "*", "effect": "deny"},
+            reviewer["policies"],
+        )
+
+    def test_reuses_only_active_credential_and_never_its_refresh_token(self) -> None:
+        database = (
+            Path(self.enterContext(tempfile.TemporaryDirectory())) / "opencode.db"
+        )
+        oauth = {
+            "type": "oauth",
+            "methodID": "chatgpt-token-sharing",
+            "access": "fixture-access",
+            "refresh": "fixture-refresh",
+            "expires": int(time.time() * 1000) + 600_000,
+        }
+        with closing(sqlite3.connect(database)) as db:
+            db.execute("""
+                CREATE TABLE credential (id TEXT, label TEXT, integration_id TEXT,
+                    active INTEGER, time_created INTEGER, value TEXT)
+                """)
+            db.executemany(
+                "INSERT INTO credential VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    ("wrong-provider", "other", "other", 1, 3, "{}"),
+                    ("inactive", "old", "openai", 0, 2, "{}"),
+                    ("active", "account", "openai", 1, 1, json.dumps(oauth)),
+                ],
+            )
+            db.commit()
+        account = self.runner["review_credential"](database, "openai")
+        self.assertEqual(account["id"], "active")
+        self.assertEqual(account["value"]["access"], "fixture-access")
+        self.assertEqual(account["value"]["refresh"], "")
+        settings = {"settings": {"apiKey": "fixture-fallback"}}
+        auth = self.runner["provider_auth"]
+        with patch.dict(auth.__globals__, stored_credential=lambda *_: account):
+            self.assertEqual(
+                auth("fixture", "openai", settings, "model"),
+                (account, ["fixture-access"]),
+            )
+        self.assertNotIn("apiKey", settings["settings"])
+        with closing(sqlite3.connect(database)) as db:
+            row = db.execute(
+                "SELECT value FROM credential WHERE id = 'active'"
+            ).fetchone()
+            self.assertEqual(json.loads(row[0])["refresh"], "fixture-refresh")
+            db.execute(
+                "UPDATE credential SET value = ? WHERE id = 'active'",
+                (json.dumps(oauth | {"expires": 1}),),
+            )
+            db.commit()
+        with self.assertRaisesRegex(self.runner["ReviewError"], "Reconnect"):
+            self.runner["review_credential"](database, "openai")
+
     def test_rejects_invalid_reports_and_unapproved_endpoint_shapes(self) -> None:
         for text in (
             '{"outcome":"fixed","outcome":"unresolved","summary":"duplicate"}',
@@ -255,10 +361,9 @@ class OpenCodeRunnerTests(unittest.TestCase):
         ):
             with (
                 self.subTest(endpoint=endpoint),
-                patch.dict(os.environ, NIXCFG_OPENCODE_BASE_URL=endpoint),
                 self.assertRaises(self.runner["ReviewError"]) as error,
             ):
-                self.runner["provider_settings"]()
+                self.runner["validated_url"](endpoint)
             self.assertNotIn("secret", str(error.exception))
 
 

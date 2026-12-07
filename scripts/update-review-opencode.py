@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Run the OpenCode update reviewer in a private Linux sandbox."""
 
+import contextlib
 import ipaddress
 import json
 import os
 import re
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -18,11 +21,13 @@ from urllib.parse import urlsplit
 STORE = Path("/nix/store")
 STATE = Path("/review-state")
 BIN = Path("/review-bin")
+SYSTEM_CONFIG = Path("/etc/opencode")
 CA_BUNDLE = "/etc/ssl/certs/ca-bundle.crt"
-KEY = "NIXCFG_OPENCODE_API_KEY"
-MODEL = "update-review/reviewer"
+CREDENTIAL = "NIXCFG_REVIEW_CREDENTIAL"
 SHELL = "/review-shell/bash"
 SANDBOX_TMP = "/tmp"  # noqa: S108 -- A private tmpfs in both sandboxes.
+JSONC_STRING = r'"(?:\\.|[^"\\])*"'
+VARIABLE = re.compile(r"\{(env|file):([^{}]+)\}")
 PROGRESS = {
     "step_start": "reviewing.",
     "tool_use": "shell step finished.",
@@ -78,8 +83,7 @@ class ReviewError(Exception):
     """An error safe to show without including provider or model output."""
 
 
-def provider_settings() -> tuple[str, str]:
-    base = os.environ.get("NIXCFG_OPENCODE_BASE_URL", "")
+def validated_url(base: str) -> str:
     try:
         endpoint = urlsplit(base)
         host = endpoint.hostname
@@ -103,14 +107,243 @@ def provider_settings() -> tuple[str, str]:
                 raise ValueError
     except ValueError:
         raise ReviewError(
-            "NIXCFG_OPENCODE_BASE_URL must be HTTPS or loopback HTTP, "
+            "The OpenCode provider URL must be HTTPS or loopback HTTP, "
             "without userinfo, query, or fragment."
         ) from None
+    return base.rstrip("/")
 
-    model = os.environ.get("NIXCFG_OPENCODE_MODEL", "")
-    if not model or re.search(r"[\s\x00-\x1f\x7f{}]", model):
-        raise ReviewError("Set NIXCFG_OPENCODE_MODEL to the provider's model ID.")
-    return base.rstrip("/"), model
+
+def jsonc(text: str) -> dict:
+    text = re.sub(
+        JSONC_STRING + r"|//[^\r\n]*|/\*[\s\S]*?\*/",
+        lambda match: match[0] if match[0].startswith('"') else " ",
+        text,
+    )
+    text = re.sub(
+        JSONC_STRING + r"|,(?=\s*[}\]])",
+        lambda match: match[0] if match[0].startswith('"') else "",
+        text,
+    )
+    document = json.loads(text)
+    if not isinstance(document, dict):
+        raise ReviewError("The OpenCode configuration must be an object.")
+    return document
+
+
+def resolve_variables(value: object, directory: Path) -> object:
+    def replace(match: re.Match[str]) -> str:
+        if match[1] == "env":
+            return os.environ.get(match[2], "")
+        try:
+            return (directory / Path(match[2]).expanduser()).read_text().strip()
+        except FileNotFoundError:
+            return ""
+
+    if isinstance(value, str):
+        return VARIABLE.sub(replace, value)
+    if isinstance(value, dict):
+        return {key: resolve_variables(item, directory) for key, item in value.items()}
+    if isinstance(value, list):
+        return [resolve_variables(item, directory) for item in value]
+    return value
+
+
+def overlay(base: dict, extra: dict) -> dict:
+    return base | {
+        key: overlay(base[key], value)
+        if isinstance(base.get(key), dict) and isinstance(value, dict)
+        else value
+        for key, value in extra.items()
+    }
+
+
+def profile_documents() -> tuple[list[tuple[Path, dict]], list[tuple[Path, dict]]]:
+    root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    root = Path(os.environ.get("OPENCODE_CONFIG_DIR") or root / "opencode")
+    if not root.is_absolute():
+        raise ReviewError("The OpenCode configuration directory must be absolute.")
+    names = ("opencode.json", "opencode.jsonc")
+    user_files = [root / name for name in names]
+    if explicit := os.environ.get("OPENCODE_CONFIG"):
+        path = Path(explicit).expanduser()
+        if not path.is_absolute():
+            raise ReviewError("Use an absolute OPENCODE_CONFIG path for reviews.")
+        user_files.append(path)
+    user = [
+        (path.parent, jsonc(path.read_text())) for path in user_files if path.is_file()
+    ]
+    if content := os.environ.get("OPENCODE_CONFIG_CONTENT"):
+        user.append((root, jsonc(content)))
+    system_files = [SYSTEM_CONFIG / name for name in names]
+    managed = [
+        (path.parent, jsonc(path.read_text()))
+        for path in system_files
+        if path.is_file()
+    ]
+    return user, managed
+
+
+def configured_model(documents: list[tuple[Path, dict]]) -> str:
+    model = next(
+        (
+            resolve_variables(doc["model"], directory)
+            for directory, doc in reversed(documents)
+            if "model" in doc
+        ),
+        "",
+    )
+    if isinstance(model, dict) and all(
+        isinstance(model.get(key), str) for key in ("providerID", "model")
+    ):
+        model = f"{model['providerID']}/{model['model']}"
+    if not isinstance(model, str) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9._-]*/[^\s\x00-\x1f\x7f#{}]+(?:#[\w.-]+)?", model
+    ):
+        raise ReviewError(
+            "Set a default provider/model in your OpenCode configuration."
+        )
+    return model
+
+
+def profile_policies(provider: str, documents: list[tuple[Path, dict]]) -> list[dict]:
+    policies = []
+    for _, doc in documents:
+        for policy in doc.get("policies", []):
+            if policy["action"] == "integration.use":
+                policies.append(policy)
+            elif policy["action"] == "provider.use":
+                pattern = re.escape(policy["resource"])
+                if re.fullmatch(
+                    pattern.replace(r"\*", ".*").replace(r"\?", "."), provider
+                ):
+                    policies.append(policy | {"resource": provider})
+    return policies
+
+
+def profile() -> tuple[str, str, dict, list[dict]]:
+    user, managed = profile_documents()
+    documents = user + managed
+    model = configured_model(documents)
+    provider, model_id = model.partition("#")[0].split("/", 1)
+    settings = {}
+    for directory, doc in documents:
+        source = doc.get("providers", {}).get(provider, {})
+        selected = {key: value for key, value in source.items() if key != "models"}
+        if model_id in source.get("models", {}):
+            selected["models"] = {model_id: source["models"][model_id]}
+        settings = overlay(settings, resolve_variables(selected, directory))
+    for entry in (settings, settings.get("models", {}).get(model_id, {})):
+        if entry.get("package") == "aisdk:@ai-sdk/openai-compatible":
+            entry["package"] = "@opencode/ai/providers/openai-compatible"
+        if (package := entry.get("package")) and not re.fullmatch(
+            r"@opencode/ai/providers/[a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)?", package
+        ):
+            raise ReviewError(
+                "OpenCode review only supports bundled provider runtimes."
+            )
+        if base_url := entry.get("settings", {}).get("baseURL"):
+            entry["settings"]["baseURL"] = validated_url(base_url)
+    return (
+        model,
+        provider,
+        settings,
+        profile_policies(provider, [*reversed(user), *managed]),
+    )
+
+
+def review_credential(database: Path, provider: str) -> dict | None:
+    if not database.is_file():
+        return None
+    # OpenCode 2.4 credential ordering. Read only the chosen integration without
+    # starting the user's server/plugins or exposing its DB to the reviewer.
+    try:
+        with contextlib.closing(
+            sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+        ) as connection:
+            row = connection.execute(
+                """
+                SELECT id, label, value FROM credential WHERE integration_id = ?
+                ORDER BY active DESC, time_created DESC, id DESC LIMIT 1
+                """,
+                (provider,),
+            ).fetchone()
+    except sqlite3.Error:
+        raise ReviewError("Could not read the OpenCode credential store.") from None
+    if row is None:
+        return None
+    account_id, label, raw = row
+    value = json.loads(raw)
+    if (
+        provider == "openai"
+        and value["type"] == "oauth"
+        and value.get("methodID")
+        in {"chatgpt-token-sharing", "chatgpt-browser", "chatgpt-headless"}
+    ):
+        if value["expires"] and value["expires"] <= time.time() * 1000 + 60_000:
+            raise ReviewError("OpenCode's sign-in has expired. Reconnect in OpenCode.")
+        # The normal OpenCode process owns the refresh token and its rotation.
+        value |= {"refresh": "", "expires": 0}
+    elif value["type"] != "key":
+        raise ReviewError("This OpenCode sign-in method cannot be reused in reviews.")
+    return {
+        "id": account_id,
+        "label": label,
+        "integrationID": provider,
+        "active": True,
+        "value": value,
+    }
+
+
+def stored_credential(opencode: str, provider: str) -> dict | None:
+    result = subprocess.run(  # noqa: S603 -- The store CLI only resolves a path.
+        [opencode, "debug", "paths", "db"],
+        cwd="/",
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    location = result.stdout.strip()
+    if result.returncode or (
+        location != ":memory:" and not Path(location).is_absolute()
+    ):
+        raise ReviewError("Could not locate the OpenCode credential store.")
+    if location == ":memory:":
+        return None
+    return review_credential(Path(location), provider)
+
+
+def provider_auth(
+    opencode: str, provider: str, settings: dict, model_id: str
+) -> tuple[dict | None, list[str]]:
+    options = settings.setdefault("settings", {})
+    model_options = settings.get("models", {}).get(model_id, {}).get("settings", {})
+    credential = stored_credential(opencode, provider)
+    if credential:
+        value = credential["value"]
+        secret = value["access"] if value["type"] == "oauth" else value["key"]
+        if not secret:
+            raise ReviewError("The active OpenCode sign-in has no usable credential.")
+        if value["type"] == "oauth" and (
+            options.get("baseURL") or model_options.get("baseURL")
+        ):
+            raise ReviewError(
+                "ChatGPT sign-in cannot be reused with a custom API URL. "
+                "Use that provider's OpenCode API key instead."
+            )
+        for configured in (options, model_options):
+            for name in ("apiKey", "accessToken", "authToken"):
+                configured.pop(name, None)
+        return credential, [secret]
+    key = model_options.get("apiKey") or options.get("apiKey")
+    if key:
+        return None, [key]
+    default_env = provider.upper().replace("-", "_") + "_API_KEY"
+    for name in settings.get("env", [default_env]):
+        if key := os.environ.get(name):
+            options["apiKey"] = key
+            return None, [key]
+    return None, []
 
 
 def executable(name: str) -> str:
@@ -180,15 +413,12 @@ def write_shell(wrapper: Path, work: Path, bwrap: str, bash: str) -> None:
     wrapper.chmod(0o500)
 
 
-def config(base: str, model: str, key: str | None) -> dict:
+def config(model: str, provider: str, settings: dict, policies: list[dict]) -> dict:
     # Native file tools share the outer process's filesystem; all model-directed
     # file access goes through the nested shell instead.
-    settings = {"baseURL": base, "transport": "http"}
-    if key:
-        settings["apiKey"] = f"{{env:{KEY}}}"
     return {
-        "model": MODEL,
-        "small_model": MODEL,
+        "model": model,
+        "small_model": model,
         "shell": SHELL,
         "update": "disable",
         "snapshots": False,
@@ -200,22 +430,15 @@ def config(base: str, model: str, key: str | None) -> dict:
         ],
         "policies": [
             {"action": "provider.use", "resource": "*", "effect": "deny"},
-            {"action": "provider.use", "resource": "update-review", "effect": "allow"},
+            {"action": "provider.use", "resource": provider, "effect": "allow"},
+            *policies,
             {"action": "tool.use", "resource": "*", "effect": "deny"},
             {"action": "tool.use", "resource": "shell:*", "effect": "allow"},
             {"action": "mcp.use", "resource": "*", "effect": "deny"},
             {"action": "skill.use", "resource": "*", "effect": "deny"},
             {"action": "plugin.use", "resource": "*", "effect": "deny"},
         ],
-        "providers": {
-            "update-review": {
-                "package": "@opencode/ai/providers/openai/responses",
-                "settings": settings,
-                "models": {
-                    "reviewer": {"modelID": model, "capabilities": {"tools": True}}
-                },
-            }
-        },
+        "providers": {provider: settings} if settings else {},
     }
 
 
@@ -265,6 +488,10 @@ def run(command: list[str], environment: dict[str, str], prompt: str) -> dict[st
                 if status == 125:
                     raise ReviewError(
                         "The nested OpenCode shell sandbox could not start."
+                    )
+                if status == 126:
+                    raise ReviewError(
+                        "The isolated OpenCode sign-in could not be loaded."
                     )
                 if status != 0:
                     raise ReviewError("OpenCode failed to complete the review.")
@@ -319,21 +546,35 @@ def sandbox_command(private: Path, work: Path) -> list[str]:
     write_shell(private / "shell" / "bash", work, tools["bwrap"], tools["bash"])
     command = [tools["bwrap"], "--unshare-all", "--unshare-user", "--share-net"]
     command.extend(mounts(work, private / "bin", SHELL))
-    command += ["--proc", "/proc", "--bind", str(private / "state"), str(STATE)]
+    command += [
+        "--proc",
+        "/proc",
+        "--bind",
+        str(private / "state"),
+        str(STATE),
+        "--tmpfs",
+        str(STATE / "data"),
+    ]
     command += ["--ro-bind", str(private / "shell"), str(Path(SHELL).parent)]
     for path in (CA_BUNDLE, "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf"):
         command.extend(("--ro-bind-try", path, path))
     # Require a working nested sandbox before the agent can contact the provider.
     command += ["--chdir", str(work), "--", tools["bash"], "-p", "-c"]
-    command += ['"$1" -c : </dev/null || exit 125; shift; exec "$@"', "review", SHELL]
     command += [
+        f"""
+        "$1" -c : </dev/null || exit 125
+        shift
+        if [[ -n "${{{CREDENTIAL}:-}}" ]]; then
+            credential="${{{CREDENTIAL}}}"
+            unset {CREDENTIAL}
+            printf '%s\\n' "$credential" |
+                "$1" auth import --standalone >/dev/null 2>&1 || exit 126
+            unset credential
+        fi
+        exec "$@" """,
+        "review",
+        SHELL,
         tools["opencode"],
-        "run",
-        "--standalone",
-        "--format",
-        "json",
-        "--model",
-        MODEL,
     ]
     return command
 
@@ -350,8 +591,7 @@ def review(job: Path) -> None:
         raise ReviewError("OpenCode review must run in the temporary cloned job/work.")
     if sys.platform != "linux":
         raise ReviewError("OpenCode review requires Linux and bubblewrap.")
-    base, model = provider_settings()
-    key = os.environ.get(KEY)
+    model, provider, settings, policies = profile()
     if (job / "review.json").exists():
         raise ReviewError("The OpenCode review job already has a report.")
     prompt = sys.stdin.read()
@@ -366,8 +606,9 @@ def review(job: Path) -> None:
         private = Path(temporary)
         for name in ("home", "config", "data", "cache", "state", "runtime", "tmp"):
             (private / "state" / name).mkdir(mode=0o700, parents=True)
-        (private / "state" / "opencode.json").write_text(
-            json.dumps(config(base, model, key))
+        command = sandbox_command(private, work)
+        credential, secrets = provider_auth(
+            command[-1], provider, settings, model.partition("#")[0].split("/", 1)[1]
         )
         environment = {
             "HOME": str(STATE / "home"),
@@ -382,7 +623,9 @@ def review(job: Path) -> None:
             "SHELL": SHELL,
             "SSL_CERT_FILE": CA_BUNDLE,
             "GIT_OPTIONAL_LOCKS": "0",
-            "OPENCODE_CONFIG": str(STATE / "opencode.json"),
+            "OPENCODE_CONFIG_CONTENT": json.dumps(
+                config(model, provider, settings, policies)
+            ),
             "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
             "OPENCODE_DISABLE_CLAUDE_CODE": "1",
             "OPENCODE_DISABLE_FILEWATCHER": "1",
@@ -391,12 +634,15 @@ def review(job: Path) -> None:
             "OPENCODE_DISABLE_AUTOUPDATE": "1",
             "OPENCODE_PTY_SOCKET_DIR": str(STATE / "runtime"),
         }
-        if key:
-            environment[KEY] = key
-        command = sandbox_command(private, work)
+        if credential:
+            environment[CREDENTIAL] = json.dumps([credential])
         print("OpenCode: starting isolated review.", flush=True)
-        result = run(command, environment, prompt)
-        if key and key in result["summary"]:
+        result = run(
+            [*command, "run", "--standalone", "--format", "json", "--model", model],
+            environment,
+            prompt,
+        )
+        if any(secret in result["summary"] for secret in secrets):
             raise ReviewError(
                 "OpenCode returned a report containing the provider credential."
             )
@@ -420,7 +666,14 @@ if __name__ == "__main__":
         review(Path(sys.argv[1]).resolve())
     except ReviewError as error:
         raise SystemExit(str(error)) from None
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        subprocess.SubprocessError,
+    ):
         raise SystemExit(
             "OpenCode review failed to launch or returned malformed output."
         ) from None

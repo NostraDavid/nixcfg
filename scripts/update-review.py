@@ -253,13 +253,6 @@ def review_wait_seconds() -> int:
     raise SystemExit("NIXCFG_REVIEW_WAIT_SECONDS must be a positive integer")
 
 
-def opencode_configured() -> bool:
-    return all(
-        os.environ.get(name, "").strip()
-        for name in ("NIXCFG_OPENCODE_BASE_URL", "NIXCFG_OPENCODE_MODEL")
-    )
-
-
 def logged_recipe(recipe: str, script: str, *, follow: bool) -> int:
     # The parent upgrade holds the checkout lock and captures every stage's console.
     if recipe in {"update", "pkgs"} and (
@@ -272,11 +265,7 @@ def logged_recipe(recipe: str, script: str, *, follow: bool) -> int:
             os.environ | {"log_dir": str(Path(run_dir) / "pkgs")},
         )
 
-    enabled = (
-        recipe != "upgrade"
-        and os.environ.get("NIXCFG_OPENCODE_REVIEW") != "0"
-        and opencode_configured()
-    )
+    enabled = recipe != "upgrade" and os.environ.get("NIXCFG_OPENCODE_REVIEW") == "1"
     wait = review_wait_seconds() if follow and enabled else None
     status, job, worker = run_logged(
         recipe, script, mode=("prepare" if follow else "review") if enabled else None
@@ -294,10 +283,6 @@ def fix_last_upgrade() -> int:
         if not (saved / "checkout.json").is_file():
             raise SystemExit(
                 "No completed upgrade recorded for this checkout. Run just upgrade first."
-            )
-        if not opencode_configured():
-            raise SystemExit(
-                "Set NIXCFG_OPENCODE_BASE_URL and NIXCFG_OPENCODE_MODEL to review with OpenCode."
             )
         status = json.loads((saved / "checkout.json").read_text())["status"]
         job = Path(tempfile.mkdtemp(prefix="just-fix.", dir="/tmp"))

@@ -11,7 +11,8 @@ trap 'rm -rf "$tmp" "${logs[@]}"' EXIT
 export REAL_JUST
 REAL_JUST=$(command -v just)
 export TRACE="$tmp/trace" PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp/runtime"
-export NIXCFG_OPENCODE_BASE_URL=http://fixture.invalid NIXCFG_OPENCODE_MODEL=fixture NIXCFG_OPENCODE_REVIEW=1
+unset NIXCFG_OPENCODE_BASE_URL NIXCFG_OPENCODE_MODEL NIXCFG_OPENCODE_API_KEY
+export NIXCFG_OPENCODE_REVIEW=1
 mkdir -p "$tmp/bin" "$tmp/runtime" "$tmp/repo/scripts" "$tmp/repo/pkgs/t3code"
 cd "$tmp/repo"
 cp "$repo/Justfile" .
@@ -154,10 +155,7 @@ rg -q '^real[[:space:]]' "$tmp/terminal.log"
 git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/other" HEAD
 if (cd "$tmp/other" && "$REAL_JUST" fix) >"$tmp/terminal.log" 2>&1; then exit 1; fi
 rg -q 'No completed upgrade' "$tmp/terminal.log"
-NIXCFG_OPENCODE_MODEL='' run_recipe fix
-[[ $status != 0 && ! -e "$tmp/opencode-calls" ]]
-rg -q 'NIXCFG_OPENCODE_BASE_URL and NIXCFG_OPENCODE_MODEL' "$tmp/terminal.log"
-run_recipe fix
+NIXCFG_OPENCODE_REVIEW=0 run_recipe fix
 [[ $status == 0 && $(cat pkgs/t3code/default.nix) == fixed ]]
 rg -q '^OpenCode applied:' "$tmp/terminal.log"
 [[ $(cat "$TRACE") == $'sudo -v\nupdate\nok\nt3code' ]]

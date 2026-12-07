@@ -46,33 +46,32 @@ filter. Use `just pkg-update <package>` or `just cachix-push <package>` to
 request a package explicitly.
 
 Run `just fix` after a failed upgrade or to check a successful one for warnings.
-It runs OpenCode non-interactively, streams progress, and prints the result. Set
-`NIXCFG_OPENCODE_BASE_URL` to an approved OpenAI Responses API endpoint
-(including its API base path, typically `/v1`) and `NIXCFG_OPENCODE_MODEL` to
-the endpoint's model ID. If the endpoint requires a key, supply it through
-`NIXCFG_OPENCODE_API_KEY`. This workflow does not use your interactive OpenCode
-profile or sign-in. Set the endpoint only if it is allowed to receive repository
-content and filtered logs.
+It uses the default model and provider from your global OpenCode configuration,
+and reuses the configured API key or active OpenAI sign-in. No separate review
+endpoint, model, or API key is required. Run it only if that provider may
+receive repository content and filtered upgrade logs. For ChatGPT sign-in, the
+reviewer borrows the current access token without copying or rotating its
+refresh token. Reconnect in OpenCode if the sign-in has expired.
 
 A verified fix appears as unstaged changes in your checkout. Inspect the diff
 and run `just upgrade` again when you want to use it. An unresolved issue,
 conflict, or review failure gives `just fix` a nonzero exit status.
 
-When run separately, `just update` and `just pkgs` start a background review
-after the updater exits if the endpoint and model are configured. Use `--follow`
-to see progress or set `NIXCFG_OPENCODE_REVIEW=0` to skip those automatic
-reviews. Both commands return the updater's exit status.
+Set `NIXCFG_OPENCODE_REVIEW=1` to also start reviews after standalone
+`just update` and `just pkgs` runs. Add `--follow` to see review progress. Both
+commands return the updater's exit status.
 
 The reviewer requires Linux and Nix-installed `opencode` and `bwrap` on `PATH`.
-It uses a temporary checkout, and its shell runs without network access or the
-model API key. Without the host Nix daemon, a repair that needs a build the
-reviewer cannot run remains unresolved. Review logs and any proposed `fix.patch`
-are in the private directory printed by the command. Filtering removes common
-credentials and private keys. Automatic edits are limited to the flake, local
-packages, updater scripts and package recipes. Changes outside that scope, or
-fixes that conflict with edits since the run, are kept as a patch for manual
-review. A live review stops after ten minutes without output. Set
-`NIXCFG_REVIEW_WAIT_SECONDS` to change that limit.
+It starts a private OpenCode session in a temporary checkout without the normal
+profile's agents, plugins, and MCP servers. Review shell commands cannot access
+the network or provider credentials. Without the host Nix daemon, a repair that
+needs a build the reviewer cannot run remains unresolved. Review logs and any
+proposed `fix.patch` are in the private directory printed by the command.
+Filtering removes common credentials and private keys. Automatic edits are
+limited to the flake, local packages, updater scripts and package recipes.
+Changes outside that scope, or fixes that conflict with edits since the run, are
+kept as a patch for manual review. A live review stops after ten minutes without
+output. Set `NIXCFG_REVIEW_WAIT_SECONDS` to change that limit.
 
 ### Debian and macOS workstations
 
