@@ -58,6 +58,11 @@ FreeIPA-beheeraccounts; zie [het dashboard](k3s-dashboard.md).
   TLS-autoriteit staan op de aparte ext4-datadisk. Wachtwoorden en privésleutels
   staan niet in Nix. De herstelconfiguratie weigert een lege schijf.
 
+Voor CTB gebruikt Keycloak het bestaande FreeIPA-account via LDAPS. De
+LDAP-koppeling is alleen-lezen en laat alleen `nostradavid` toe. Verander je
+wachtwoord in FreeIPA, niet in Keycloak. Bij aanpassing van de realm-seed moet
+een bestaande realm apart worden bijgewerkt: de startupimport slaat die over.
+
 De NixOS-doelen zijn `.#ctb-data` en `.#ctb-keycloak`. Controleer eerst de
 SSH-hostsleutel en voer `nixos-rebuild dry-activate` uit met `--target-host` en
 `--sudo`. Gebruik daarna `switch` op de bestaande VM. Bouw herstelimages met
