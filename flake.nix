@@ -66,7 +66,7 @@
       flake = false;
     };
     polars-skills = {
-      url = "github:polars-inc/skills/v0.3.1";
+      url = "github:polars-inc/skills/v0.4.1";
       flake = false;
     };
     ponytail-skills = {
