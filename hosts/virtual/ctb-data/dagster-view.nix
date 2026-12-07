@@ -1,8 +1,7 @@
 {lib, ...}: let
   ctb = lib.importJSON ../../../infra/network/ctb.json;
-  revision = "64af64e87779291f883deae254dda1f94a8a1d0d";
-  release = "/opt/ctb/releases/${revision}";
-  packages = "/opt/ctb/dagster-view/${revision}/site-packages";
+  release = "/opt/ctb/releases/${ctb.producerRevision}";
+  packages = "/opt/ctb/dagster-view/${ctb.dagsterWebPackagesRevision}/site-packages";
   root = "/srv/ctb-data/producer";
   dagsterHome = "${root}/var/dagster";
   workspace = "${root}/dagster-runtime/workspace.yaml";

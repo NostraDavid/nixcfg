@@ -15,7 +15,7 @@
   nodes = lib.unique config.services.ctb-data-vm.k3sNodeIPv4;
   nodeSet = "{ ${lib.concatStringsSep ", " nodes} }";
   postgres = config.services.postgresql.finalPackage;
-  release = "/opt/ctb/releases/64af64e87779291f883deae254dda1f94a8a1d0d";
+  release = "/opt/ctb/releases/${ctb.producerRevision}";
   ld = "/run/current-system/sw/share/nix-ld/lib";
   project = "/run/ctb-projection";
 in {

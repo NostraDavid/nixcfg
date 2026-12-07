@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH=/nix/var/nix/profiles/ctb-toolchain/bin:/run/current-system/sw/bin
-release=64af64e87779291f883deae254dda1f94a8a1d0d
-bin=/opt/ctb/releases/$release/dagster-runtime/.venv/bin
 export CTB_PROJECT_ROOT=/srv/ctb-data/producer
 export DAGSTER_HOME=$CTB_PROJECT_ROOT/var/dagster
 export DAGSTER_DISABLE_TELEMETRY=1 CTB_TRACE_EXPORT=0 OTEL_SDK_DISABLED=true
@@ -14,6 +12,10 @@ fail() {
     printf 'ctb-producer: %s\n' "$*" >&2
     exit 1
 }
+
+read -r release </etc/ctb/producer/revision || fail 'producer release pin is missing'
+[[ $release =~ ^[0-9a-f]{40}$ ]] || fail 'producer release pin is invalid'
+bin=/opt/ctb/releases/$release/dagster-runtime/.venv/bin
 uid=$(id -u ctb-producer)
 [[ $(id -u) == "$uid" ]] || fail 'run as ctb-producer'
 mount=/srv/ctb-data
