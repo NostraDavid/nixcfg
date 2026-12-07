@@ -20,6 +20,8 @@
     ctb = lib.importJSON ../../../infra/network/ctb.json;
   in {
     imports = [
+      ./dagster-edge.nix
+      ./dagster-view.nix
       ./nfs.nix
       ./producer.nix
       ./publish.nix

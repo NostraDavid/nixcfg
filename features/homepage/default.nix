@@ -1,9 +1,14 @@
 _: {
-  den.aspects.homepage.nixos = {pkgs, ...}: let
+  den.aspects.homepage.nixos = {
+    config,
+    pkgs,
+    ...
+  }: let
     nextcloudUrl = "https://${(pkgs.lib.importJSON ../../infra/network/nextcloud.json).hostName}";
     woodpeckerUrl = "https://${(pkgs.lib.importJSON ../../infra/network/woodpecker.json).hostName}";
     headlampUrl = "https://${(pkgs.lib.importJSON ../../infra/network/headlamp.json).hostName}/";
-    ctbUrl = "https://${(pkgs.lib.importJSON ../../infra/network/ctb.json).hostName}";
+    ctb = pkgs.lib.importJSON ../../infra/network/ctb.json;
+    ctbUrl = "https://${ctb.hostName}";
     feedWidget = {
       type = "customapi";
       url = "http://127.0.0.1:3002/posts.json";
@@ -375,27 +380,38 @@ _: {
           ];
         }
         {
-          CTB = [
-            {
-              Dashboard = {
-                icon = "/icons/k3s.svg";
-                href = "${ctbUrl}/";
-                description = "Candledashboard voor BTC-EUR en ADA-EUR";
-                siteMonitor = "${ctbUrl}/health/ready";
-                widget = tls "ctb";
+          CTB =
+            [
+              {
+                Dashboard = {
+                  icon = "/icons/k3s.svg";
+                  href = "${ctbUrl}/";
+                  description = "Candledashboard voor BTC-EUR en ADA-EUR";
+                  siteMonitor = "${ctbUrl}/health/ready";
+                  widget = tls "ctb";
+                };
+              }
+            ]
+            ++ pkgs.lib.optional (ctb.dagsterDashboardEnabled or false) {
+              "Dagster · alleen-lezen" = {
+                href = "${ctbUrl}/dagster/";
+                description = "Pipelines, uitvoeringen en logs";
               };
-            }
-          ];
+            };
         }
       ];
     };
 
-    # Node must use the host's filtered public roots and internal CA certificates.
-    systemd.services.homepage-dashboard.environment = {
-      HOSTNAME = "0.0.0.0";
-      NODE_OPTIONS = "--use-openssl-ca";
-      SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-      SSL_CERT_DIR = "${pkgs.emptyDirectory}";
+    systemd.services.homepage-dashboard = {
+      # Homepage caches its service list in the running process.
+      restartTriggers = [config.environment.etc."homepage-dashboard/services.yaml".source];
+      # Node must use the host's filtered public roots and internal CA certificates.
+      environment = {
+        HOSTNAME = "0.0.0.0";
+        NODE_OPTIONS = "--use-openssl-ca";
+        SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+        SSL_CERT_DIR = "${pkgs.emptyDirectory}";
+      };
     };
     security.pki.certificateFiles = [../../hosts/physical/wodan/certs/proxmox.crt];
   };

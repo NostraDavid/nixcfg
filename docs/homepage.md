@@ -17,6 +17,10 @@ FreeIPA, Forgejo, Nextcloud, OpenBao, Home Assistant en het certificatenportaal.
 De actieve diensten krijgen een bereikbaarheidscontrole. Die controle bewijst
 dat de website reageert; zij test geen aanmelding of achterliggende functie.
 
+Onderaan staat **CTB**, met het candledashboard en, indien ingeschakeld,
+[Dagster in alleen-lezenmodus](ctb-dagster.md). Dagster gebruikt de bestaande
+CTB-aanmelding. Homepage vraagt geen beheerdata op voor de Dagster-tegel.
+
 De bovenste widgets tonen CPU, geheugen en uptime van de Homepage-VM, plus de
 datum en tijd in RFC 3339, inclusief seconden en de Amsterdamse UTC-offset. De
 kleine formatter in `features/homepage/rfc3339-clock.js` past alleen de
