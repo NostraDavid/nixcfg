@@ -91,6 +91,8 @@ in {
     homes; true;
   homepage = let
     headlamp = lib.importJSON ../infra/network/headlamp.json;
+    ctb = lib.importJSON ../infra/network/ctb.json;
+    groups = [["Infrastructuur"] ["Diensten"] ["Apps"] ["Beheer"] ["Updates"] ["CTB"]];
     proxy = flake.nixosConfigurations.proxy.config;
     homepage = flake.nixosConfigurations.homepage.config;
     dashboard = homepage.services.homepage-dashboard;
@@ -117,7 +119,13 @@ in {
     assert nitterFeed.serviceConfig.StateDirectory == "homepage-nitter-feed";
     assert nitterFeed.serviceConfig.RestrictAddressFamilies == ["AF_INET" "AF_INET6"];
     assert lib.hasInfix "http://127.0.0.1:3002/posts.json" (builtins.toJSON dashboard.services);
-    assert builtins.map builtins.attrNames dashboard.settings.layout == [["Infrastructuur"] ["Diensten"] ["Apps"] ["Beheer"] ["Updates"]];
+    assert builtins.map builtins.attrNames dashboard.settings.layout == groups;
+    assert builtins.map builtins.attrNames dashboard.services == groups;
+    assert lib.any (tile:
+      (tile.Dashboard.href or null)
+      == "https://${ctb.hostName}/"
+      && (tile.Dashboard.siteMonitor or null) == "https://${ctb.hostName}/health/ready")
+    (lib.last dashboard.services).CTB;
     assert lib.any (group: lib.any (tile: (tile.Woodpecker.href or null) == "https://ci.powerlan.empire/") (group.Diensten or [])) dashboard.services;
     assert lib.any (group:
       lib.any (tile:
