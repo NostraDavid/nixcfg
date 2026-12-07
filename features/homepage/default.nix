@@ -59,6 +59,7 @@ _: {
               columns = 5;
             };
           }
+          {CTB = {};}
         ];
       };
       widgets = [
@@ -248,15 +249,6 @@ _: {
               };
             }
             {
-              CTB = {
-                icon = "/icons/k3s.svg";
-                href = "${ctbUrl}/";
-                description = "Candledashboard voor BTC-EUR en ADA-EUR";
-                siteMonitor = "${ctbUrl}/health/ready";
-                widget = tls "ctb";
-              };
-            }
-            {
               "Huishoudboekje · POC" = {
                 icon = "/icons/k3s.svg";
                 href = "https://huishoudboekje.apps.powerlan.empire/";
@@ -378,6 +370,19 @@ _: {
                       };
                     })
                 ];
+              };
+            }
+          ];
+        }
+        {
+          CTB = [
+            {
+              Dashboard = {
+                icon = "/icons/k3s.svg";
+                href = "${ctbUrl}/";
+                description = "Candledashboard voor BTC-EUR en ADA-EUR";
+                siteMonitor = "${ctbUrl}/health/ready";
+                widget = tls "ctb";
               };
             }
           ];
