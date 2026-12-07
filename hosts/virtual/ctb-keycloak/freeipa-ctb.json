@@ -1,0 +1,70 @@
+{
+  "name": "ctb-freeipa-ldaps",
+  "providerId": "ldap",
+  "providerType": "org.keycloak.storage.UserStorageProvider",
+  "config": {
+    "enabled": [
+      "true"
+    ],
+    "vendor": [
+      "rhds"
+    ],
+    "connectionUrl": [
+      "ldaps://ldap.powerlan.empire:636"
+    ],
+    "useTruststoreSpi": [
+      "ldapsOnly"
+    ],
+    "startTls": [
+      "false"
+    ],
+    "authType": [
+      "none"
+    ],
+    "editMode": [
+      "READ_ONLY"
+    ],
+    "importEnabled": [
+      "false"
+    ],
+    "syncRegistrations": [
+      "false"
+    ],
+    "fullSyncPeriod": [
+      "-1"
+    ],
+    "changedSyncPeriod": [
+      "-1"
+    ],
+    "connectionPooling": [
+      "false"
+    ],
+    "connectionTimeout": [
+      "5000"
+    ],
+    "readTimeout": [
+      "5000"
+    ],
+    "searchScope": [
+      "1"
+    ],
+    "usersDn": [
+      "cn=users,cn=accounts,dc=powerlan,dc=empire"
+    ],
+    "usernameLDAPAttribute": [
+      "uid"
+    ],
+    "rdnLDAPAttribute": [
+      "uid"
+    ],
+    "uuidLDAPAttribute": [
+      "uidNumber"
+    ],
+    "userObjectClasses": [
+      "inetOrgPerson, posixAccount"
+    ],
+    "customUserSearchFilter": [
+      "(&(uid=nostradavid)(uidNumber=616200006))"
+    ]
+  }
+}

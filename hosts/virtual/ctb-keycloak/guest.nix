@@ -23,14 +23,22 @@
     unitConfig.AssertPathIsMountPoint = state;
   };
   realm = lib.importJSON ./ctb-realm.json;
+  ldap = lib.importJSON ./freeipa-ctb.json;
+  federatedRealm =
+    realm
+    // {
+      components.${ldap.providerType} = [(builtins.removeAttrs ldap ["providerType"])];
+    };
   realmFile = assert realm.realm
   == "ctb"
   && realm.sslRequired == "all"
   && !realm.registrationAllowed
   && (realm.users or []) == []
   && (realm.identityProviders or []) == []
-  && noCredentials realm;
-    ./ctb-realm.json;
+  && ldap.config.editMode == ["READ_ONLY"]
+  && ldap.config.importEnabled == ["false"]
+  && noCredentials federatedRealm;
+    pkgs.writeText "ctb-realm.json" (builtins.toJSON federatedRealm);
   noCredentials = value:
     if builtins.isAttrs value
     then
@@ -163,9 +171,11 @@ in {
         createLocally = false;
       };
       plugins = with pkgs.keycloak.plugins; [junixsocket-common junixsocket-native-common];
-      realmFiles = [realmFile];
+      # Enable --import-realm; the startup script installs the generated seed.
+      realmFiles = [./ctb-realm.json];
       settings = {
         hostname = "https://${publicName}";
+        truststore-paths = "${../../../certs/freeipa.crt}";
         hostname-strict = true;
         hostname-backchannel-dynamic = false;
         http-relative-path = "/";
