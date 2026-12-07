@@ -77,6 +77,9 @@ if [[ -z ${lock_command:-} ]]; then
     exit 1
 fi
 
+# Attenuate only this notification; the OS output volume stays unchanged.
+export SAY_PIPER_VOLUME=0.5
+
 # Keep the lock file in place so waiters always lock the same inode.
 if [[ $lock_command == lockf ]]; then
     exec lockf -k "$lock_file" timeout -k 1 30 say piper "biep boep. ${repository:+$repository. }$message"
