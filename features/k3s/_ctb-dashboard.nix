@@ -5,6 +5,7 @@
   ...
 }: let
   ctb = lib.importJSON ../../infra/network/ctb.json;
+  dagsterOperatorSubject = ctb.dagsterOperatorSubject or null;
   namespace = "ctb";
   dashboard = "ctb-dashboard";
   dashboardMetadata = {
@@ -17,6 +18,7 @@
   sql = ctb.dashboardSqlEnabled;
   sqlMount = "/etc/ctb/serving";
   archive = "/var/lib/rancher/k3s/ctb-releases/${ctb.dashboardArchiveSha256}.oci.tar";
+  imageRepository = lib.head (lib.splitString "@" ctb.dashboardImage);
   imageDigest = lib.last (lib.splitString "@" ctb.dashboardImage);
   volumeName = export: "ctb-curated-${lib.toLower export}";
   curatedVolume = volumeName ctb.dashboardLiveExport;
@@ -93,6 +95,13 @@ in {
       test ! -L ${archive}
       printf '%s  %s\n' '${ctb.dashboardArchiveSha256}' '${archive}' | sha256sum -c -
       k3s ctr images import --digests ${archive}
+      if ! has_image; then
+        # Some OCI archives import the manifest under the release tag only.
+        source=$(k3s ctr images ls | awk -v repo='${imageRepository}:' -v digest='${imageDigest}' \
+          'index($1, repo) == 1 && $3 == digest && !found { print $1; found = 1 }')
+        test -n "$source"
+        k3s ctr images tag "$source" '${ctb.dashboardImage}'
+      fi
       has_image
     '';
   };
@@ -183,6 +192,10 @@ in {
                         value = "1";
                       }
                     ]
+                    ++ lib.optional (dagsterOperatorSubject != null) {
+                      name = "CTB_DAGSTER_OPERATOR_SUBJECT";
+                      value = dagsterOperatorSubject;
+                    }
                     ++ lib.optionals sql [
                       {
                         name = "CTB_DASHBOARD_SERVING_DSN_FILE";

@@ -8,13 +8,22 @@
   workspace = "${root}/dagster-runtime/workspace.yaml";
   runtime = "/run/ctb-dagster-view";
   ld = "/run/current-system/sw/share/nix-ld/lib";
+  operator = ctb.dagsterOperatorEnabled or false;
+  mode = lib.optionalString (!operator) "--read-only ";
+  entrypoint =
+    if operator
+    then "${./dagster-view/operator_web.py}"
+    else "${packages}/bin/dagster-webserver";
 in {
   config = lib.mkIf (ctb.dagsterDashboardEnabled or false) {
     systemd.services.ctb-dagster-view = {
-      description = "CTB Dagster read-only UI";
+      description =
+        if operator
+        then "CTB Dagster operator UI"
+        else "CTB Dagster read-only UI";
       wantedBy = ["multi-user.target"];
-      bindsTo = ["srv-ctb\\x2ddata.mount"];
-      after = ["srv-ctb\\x2ddata.mount"];
+      bindsTo = ["srv-ctb\\x2ddata.mount"] ++ lib.optional operator "nftables.service";
+      after = ["srv-ctb\\x2ddata.mount"] ++ lib.optional operator "nftables.service";
       unitConfig = {
         AssertPathIsMountPoint = "/srv/ctb-data";
         AssertPathExists = [
@@ -48,7 +57,7 @@ in {
         WorkingDirectory = root;
         RuntimeDirectory = "ctb-dagster-view";
         RuntimeDirectoryMode = "0700";
-        ExecStart = "${release}/dagster-runtime/.venv/bin/python -PsB ${packages}/bin/dagster-webserver --host 127.0.0.1 --port 3000 --read-only --path-prefix /dagster -w ${workspace}";
+        ExecStart = "${release}/dagster-runtime/.venv/bin/python -PsB ${entrypoint} --host 127.0.0.1 --port 3000 ${mode}--path-prefix /dagster -w ${workspace}";
         Restart = "on-failure";
         RestartSec = "15s";
         TimeoutStopSec = "30s";

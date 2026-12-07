@@ -6,17 +6,53 @@ candledashboard. Met `dagsterDashboardEnabled` komt daar een koppeling naar
 met FreeIPA. Als je nog niet bent aangemeld, open de Dagster-link na de
 aanmelding opnieuw.
 
-De Dagster-interface is alleen-lezen: je kunt runs bekijken, maar geen runs
-starten en geen schedules of sensors wijzigen. De bestaande daemon op VM 117
-blijft de enige ingestieproducent. De webserver heeft geen directe LAN-poort;
-alleen de centrale proxy kan de private HTTPS-backend bereiken.
+Met `dagsterOperatorEnabled` kan de aangewezen operator publieke Bitvavo-jobs
+configureren en starten in **Launchpad**. Zonder die instelling is de interface
+alleen-lezen. De proxy eist voor bediening de afzonderlijke Dagster-toestemming
+van het FreeIPA-account `nostradavid`. Het candledashboard gebruikt die
+toestemming niet. Bij een nieuwe Keycloak-LDAP-provider moet de ingestelde
+`dagsterOperatorSubject` opnieuw worden gecontroleerd.
 
-De proxy controleert iedere Dagster-aanvraag tegen de bestaande CTB-sessie.
-Daarvoor geldt de huidige toelating tot CTB: alleen het bestaande
-FreeIPA-account `nostradavid`. Verruim die toelating niet zonder eerst een
-afzonderlijke Dagster-autorisatieregel in te voeren of deze publicatie uit te
-schakelen. CTB-sessiecookies gaan niet naar Dagster. Houd Keycloak-beheer,
-Prometheus en Jaeger buiten deze route.
+Dagster zet een aanvraag in de bestaande wachtrij. De daemon op VM 117 voert
+maximaal één run tegelijk uit en blijft de enige invoerproducent. De webserver
+kan geen Bitvavo-aanvragen doen en staat niet rechtstreeks op het LAN. De proxy
+controleert ook GraphQL en WebSocket-verbindingen en stuurt geen
+CTB-sessiecookies door. Met operatorbediening aan mogen alleen de lokale proxy
+en root de webserver rechtstreeks bereiken.
+
+## Jobs starten
+
+Open de gewenste job in **Jobs → Launchpad**. Controleer markt, tijdvenster en
+limieten vóór je **Launch Run** kiest. Een jobdefinitie of terugkerende
+productieschedule voeg je toe aan de CTB-code; Launchpad configureert een
+uitvoering van een bestaande job.
+
+| Dataset                           | Job                                                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Markten, assets, servertijd       | `bitvavo_raw_market_catalogue_job`, `bitvavo_raw_asset_catalogue_job`, `bitvavo_raw_server_time_job` |
+| Minuut- en dagcandles             | `bitvavo_intraday_candles_job`, `bitvavo_candles_job`                                                |
+| Tickers: prijs, bied/laat, 24 uur | `bitvavo_ticker_prices_job`, `bitvavo_ticker_book_job`, `bitvavo_ticker_24h_job`                     |
+| Orderboek en MiCA-orderboek       | `bitvavo_order_book_snapshot_job`, `bitvavo_order_book_report_job`                                   |
+| Publieke trades en MiCA-trades    | `bitvavo_trades_job`, `bitvavo_trade_report_job`                                                     |
+
+Gebruik de bijbehorende jobs zonder `raw_` daarna om die drie opgeslagen
+antwoorden te verwerken. Voor candles, tickers en MiCA-rapporten kun je ook de
+`bitvavo_raw_*`-job kiezen om gegevens op te slaan zonder afgeleide verwerking.
+Tickers en orderboeken leveren momentopnamen; de API kan oudere momentopnamen
+niet alsnog ophalen. Bouw historische dekking in begrensde partities op; een vol
+resultaat bewijst niet dat alle trades zijn opgehaald. Handmatige publieke runs
+mogen de 434 markten uit `operator-priority.json` gebruiken; een wildcard voor
+alle markten is alleen toegelaten voor de drie ticker-endpoints. De bestaande
+automatische candle-ingestie blijft beperkt tot BTC-EUR en ADA-EUR. Deze
+bediening geeft geen toegang tot privéaccounts, trading of uitbetalingen.
+Annuleren, runs verwijderen en sensorproeven blijven uit.
+
+De toelating staat los van de UI. Op VM 117 publiceert
+`producer.sh apply-operator-priority` als `ctb-producer` de vastgelegde
+toelating onder het bestaande Raw-slot. Deze opdracht doet geen API-aanvragen en
+start geen runs. Gebruik `producer.sh restore-bootstrap-priority` vóór je de
+bredere toelating verwijdert, een nieuwe marktensnapshot invoert, of een oude
+NixOS-generatie zonder de ruimere toelating activeert.
 
 ## Uitrol en controle
 
@@ -38,8 +74,13 @@ webrelease daarom opnieuw bij een upgrade van Dagster of Python.
    centrale proxy als `/srv/proxy/ctb-dagster-backend-root.crt`. Controleer een
    vertrouwde TLS-verbinding vanaf de proxy en bevestig dat andere hosts de
    backend niet kunnen bereiken.
-3. Activeer de proxy. Controleer anonimiteit op HTML én GraphQL: anonieme
-   clients mogen geen Dagster-inhoud lezen, ook niet via een directe
-   GraphQL-aanvraag. Test vervolgens via een normale CTB-sessie.
-4. Activeer de Homepage-koppeling pas na de proxycontrole. Bij rollback zet je
-   de koppeling en de route uit voordat je de webserver uitzet.
+3. Voor operatorbediening: installeer eerst het Dashboard-image met
+   `/internal/dagster-access` en de bedoelde subject-ID. Activeer dan de
+   strengere proxycontrole terwijl de webserver nog alleen-lezen draait.
+   Controleer anonieme afwijzing en afwijzing voor een CTB-sessie zonder
+   Dagster-rechten. Controleer dat GraphQL-POSTs alleen van dezelfde oorsprong
+   worden toegelaten.
+4. Activeer daarna de operatorwebserver en Homepage. Controleer dat een
+   toegestane run via de wachtrij bij de bestaande daemon terechtkomt. Bij
+   rollback zet je eerst de webserver terug naar alleen-lezen voordat je de
+   strengere proxycontrole terugdraait.
