@@ -6,6 +6,7 @@
   "dashboardSnapshot": "ctb-candles-20261206T225645Z",
   "dashboardLiveExport": "ctb-dashboard-live",
   "dashboardSqlEnabled": false,
+  "dagsterDashboardEnabled": true,
   "dataAddress": "192.168.2.117",
   "dataVolumeUuid": "460d16ce-f963-435d-922a-d0d90031ce93",
   "servingTcpEnabled": false,
