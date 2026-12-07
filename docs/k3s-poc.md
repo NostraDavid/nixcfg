@@ -49,6 +49,9 @@ FreeIPA-beheeraccounts; zie [het dashboard](k3s-dashboard.md).
 
 ## CTB-gasten beheren
 
+Zie [de TimescaleDB-leeslaag](ctb-serving.md) voor de afzonderlijke projectie,
+verificatie en omschakeling van het CTB-dashboard.
+
 - VM 117 (`ctb-data`) beheert de Dagster-producent en exporteert snapshots
   alleen-lezen aan K3s. De Dagster-status en de gegevens staan op de bestaande
   ext4-datadisk. De producent gebruikt een vastgezette CTB-release onder

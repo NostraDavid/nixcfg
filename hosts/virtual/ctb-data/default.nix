@@ -23,6 +23,7 @@
       ./nfs.nix
       ./producer.nix
       ./publish.nix
+      ./serving.nix
     ];
 
     boot = {
