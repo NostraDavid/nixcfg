@@ -11,10 +11,10 @@ chatgpt.overrideAttrs (old: {
     old.passthru
     // {
       sources.x86_64-linux = rec {
-        version = "26.1123.101703";
+        version = "26.1201.41126";
         src = {
           url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_amd64.deb";
-          hash = "sha256-lun+GgfX2Bj7p/0BZFpf+OxKm8cXy3ICjN9YbZj/pzE=";
+          hash = "sha256-02rnMWlplgWDMsKwOWHBnnUuXDMBXUJbgGjCX4dpWqY=";
         };
       };
     };
@@ -119,13 +119,14 @@ chatgpt.overrideAttrs (old: {
 
         # Marketplace materialization edits copied plugin metadata and removes
         # disabled skills. Node's cp preserves immutable Nix-store permissions.
-        helper = re.search(
+        copy_patterns = (
             rb"async function(?: ([\w$]+))?\(e,t\)\{if\([\w$]+\.default\.platform===`darwin`\)\{await ([\w$]+)\(`/usr/bin/ditto`",
-            archive,
+            rb'async function(?: ([\w$]+))?\(e,t\)\{if\("darwin"===[\w$]+\(\)\.platform\)return void await ([\w$]+)\("/usr/bin/ditto"',
+            rb'async function(?: ([\w$]+))?\(e,t\)\{if\("darwin"===[\w$]+\(\)\.platform\)\{let [\w$]+=\(\)=>([\w$]+)\("/usr/bin/ditto",\["--noqtn",e,t\]\);',
         )
-        if helper is None:
-            helper = re.search(rb'async function(?: ([\w$]+))?\(e,t\)\{if\("darwin"===[\w$]+\(\)\.platform\)return void await ([\w$]+)\("/usr/bin/ditto"', archive)
-        assert helper is not None, "marketplace copy helper not found"
+        helpers = [match for pattern in copy_patterns for match in re.finditer(pattern, archive)]
+        assert len(helpers) == 1, "marketplace copy helper changed"
+        helper = helpers[0]
         start = helper.start()
         name, runner = helper.groups()
         if name:
