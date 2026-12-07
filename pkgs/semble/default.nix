@@ -185,12 +185,12 @@
 in
   python.buildPythonApplication rec {
     pname = "semble";
-    version = "0.8.0";
+    version = "0.9.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-/nno4EER+8vlRBXeVSCBm6GqZPky8q3hb+metedt9/E=";
+      hash = "sha256-HpFLCsFwbFbZmYgmPPG4iqSPaCO2UxdhfWf1J8+fIok=";
     };
 
     build-system = with python; [
@@ -205,6 +205,7 @@ in
       numpy
       orjson
       pathspec
+      scipy # model2vec[sparse]
       tree-sitter
       questionary
       tqdm
