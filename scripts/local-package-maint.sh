@@ -518,12 +518,8 @@ main() {
         list_packages
         ;;
     cache-targets)
-        # Wodan builds its own eSpeak variant without the full MBROLA voice bundle.
         nix eval --json ".#lib.cachePackageNames.${system}" | jq -r '.[]' | filter_bulk_packages |
-            awk -v host="${NIXCFG_BULK_HOST:-}" '{
-                if (host == "wodan" && $0 == "espeak-ng") print ".#nixosConfigurations.wodan.pkgs.espeak-ng"
-                else print ".#" $0
-            }'
+            awk '{ print ".#" $0 }'
         ;;
     *)
         usage >&2

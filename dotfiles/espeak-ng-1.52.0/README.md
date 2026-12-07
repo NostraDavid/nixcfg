@@ -1,6 +1,6 @@
 # Uitspraakregels voor say
 
-## eSpeak en MBROLA
+## eSpeak NG
 
 Voeg Nederlandse uitspraakregels toe aan `nl_extra`, bijvoorbeeld:
 

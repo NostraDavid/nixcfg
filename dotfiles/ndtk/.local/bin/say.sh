@@ -10,7 +10,6 @@ Gebruik: say [stem] [tekst ...]
 
 Stemmen:
   espeak-ng              eSpeak NG Nederlands (standaard)
-  espeak-ng-mbrola       eSpeak NG met MBROLA nl2
   piper                  Piper nl_NL-pim-medium
 
 Zonder tekst leest de gekozen stem van stdin.
@@ -29,8 +28,8 @@ espeak-ng | espeak)
     shift
     ;;
 espeak-ng-mbrola | mbrola)
-    engine="espeak-ng-mbrola"
-    shift
+    printf 'say: MBROLA is niet meer beschikbaar. Gebruik say piper of say espeak-ng.\n' >&2
+    exit 2
     ;;
 piper | piper-tts)
     engine="piper-tts"

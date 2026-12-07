@@ -6,7 +6,7 @@
   nix-update-script,
   asyncSupport ? true,
   klattSupport ? true,
-  mbrolaSupport ? true,
+  mbrolaSupport ? false,
   pcaudiolibSupport ? true,
   sonicSupport ? true,
   speechPlayerSupport ? true,

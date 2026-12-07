@@ -6315,13 +6315,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 38,
+      "lines": 31,
       "merge_into": "features/darwin-speech/default.nix",
       "parents": [
         "features/darwin-speech/default.nix"
       ],
       "path": "features/darwin-speech/_home.nix",
-      "sha256": "9f4fa51bd1f84cdd40cb83b8c19be3a7226b6837aa4f9da0b33dbc6e7dc252f5",
+      "sha256": "667f35fa749ebe6bb344be0a1c8ce0f7951b71ca1f900824d16d2e07ec6e01aa",
       "status": "used"
     },
     {
@@ -6584,13 +6584,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 172,
+      "lines": 166,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_dotfiles.nix",
-      "sha256": "c787db507277c6af592a05eb1dc0d98b0839dee8526b415f4db338f59b2d296d",
+      "sha256": "995171d25fb94edea9d4c2d5ba6459d466a46be7481a72658b1e4b29a3528ed4",
       "status": "used"
     },
     {
@@ -8245,7 +8245,7 @@
       "merge_into": null,
       "parents": [],
       "path": "flake.nix",
-      "sha256": "174121f871cc0cd597c1e481bf673d84eef806aa29cfbf9ec0dd03da88852578",
+      "sha256": "f04daeab0ae3c9859003ef72ad0a826fe68bd0c33ca5142c274b4a961df51a31",
       "status": "optional-only"
     },
     {
@@ -8386,11 +8386,11 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 212,
+      "lines": 210,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "5059bcffed963524c802766e0247b73a4eb0c58fb43c22f0d184dc42bbf5e25e",
+      "sha256": "b647f89241116b1fbb1e4974ad182b4ee7695f6567ddb06505daf3387a61c0d6",
       "status": "unobserved"
     },
     {
@@ -8413,11 +8413,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 161,
+      "lines": 158,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "8b4258c3c1e6fde458380fdfccdc8b5e535892769a892f219dd1de14c1c73dd8",
+      "sha256": "9c9d9b21dc92d398bc69d1c51450f58d207a8599f8aa0c6eba92278ed32205b0",
       "status": "used"
     },
     {
@@ -9142,7 +9142,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "dhcpcd",
@@ -9417,7 +9417,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -9658,7 +9658,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -9713,7 +9713,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "exfatprogs",
@@ -9828,7 +9828,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -10198,12 +10198,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -10308,7 +10308,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.8.0"
+          "version": "0.9.0"
         },
         {
           "name": "shadow",
@@ -10579,7 +10579,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -10849,7 +10849,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -11180,7 +11180,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1123.101703"
+          "version": "26.1201.41126"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -11190,7 +11190,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.88"
+          "version": "158.0.8127.107"
         },
         {
           "name": "cloc",
@@ -11205,7 +11205,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.173.0"
+          "version": "0.174.0"
         },
         {
           "name": "colordiff",
@@ -11285,7 +11285,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diff-so-fancy",
@@ -11415,7 +11415,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "evolution",
@@ -11760,7 +11760,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -12820,12 +12820,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openobex",
@@ -13310,7 +13310,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.8.0"
+          "version": "0.9.0"
         },
         {
           "name": "setxkbmap",
@@ -14051,7 +14051,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -14321,7 +14321,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -14512,7 +14512,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -14782,7 +14782,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -15113,7 +15113,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1123.101703"
+          "version": "26.1201.41126"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -15123,7 +15123,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.88"
+          "version": "158.0.8127.107"
         },
         {
           "name": "cloc",
@@ -15138,7 +15138,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.173.0"
+          "version": "0.174.0"
         },
         {
           "name": "colordiff",
@@ -15223,7 +15223,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diff-so-fancy",
@@ -15348,7 +15348,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "evolution",
@@ -15663,7 +15663,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -16623,12 +16623,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openobex",
@@ -17078,7 +17078,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.8.0"
+          "version": "0.9.0"
         },
         {
           "name": "setxkbmap",
@@ -17253,7 +17253,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.13"
+          "version": "0.1.14"
         },
         {
           "name": "taplo",
@@ -17759,7 +17759,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -18034,7 +18034,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -18225,7 +18225,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -18500,7 +18500,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -18791,7 +18791,7 @@
         {
           "name": "dfdu",
           "origin": "home:david",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diff-so-fancy",
@@ -18831,7 +18831,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "fast-resume",
@@ -18921,7 +18921,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -19176,12 +19176,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openssl",
@@ -19196,7 +19196,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.171"
+          "version": "0.3.173"
         },
         {
           "name": "patch",
@@ -19296,7 +19296,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.13"
+          "version": "0.1.14"
         },
         {
           "name": "terminus-font-ttf",
@@ -19527,7 +19527,7 @@
         {
           "name": "dfdu",
           "origin": "home:david",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diff-so-fancy",
@@ -19592,7 +19592,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "fast-resume",
@@ -19677,7 +19677,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -19917,12 +19917,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openssl",
@@ -19937,7 +19937,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.171"
+          "version": "0.3.173"
         },
         {
           "name": "patch",
@@ -20007,7 +20007,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.8.0"
+          "version": "0.9.0"
         },
         {
           "name": "shared-mime-info",
@@ -20223,7 +20223,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -20498,7 +20498,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -20699,7 +20699,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -20979,7 +20979,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -21170,7 +21170,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -21440,7 +21440,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -21751,7 +21751,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1123.101703"
+          "version": "26.1201.41126"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -21761,7 +21761,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "158.0.8127.88"
+          "version": "158.0.8127.107"
         },
         {
           "name": "cloc",
@@ -21776,7 +21776,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.173.0"
+          "version": "0.174.0"
         },
         {
           "name": "codex-desktop-safe",
@@ -21871,7 +21871,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diff-so-fancy",
@@ -22006,12 +22006,12 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "espeak-ng",
           "origin": "system",
-          "version": "1.52.0-unstable-2026-11-19"
+          "version": "1.52.0-unstable-2026-12-06"
         },
         {
           "name": "evolution",
@@ -22361,7 +22361,7 @@
         {
           "name": "herdr-app",
           "origin": "home:david",
-          "version": "0.1.18"
+          "version": "0.1.20"
         },
         {
           "name": "herdr-core",
@@ -23391,12 +23391,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
@@ -23456,7 +23456,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.171"
+          "version": "0.3.173"
         },
         {
           "name": "parallel",
@@ -23856,7 +23856,7 @@
         {
           "name": "semble",
           "origin": "home:david",
-          "version": "0.8.0"
+          "version": "0.9.0"
         },
         {
           "name": "setxkbmap",
@@ -24046,7 +24046,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.13"
+          "version": "0.1.14"
         },
         {
           "name": "taplo",
@@ -24577,7 +24577,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.0"
+          "version": "0.6.1"
         },
         {
           "name": "diffutils",
@@ -24852,7 +24852,7 @@
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.4.4"
+          "version": "2.4.5"
         },
         {
           "name": "openresolv",
