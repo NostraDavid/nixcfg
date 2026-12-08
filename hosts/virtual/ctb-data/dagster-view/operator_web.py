@@ -135,11 +135,11 @@ OPERATOR_PERMISSIONS = {
 PUBLIC_SCHEDULE_JOBS = {
     f"{PUBLIC_SCHEDULE_PREFIX}{name}": job
     for name, job in {
-        "market_catalogue": "bitvavo_raw_market_catalogue_job",
-        "asset_catalogue": "bitvavo_raw_asset_catalogue_job",
-        "ticker_prices": "bitvavo_raw_ticker_prices_job",
-        "ticker_book": "bitvavo_raw_ticker_book_job",
-        "ticker_24h": "bitvavo_raw_ticker_24h_job",
+        "market_catalogue": "bitvavo_scheduled_market_catalogue_job",
+        "asset_catalogue": "bitvavo_scheduled_asset_catalogue_job",
+        "ticker_prices": "bitvavo_ticker_prices_job",
+        "ticker_book": "bitvavo_ticker_book_job",
+        "ticker_24h": "bitvavo_ticker_24h_job",
         "order_book": "bitvavo_raw_order_book_job",
         "order_book_report": "bitvavo_raw_order_book_report_job",
         "trades_sample": "bitvavo_public_trade_capture_job",
