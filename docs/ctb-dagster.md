@@ -1,17 +1,19 @@
 # Dagster via Homepage
 
 De groep **CTB** op <https://home.powerlan.empire/> linkt naar het
-candledashboard. Met `dagsterDashboardEnabled` komt daar een koppeling naar
+CTB-dashboard. Met `dagsterDashboardEnabled` komt daar een koppeling naar
 <https://ctb.apps.powerlan.empire/dagster/> bij. Gebruik dezelfde CTB-aanmelding
 met FreeIPA. Als je nog niet bent aangemeld, open de Dagster-link na de
 aanmelding opnieuw.
 
 Met `dagsterOperatorEnabled` kan de aangewezen operator publieke Bitvavo-jobs
-configureren en starten in **Launchpad**. Zonder die instelling is de interface
-alleen-lezen. De proxy eist voor bediening de afzonderlijke Dagster-toestemming
-van het FreeIPA-account `nostradavid`. Het candledashboard gebruikt die
-toestemming niet. Bij een nieuwe Keycloak-LDAP-provider moet de ingestelde
-`dagsterOperatorSubject` opnieuw worden gecontroleerd.
+configureren en starten in **Launchpad** en de negen goedgekeurde publieke
+schema's aan- en uitzetten onder **Automation → Schedules**. Zonder die
+instelling is de interface alleen-lezen. De proxy eist voor bediening de
+afzonderlijke Dagster-toestemming van het FreeIPA-account `nostradavid`. Het
+CTB-dashboard gebruikt die toestemming niet. Bij een nieuwe
+Keycloak-LDAP-provider moet de ingestelde `dagsterOperatorSubject` opnieuw
+worden gecontroleerd.
 
 Dagster zet een aanvraag in de bestaande wachtrij. De daemon op VM 117 voert
 maximaal één run tegelijk uit en blijft de enige invoerproducent. De webserver
@@ -32,20 +34,30 @@ uitvoering van een bestaande job.
 | Markten, assets, servertijd       | `bitvavo_raw_market_catalogue_job`, `bitvavo_raw_asset_catalogue_job`, `bitvavo_raw_server_time_job` |
 | Minuut- en dagcandles             | `bitvavo_intraday_candles_job`, `bitvavo_candles_job`                                                |
 | Tickers: prijs, bied/laat, 24 uur | `bitvavo_ticker_prices_job`, `bitvavo_ticker_book_job`, `bitvavo_ticker_24h_job`                     |
-| Orderboek en MiCA-orderboek       | `bitvavo_order_book_snapshot_job`, `bitvavo_order_book_report_job`                                   |
+| Orderboek en MiCA-orderboek       | `bitvavo_raw_order_book_job`, `bitvavo_order_book_snapshot_job`, `bitvavo_order_book_report_job`     |
 | Publieke trades en MiCA-trades    | `bitvavo_trades_job`, `bitvavo_trade_report_job`                                                     |
 
 Gebruik de bijbehorende jobs zonder `raw_` daarna om die drie opgeslagen
 antwoorden te verwerken. Voor candles, tickers en MiCA-rapporten kun je ook de
 `bitvavo_raw_*`-job kiezen om gegevens op te slaan zonder afgeleide verwerking.
-Tickers en orderboeken leveren momentopnamen; de API kan oudere momentopnamen
-niet alsnog ophalen. Bouw historische dekking in begrensde partities op; een vol
-resultaat bewijst niet dat alle trades zijn opgehaald. Handmatige publieke runs
-mogen de 434 markten uit `operator-priority.json` gebruiken; een wildcard voor
-alle markten is alleen toegelaten voor de drie ticker-endpoints. De bestaande
-automatische candle-ingestie blijft beperkt tot BTC-EUR en ADA-EUR. Deze
-bediening geeft geen toegang tot privéaccounts, trading of uitbetalingen.
-Annuleren, runs verwijderen en sensorproeven blijven uit.
+Voor tickers en MiCA-rapporten zijn ook de losse `canonical`, `normalized` en
+`curated` verwerkingsjobs beschikbaar. Voer die in volgorde uit om opgeslagen
+Raw te verwerken zonder een nieuwe aanvraag. `bitvavo_public_trade_rebuild_job`
+leest een bestaand capture-checkpoint en doet ook geen Bitvavo-aanvragen. Stel
+in `bitvavo_public_trade_capture_job` onder
+`ops.advance_public_trade_capture.config` naast de markt en UTC-grenzen ook
+`max_downloads: 1` en `max_nodes: 1` in. Een geslaagde run verwerkt hoogstens
+één venster en bewijst geen volledige dekking. Tickers en orderboeken leveren
+momentopnamen; de API kan oudere momentopnamen niet alsnog ophalen. Bouw
+historische dekking in begrensde partities op; een vol resultaat bewijst niet
+dat alle trades zijn opgehaald. Handmatige publieke runs mogen de 434 markten
+uit `operator-priority.json` gebruiken; een wildcard voor alle markten is alleen
+toegelaten voor de drie ticker-endpoints. De bestaande automatische
+candle-ingestie blijft beperkt tot BTC-EUR en ADA-EUR. Deze bediening geeft geen
+toegang tot privéaccounts, trading of uitbetalingen. Annuleren, runs
+verwijderen, sensoren wijzigen en schema's resetten of proefdraaien blijven uit.
+Nieuwe jobdefinities, aangepaste cronregels en bredere marktgroepen gaan via een
+CTB-release; ze zijn geen vrije invoer in de browser.
 
 De toelating staat los van de UI. Op VM 117 publiceert
 `producer.sh apply-operator-priority` als `ctb-producer` de vastgelegde
@@ -115,3 +127,27 @@ Controleer dat elke publicatiereceipt naar dezelfde Raw-capture verwijst en dat
 de afgeleide artefacten op elkaar aansluiten. Een weggelaten prijs wordt bij
 alle markten als ontbrekend bewaard in Canonical; Normalized en Curated bevatten
 alleen de aanwezige exacte prijzen, met `source_null_price` als waarschuwing.
+
+## Terugkerende publieke captures
+
+De producerrelease registreert negen dag- en uurschema's in UTC. De markten- en
+assetscatalogus en de drie marktbrede ticker-captures vormen de eerste groep. De
+BTC-EUR-captures voor orderboeken en trades, inclusief MiCA, vormen twee aparte
+pilotgroepen. Zet deze schema's per stuk aan of uit via **Automation →
+Schedules** of de Dagster-CLI van de producerbeheerder. Controleer per groep de
+eerste tick, Raw-receipt en candleversheid voordat je uitbreidt. Gebruik het
+CTB-runbook `docs/runbooks/bitvavo-recurring-public-captures.md` voor de namen
+en cadans.
+
+De schema's schrijven alleen Raw. Ze slaan een drukke wachtrij, onvoldoende
+API-budget en oude slots over, in plaats van gemiste captures in te halen. De
+bestaande candle-sensor blijft verantwoordelijk voor BTC-EUR en ADA-EUR; `/time`
+blijft een handmatige diagnose. Stop bij een volgende releasewissel eerst ook de
+actieve schema's zodat je de wachtrij veilig kunt laten leeglopen.
+
+De jobs dekken de elf publieke Bitvavo Exchange REST-operaties. Dat betekent
+niet dat alle markten, intervallen of orderboekdieptes automatisch worden
+opgeslagen. De API levert geen oude orderboek- of tickersnapshots. WebSocket-
+streams zijn nog niet aangesloten. Privéreads vereisen een aparte, expliciet
+goedgekeurde koppeling; orders plaatsen of annuleren en opnames zijn geen
+ingestie.

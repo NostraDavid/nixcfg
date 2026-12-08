@@ -53,8 +53,19 @@ def forbidden_sensor() -> dg.SkipReason:
     raise AssertionError("No sensor evaluation from the operator webserver")
 
 
-@dg.schedule(job=bitvavo_raw_ticker_prices_job, cron_schedule="0 0 * * *")
-def forbidden_schedule() -> dg.SkipReason:
+@dg.schedule(job=bitvavo_raw_ticker_prices_job, cron_schedule="0 0 1 1 *")
+def bitvavo_recurring_ticker_prices() -> dg.SkipReason:
+    raise AssertionError("Starting a schedule must not evaluate it")
+
+
+@dg.schedule(job=bitvavo_raw_ticker_prices_job, cron_schedule="0 0 1 1 *")
+def bitvavo_recurring_unlisted() -> dg.SkipReason:
+    raise AssertionError("No schedule evaluation from the operator webserver")
+
+
+@dg.schedule(job=bitvavo_raw_ticker_prices_job, cron_schedule="0 0 1 1 *")
+def bitvavo_recurring_ticker_book() -> dg.SkipReason:
+    # This allowlisted name deliberately points at the wrong public job.
     raise AssertionError("No schedule evaluation from the operator webserver")
 
 
@@ -62,5 +73,9 @@ defs = dg.Definitions(
     assets=[unapproved_asset],
     jobs=[bitvavo_raw_ticker_prices_job, bitvavo_private_balance_capture_job],
     sensors=[forbidden_sensor],
-    schedules=[forbidden_schedule],
+    schedules=[
+        bitvavo_recurring_ticker_prices,
+        bitvavo_recurring_unlisted,
+        bitvavo_recurring_ticker_book,
+    ],
 )
