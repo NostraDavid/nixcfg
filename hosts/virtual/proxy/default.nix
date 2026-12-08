@@ -122,8 +122,22 @@
                   method GET
                   header Sec-Fetch-Mode navigate
                   header Sec-Fetch-Dest document
+                  not header Upgrade *
                 }
-                redir @navigation /login 302
+                handle @navigation {
+                  reverse_proxy 192.168.2.106:8080 {
+                    method GET
+                    rewrite /internal/dagster-login-redirect?
+                    header_up Host ${ctb.hostName}
+                    header_up X-CTB-Return-To {http.request.orig_uri}
+                    header_up -Cookie
+                    header_up -Authorization
+                    header_up -Forwarded
+                    transport http {
+                      response_header_timeout 5s
+                    }
+                  }
+                }
                 header Content-Type "text/html; charset=utf-8"
                 respond `<a href="/login">Aanmelden bij CTB</a>` 401
               }
@@ -199,6 +213,9 @@
               logFormat = lib.mkForce null;
               extraConfig = ''
                 ${acmeTls}
+                # Only the 401 navigation handler can call the login bridge with a return URI.
+                request_header -X-CTB-Return-To
+                respond /internal/dagster-login-redirect 404
                 ${dagsterConfig}reverse_proxy 192.168.2.106:8080
               '';
             };
