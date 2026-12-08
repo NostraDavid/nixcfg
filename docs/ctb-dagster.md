@@ -139,15 +139,39 @@ eerste tick, Raw-receipt en candleversheid voordat je uitbreidt. Gebruik het
 CTB-runbook `docs/runbooks/bitvavo-recurring-public-captures.md` voor de namen
 en cadans.
 
-De schema's schrijven alleen Raw. Ze slaan een drukke wachtrij, onvoldoende
-API-budget en oude slots over, in plaats van gemiste captures in te halen. De
-bestaande candle-sensor blijft verantwoordelijk voor BTC-EUR en ADA-EUR; `/time`
-blijft een handmatige diagnose. Stop bij een volgende releasewissel eerst ook de
-actieve schema's zodat je de wachtrij veilig kunt laten leeglopen.
+De vijf catalogus- en tickerschema's verwerken hun eigen Raw-capture tot Curated
+in dezelfde run. Alleen Raw vraagt Bitvavo anoniem om één snapshot. De
+verwerkingsstappen gebruiken de exacte capture- en artefact-ID's uit die run.
+Een mislukte verwerking geldt niet als een nieuwe publicatie: het dashboard
+houdt de vorige gevalideerde data. De vier pilots verzamelen vooralsnog alleen
+Raw of een checkpoint.
+
+De schema's slaan een drukke wachtrij, onvoldoende API-budget en oude slots
+over, in plaats van gemiste captures in te halen. De bestaande candle-sensor
+blijft verantwoordelijk voor BTC-EUR en ADA-EUR; `/time` blijft een handmatige
+diagnose. Stop bij een releasewissel eerst ook de actieve schema's zodat je de
+wachtrij veilig kunt laten leeglopen. Zet na de wissel alleen de eerder actieve
+schema's terug aan.
+
+Activeer de pilots pas nadat een nieuwe geplande run zijn eigen Curated-receipt
+heeft gepubliceerd en de BTC/ADA-candles vers zijn gebleven. Zet eerst het
+gewone orderboek aan, daarna het MiCA-orderboek, daarna de gewone en
+MiCA-trades. Controleer na iedere eerste tick het exacte venster, de opgeslagen
+Raw-capture en de Curated-readback. De gewone tradepilot schrijft een
+minuutcheckpoint; dat staat los van het UTC-dagcheckpoint dat het dashboard
+leest.
 
 De jobs dekken de elf publieke Bitvavo Exchange REST-operaties. Dat betekent
 niet dat alle markten, intervallen of orderboekdieptes automatisch worden
-opgeslagen. De API levert geen oude orderboek- of tickersnapshots. WebSocket-
-streams zijn nog niet aangesloten. Privéreads vereisen een aparte, expliciet
-goedgekeurde koppeling; orders plaatsen of annuleren en opnames zijn geen
-ingestie.
+opgeslagen. De API levert geen oude orderboek- of tickersnapshots.
+
+De publieke [WebSocket-abonnementen] zijn `ticker`, `ticker24h`, `book`,
+`trades` en `candles`. Ze zijn niet aangesloten; voeg ze apart toe voor live
+updates en reconcileer waar mogelijk met de REST-captures. Privéreads, zoals
+saldi en accountgeschiedenis, vereisen een afzonderlijk goedgekeurde koppeling.
+Volgens de [Bitvavo-rechten] vereisen de reads van eigen orders en trades ook
+handelsrechten. Gebruik die rechten niet als algemene oplossing voor ingestie.
+Orders plaatsen of annuleren en opnames zijn geen ingestie.
+
+[WebSocket-abonnementen]: https://docs.bitvavo.com/docs/websocket-api/
+[Bitvavo-rechten]: https://docs.bitvavo.com/docs/rest-api/introduction/#permissions

@@ -114,6 +114,13 @@ def launch_query(field: str) -> str:
 class OperatorIntegration(unittest.TestCase):
     def test_pinned_public_job_configs(self) -> None:
         policy = runpy.run_path(str(HERE / "operator_web.py"))
+        self.assertEqual(
+            {
+                schedule.name: schedule.job_name
+                for schedule in ctb_defs.get_repository_def().schedule_defs
+            },
+            policy["PUBLIC_SCHEDULE_JOBS"],
+        )
         window = {"start": "2026-12-01T00:00:00Z", "end": "2026-12-01T01:00:00Z"}
         market = {"market": "BTC-EUR"}
         capture_job = "bitvavo_public_trade_capture_job"

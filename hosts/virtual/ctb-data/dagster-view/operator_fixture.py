@@ -39,6 +39,11 @@ def unexpected_execution() -> None:
 
 
 @dg.job
+def bitvavo_ticker_prices_job() -> None:
+    unexpected_execution()
+
+
+@dg.job
 def bitvavo_private_balance_capture_job() -> None:
     unexpected_execution()
 
@@ -53,7 +58,7 @@ def forbidden_sensor() -> dg.SkipReason:
     raise AssertionError("No sensor evaluation from the operator webserver")
 
 
-@dg.schedule(job=bitvavo_raw_ticker_prices_job, cron_schedule="0 0 1 1 *")
+@dg.schedule(job=bitvavo_ticker_prices_job, cron_schedule="0 0 1 1 *")
 def bitvavo_recurring_ticker_prices() -> dg.SkipReason:
     raise AssertionError("Starting a schedule must not evaluate it")
 
