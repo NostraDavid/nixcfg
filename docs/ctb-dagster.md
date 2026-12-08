@@ -3,8 +3,8 @@
 De groep **CTB** op <https://home.powerlan.empire/> linkt naar het
 CTB-dashboard. Met `dagsterDashboardEnabled` komt daar een koppeling naar
 <https://ctb.apps.powerlan.empire/dagster/> bij. Gebruik dezelfde CTB-aanmelding
-met FreeIPA. Als je nog niet bent aangemeld, open de Dagster-link na de
-aanmelding opnieuw.
+met FreeIPA. Als je nog niet bent aangemeld, brengt CTB je na de aanmelding
+terug naar de aangevraagde Dagster-pagina.
 
 Met `dagsterOperatorEnabled` kan de aangewezen operator publieke Bitvavo-jobs
 configureren en starten in **Launchpad** en de negen goedgekeurde publieke
