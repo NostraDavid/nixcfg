@@ -213,6 +213,8 @@ in {
   in
     assert lib.all (home: lib.all (client: home.home.file.".${client}/skills/asd-ste100".source == home.home.file.".agents/skills/asd-ste100".source) clients) homes; true;
   pandacode = assert lib.all (home: builtins.any (p: (p.pname or "") == "pandacode" && p.outPath == flake.packages.${p.system}.pandacode.outPath) home.home.packages) [wodan mimir2 loki]; true;
+
+  impalaShell = assert lib.any (p: (p.pname or "") == "impala-shell" && p.outPath == flake.packages.aarch64-darwin.impala-shell.outPath) loki.home.packages; true;
   fleetGitLfs = let
     systems = builtins.attrValues flake.nixosConfigurations;
     homes = [mimir2 loki linuxWorkstation darwinWorkstation];
