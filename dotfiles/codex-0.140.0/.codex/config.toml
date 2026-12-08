@@ -23,7 +23,7 @@ log_user_prompt = false
 
 [desktop]
 ambient-suggestions-enabled = true
-conversationDetailMode = "STEPS_PROSE"
+conversationDetailMode = "STEPS_COMMANDS"
 keepRemoteControlAwakeWhilePluggedIn = true
 migratedFollowUpQueueToSteer = true
 followUpQueueMode = "queue"
