@@ -21,6 +21,7 @@ from ctb_dagster_runtime.definitions import defs as ctb_defs
 from ctb_dagster_runtime.planning import ADMISSION_TAG
 from ctb_dagster_runtime.run_recovery import OWNER_TAG
 from dagster import DagsterInstance, validate_run_config
+from dagster._core.remote_representation.external import CompoundID
 from dagster._core.storage.tags import GRPC_INFO_TAG
 from dagster._core.workspace.permissions import Permissions
 from websockets.sync.client import connect
@@ -28,6 +29,9 @@ from websockets.sync.client import connect
 HERE = Path(__file__).resolve().parent
 ALLOWED_JOB = "bitvavo_raw_ticker_prices_job"
 PRIVATE_JOB = "bitvavo_private_balance_capture_job"
+ALLOWED_SCHEDULE = "bitvavo_recurring_ticker_prices"
+UNLISTED_SCHEDULE = "bitvavo_recurring_unlisted"
+WRONG_JOB_SCHEDULE = "bitvavo_recurring_ticker_book"
 REPOSITORY = {
     "repositoryName": "__repository__",
     "repositoryLocationName": "ctb-producer",
@@ -112,6 +116,13 @@ class OperatorIntegration(unittest.TestCase):
         policy = runpy.run_path(str(HERE / "operator_web.py"))
         window = {"start": "2026-12-01T00:00:00Z", "end": "2026-12-01T01:00:00Z"}
         market = {"market": "BTC-EUR"}
+        capture_job = "bitvavo_public_trade_capture_job"
+        capture_scope = market | window
+        capture_bounds = {"max_downloads": 1, "max_nodes": 1}
+
+        def capture_config(config: dict[str, object]) -> dict[str, object]:
+            return {"ops": {"advance_public_trade_capture": {"config": config}}}
+
         configs = {
             "bitvavo_candles_job": {"resources": {"candle_store": {"config": window}}},
             "bitvavo_raw_candles_job": {
@@ -121,6 +132,9 @@ class OperatorIntegration(unittest.TestCase):
                 "ops": {"capture_intraday": {"config": {"scopes": [market | window]}}}
             },
             "bitvavo_order_book_snapshot_job": {
+                "resources": {"order_book_store": {"config": market}}
+            },
+            "bitvavo_raw_order_book_job": {
                 "resources": {"order_book_store": {"config": market}}
             },
             "bitvavo_order_book_report_job": {
@@ -133,8 +147,46 @@ class OperatorIntegration(unittest.TestCase):
             "bitvavo_raw_trade_report_job": {
                 "ops": {"bitvavo_raw_trade_report": {"config": market | window}}
             },
+            "bitvavo_public_trade_rebuild_job": {
+                "ops": {"rebuild_public_trade_capture": {"config": market | window}}
+            },
+            capture_job: capture_config(capture_scope | capture_bounds),
             "bitvavo_trades_job": {"resources": {"trade_store": {"config": window}}},
         }
+        offline_jobs = {"bitvavo_public_trade_rebuild_job"}
+        for layer in ("canonical", "normalized", "curated"):
+            for ticker in ("ticker_prices", "ticker_book", "ticker_24h"):
+                offline_jobs.add(f"bitvavo_{layer}_{ticker}_job")
+            op = f"bitvavo_{layer}_trade_report"
+            offline_jobs.add(f"{op}_job")
+            configs[f"{op}_job"] = {"ops": {op: {"config": market | window}}}
+            book_job = f"bitvavo_{layer}_order_book_report_job"
+            offline_jobs.add(book_job)
+            configs[book_job] = configs["bitvavo_raw_order_book_report_job"]
+        self.assertLessEqual(offline_jobs | {capture_job}, policy["PUBLIC_JOBS"])
+        self.assertTrue(
+            policy["allows_run_config"](
+                capture_job,
+                capture_config(
+                    capture_scope | capture_bounds | {"refresh_pending": False}
+                ),
+            )
+        )
+        for invalid_config in (
+            {"max_downloads": 1},
+            {"max_nodes": 1},
+            capture_bounds | {"max_downloads": 2},
+            capture_bounds | {"max_nodes": 2},
+            capture_bounds | {"max_downloads": True},
+            capture_bounds | {"max_nodes": "1"},
+            capture_bounds | {"refresh_pending": True},
+        ):
+            with self.subTest(capture_config=invalid_config):
+                self.assertFalse(
+                    policy["allows_run_config"](
+                        capture_job, capture_config(capture_scope | invalid_config)
+                    )
+                )
         for job_name in sorted(policy["PUBLIC_JOBS"]):
             with self.subTest(job=job_name):
                 config = configs.get(job_name, {})
@@ -146,6 +198,8 @@ class OperatorIntegration(unittest.TestCase):
                 )
                 native_config = validate_run_config(job, config)
                 bitvavo = native_config["resources"].get("bitvavo")
+                if job_name in offline_jobs:
+                    self.assertNotIn("bitvavo", native_config["resources"])
                 if bitvavo:
                     self.assertEqual(
                         bitvavo["config"]["public_request_mode"], "anonymous"
@@ -222,13 +276,18 @@ load_from:
                 },
                 {
                     permission.value: permission
-                    is Permissions.LAUNCH_PIPELINE_EXECUTION
+                    in {
+                        Permissions.LAUNCH_PIPELINE_EXECUTION,
+                        Permissions.START_SCHEDULE,
+                        Permissions.STOP_RUNNING_SCHEDULE,
+                    }
                     for permission in Permissions
                 },
             )
             self.assertEqual(
                 call(port, "{permissions {permission}}", method="GET")[0], 405
             )
+            self.exercise_schedules(port)
             run_id = self.exercise_graphql(port)
 
             daemon_env = dict(env, TMPDIR=str(daemon_tmp))
@@ -237,6 +296,101 @@ load_from:
             ) as daemon:
                 self.assertNotEqual(webserver.pid, daemon.pid)
                 self.verify_handoff(port, run_id, daemon, home, daemon_tmp)
+
+    def exercise_schedules(self, port: int) -> None:
+        lookup = """query Schedule($selector: ScheduleSelector!) {
+          scheduleOrError(scheduleSelector: $selector) {
+            ... on Schedule {scheduleState {id status hasStartPermission hasStopPermission}}
+          }
+        }"""
+        start = """mutation Start($selector: ScheduleSelector!) {
+          alias: startSchedule(scheduleSelector: $selector) {
+            __typename
+            ... on ScheduleStateResult {scheduleState {status}}
+          }
+        }"""
+        stop = """mutation Stop($id: String, $origin: String, $selector: String) {
+          alias: stopRunningSchedule(id: $id, scheduleOriginId: $origin, scheduleSelectorId: $selector) {
+            __typename
+            ... on ScheduleStateResult {scheduleState {status}}
+          }
+        }"""
+        allowed = dict(REPOSITORY, scheduleName=ALLOWED_SCHEDULE)
+
+        def schedule_state(
+            selector: dict[str, str], *, can_control: bool = True
+        ) -> tuple[str, str]:
+            _, result = call(port, lookup, {"selector": selector})
+            state = result["data"]["scheduleOrError"]["scheduleState"]
+            for field in ("hasStartPermission", "hasStopPermission"):
+                self.assertIs(state[field], can_control, (selector, field))
+            return state["id"], state["status"]
+
+        allowed_state_id, status = schedule_state(allowed)
+        self.assertEqual(status, "STOPPED")
+        allowed_id = CompoundID.from_string(allowed_state_id)
+        disallowed_ids = [
+            schedule_state(dict(REPOSITORY, scheduleName=name), can_control=False)[0]
+            for name in (UNLISTED_SCHEDULE, WRONG_JOB_SCHEDULE)
+        ]
+        unlisted_id = CompoundID.from_string(disallowed_ids[0])
+
+        for selector in (
+            dict(allowed, repositoryName="wrong"),
+            dict(allowed, repositoryLocationName="wrong"),
+            dict(allowed, scheduleName=UNLISTED_SCHEDULE),
+            dict(allowed, scheduleName=WRONG_JOB_SCHEDULE),
+        ):
+            with self.subTest(start=selector):
+                _, result = call(port, start, {"selector": selector})
+                self.assertEqual(
+                    result["data"]["alias"]["__typename"], "UnauthorizedError"
+                )
+
+        for stop_variables in (
+            {"id": allowed_state_id},
+            {"origin": allowed_id.remote_origin_id, "selector": allowed_id.selector_id},
+        ):
+            _, result = call(port, start, {"selector": allowed})
+            self.assertEqual(
+                result["data"]["alias"],
+                {
+                    "__typename": "ScheduleStateResult",
+                    "scheduleState": {"status": "RUNNING"},
+                },
+            )
+            for denied_stop in (
+                *({"id": state_id} for state_id in disallowed_ids),
+                {
+                    "origin": allowed_id.remote_origin_id,
+                    "selector": unlisted_id.selector_id,
+                },
+                {
+                    "origin": unlisted_id.remote_origin_id,
+                    "selector": allowed_id.selector_id,
+                },
+                {
+                    "id": CompoundID(
+                        remote_origin_id=allowed_id.remote_origin_id,
+                        selector_id=unlisted_id.selector_id,
+                    ).to_string()
+                },
+            ):
+                with self.subTest(stop=denied_stop):
+                    _, result = call(port, stop, denied_stop)
+                    self.assertEqual(
+                        result["data"]["alias"]["__typename"], "UnauthorizedError"
+                    )
+            self.assertEqual(schedule_state(allowed)[1], "RUNNING")
+            _, result = call(port, stop, stop_variables)
+            self.assertEqual(
+                result["data"]["alias"],
+                {
+                    "__typename": "ScheduleStateResult",
+                    "scheduleState": {"status": "STOPPED"},
+                },
+            )
+            self.assertEqual(schedule_state(allowed)[1], "STOPPED")
 
     def exercise_graphql(self, port: int) -> str:
         selector = dict(REPOSITORY, jobName=ALLOWED_JOB)
@@ -347,7 +501,11 @@ load_from:
             ),
             (
                 'scheduleDryRun(selectorData: {repositoryName: "__repository__",'
-                ' repositoryLocationName: "ctb-producer", scheduleName: "forbidden_schedule"})'
+                f' repositoryLocationName: "ctb-producer", scheduleName: "{ALLOWED_SCHEDULE}"}})'
+            ),
+            (
+                'resetSchedule(scheduleSelector: {repositoryName: "__repository__",'
+                f' repositoryLocationName: "ctb-producer", scheduleName: "{ALLOWED_SCHEDULE}"}})'
             ),
         ):
             with self.subTest(field=field):
@@ -359,12 +517,12 @@ load_from:
 
         _, result = call(
             port,
-            """{
-          scheduleOrError(scheduleSelector: {repositoryName: "__repository__",
-            repositoryLocationName: "ctb-producer", scheduleName: "forbidden_schedule"}) {
+            """query Preview($selector: ScheduleSelector!) {
+          scheduleOrError(scheduleSelector: $selector) {
             ... on Schedule {futureTicks(limit: 1) {results {evaluationResult {__typename}}}}
           }
         }""",
+            {"selector": dict(REPOSITORY, scheduleName=ALLOWED_SCHEDULE)},
         )
         self.assertEqual(
             result["errors"][0]["message"],
