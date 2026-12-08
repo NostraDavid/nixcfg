@@ -86,6 +86,14 @@ zonder bestaande bestanden te overschrijven. Het Dashboard leest via de stabiele
 alleen-lezen export `/ctb-dashboard-live`; nieuwe publicaties herstarten de pod
 niet. De vorige vaste snapshotclaim blijft beschikbaar voor rollback.
 
+Dezelfde export bevat gevalideerde publieke markt- en assetcatalogi, tickers,
+BTC-EUR-orderboeken en MiCA-rapporten. Voor het gewone orderboek bevat hij ook
+de kleine openbare herkomstbewijzen die de reader nodig heeft; geen
+Raw-responsen of upstream Parquet. De aparte `ctb-dashboard-view-state.timer`
+publiceert gevalideerde dekkingsmetadata en maximaal de ingestelde UTC-dag voor
+BTC-EUR trades. Een checkpoint met open vensters is een deelwaarneming, geen
+volledige dag. Het Dashboard schrijft niet naar de producer.
+
 Controleer de laatste succesvolle grens in
 `/srv/ctb-data/snapshots/ctb-dashboard-live/publication.json` op de data-VM en
 lees een bekende candle via het Dashboard. `/health/ready` bewijst alleen dat
