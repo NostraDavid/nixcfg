@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import publish
+from ctb_bitvavo.native_daily import NativeDailyScope, build_native_daily
 from ctb_bitvavo.order_book import OrderBookScope, OrderBookStore
 from ctb_bitvavo.raw import RawStore
 from ctb_bitvavo.rest import BitvavoResponse
@@ -83,6 +84,55 @@ def test_publish_typed_global_ticker_replay_and_collision(tmp_path: Path) -> Non
         exported.write_bytes(b"collision")
         assert publish.extras(root, live, stage, NOW) == {}
         assert exported.read_bytes() == b"collision"
+
+
+def test_native_daily_promotes_only_configured_window_and_market(
+    tmp_path: Path,
+) -> None:
+    root, live, stage = (tmp_path / name for name in ("producer", "live", "stage"))
+    for path in (root, live, stage):
+        path.mkdir()
+    start, end = dt.date(2025, 12, 8), dt.date(2026, 12, 8)
+    config = tmp_path / "cohort.json"
+    config.write_text(
+        json.dumps(
+            {"markets": ["BTC-EUR"], "start": start.isoformat(), "end": end.isoformat()}
+        ),
+        encoding="utf-8",
+    )
+    approved_paths, excluded_paths = [], []
+    for market, stop, paths in (
+        ("BTC-EUR", end, approved_paths),
+        ("BTC-EUR", end - dt.timedelta(days=1), excluded_paths),
+        ("ADA-EUR", end, excluded_paths),
+    ):
+        scope = NativeDailyScope(market=market, start=start, end=stop)
+        capture(
+            root,
+            scope.endpoint,
+            scope.request_params,
+            [[scope.window.start, "1", "3", "0.5", "2", "0.25"]],
+        )
+        publication = build_native_daily(root, scope, run_id="publisher-test")
+        for path in (publication.manifest_path, publication.parquet_path):
+            paths.append(Path(path))
+
+    with patch.object(publish, "fixed_dir", side_effect=create_directories):
+        assert publish.extras(root, live, stage, NOW, config) == {
+            "native-daily-candles": 1
+        }
+        assert publish.extras(root, live, stage, NOW, config) == {
+            "native-daily-candles": 0
+        }
+    for path in approved_paths:
+        assert (live / publish.target_path(path)).read_bytes() == (
+            root / path
+        ).read_bytes()
+    assert not any(
+        (live / publish.target_path(path)).exists() for path in excluded_paths
+    )
+    assert not (live / "raw").exists()
+    assert not (live / "publication.json").exists()
 
 
 def test_typed_readback_rejects_resealed_invalid_parquet(tmp_path: Path) -> None:

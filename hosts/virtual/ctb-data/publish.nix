@@ -17,7 +17,7 @@ in
         };
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${release}/dagster-runtime/.venv/bin/python -IB ${source}/publish.py --uuid ${ctb.dataVolumeUuid} --seed ${ctb.dashboardSnapshot}";
+          ExecStart = "${release}/dagster-runtime/.venv/bin/python -IB ${source}/publish.py --uuid ${ctb.dataVolumeUuid} --seed ${ctb.dashboardSnapshot} --native-daily-config ${./native-daily-pilot.json}";
           TimeoutStartSec = "150s";
           UMask = "0077";
           ProtectSystem = "strict";

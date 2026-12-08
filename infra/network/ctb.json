@@ -1,10 +1,10 @@
 {
   "hostName": "ctb.apps.powerlan.empire",
   "previewHostName": "ctb-preview.apps.powerlan.empire",
-  "producerRevision": "34a2e68994b95b1627b533f6d237e51dda7e51ae",
+  "producerRevision": "9919072da7c5d35edc80b5d9ed76f3647f31bd8f",
   "dagsterWebPackagesRevision": "64af64e87779291f883deae254dda1f94a8a1d0d",
-  "dashboardImage": "forgejo.powerlan.empire/nostradavid/ctb-dashboard@sha256:4382336be47fe24648ac783fc2da22529f7b1514793f8ab472b6815e42401728",
-  "dashboardArchiveSha256": "5cddb688da52adf9368db47b3d579910c10b4f513793acca13444e463ae59173",
+  "dashboardImage": "forgejo.powerlan.empire/nostradavid/ctb-dashboard@sha256:42f8961a0ddcd9862a792863460746cd3804d5f2806bce8046518ca6d0272b41",
+  "dashboardArchiveSha256": "6db1346e65dbb4f1370e1195cbb949ffae2ffd88a65a814b83221d56c9ded72c",
   "dashboardSnapshot": "ctb-candles-20261206T225645Z",
   "dashboardLiveExport": "ctb-dashboard-live",
   "dashboardPublicTradeDay": "2026-12-06",

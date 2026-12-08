@@ -94,6 +94,14 @@ publiceert gevalideerde dekkingsmetadata en maximaal de ingestelde UTC-dag voor
 BTC-EUR trades. Een checkpoint met open vensters is een deelwaarneming, geen
 volledige dag. Het Dashboard schrijft niet naar de producer.
 
+De
+[directe Bitvavo-dagcandles](https://ctb.apps.powerlan.empire/native-daily-candles)
+blijven gescheiden van dagcandles uit minuten. De Dagster-job publiceert ze via
+dezelfde alleen-lezen export. `hosts/virtual/ctb-data/native-daily-pilot.json`
+bepaalt welke markten en welk afgesloten UTC-venster de uitgever mag doorlaten.
+De eerste groep bevat BTC-EUR, ADA-EUR, DOGE-EUR en SHIB-EUR. Controleer bron en
+dashboard per groep voordat je de volgende groep toevoegt.
+
 Controleer de laatste succesvolle grens in
 `/srv/ctb-data/snapshots/ctb-dashboard-live/publication.json` op de data-VM en
 lees een bekende candle via het Dashboard. `/health/ready` bewijst alleen dat

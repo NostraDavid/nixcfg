@@ -13,6 +13,7 @@ import stat
 import tempfile
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 
 from ctb_bitvavo.asset_catalogue import (
@@ -20,6 +21,7 @@ from ctb_bitvavo.asset_catalogue import (
     read_asset_catalogue_layer_artifact,
 )
 from ctb_bitvavo.curated import CuratedArtifact
+from ctb_bitvavo.data_contracts import current_contract
 from ctb_bitvavo.market_catalogue import (
     CuratedMarketCatalogueManifest,
     read_market_catalogue_layer_artifact,
@@ -29,6 +31,11 @@ from ctb_bitvavo.minute_candles import (
     MinuteCandleQuery,
     MinuteOutcome,
     read_minute_candles,
+)
+from ctb_bitvavo.native_daily import (
+    NativeDailyManifest,
+    NativeDailyScope,
+    read_native_daily_artifact,
 )
 from ctb_bitvavo.order_book import (
     OrderBookArtifact,
@@ -274,9 +281,43 @@ class PublicScope:
         | OrderBookArtifact
         | CuratedOrderBookReportArtifact
         | CuratedTradeReportArtifact
+        | NativeDailyManifest
     ]
     contract_id: str
     readback: Callable[[Path, Path], object]
+
+
+def native_daily_public_scopes(config: Path) -> list[tuple[PublicScope, ...]]:
+    data = json_loads(config.read_bytes())
+    require(
+        isinstance(data, dict) and data.keys() == {"markets", "start", "end"},
+        "Invalid native daily publication config",
+    )
+    markets = data["markets"]
+    require(
+        isinstance(markets, list)
+        and 1 <= len(markets) <= 434
+        and all(isinstance(market, str) for market in markets)
+        and len(set(markets)) == len(markets),
+        "Invalid native daily market cohort",
+    )
+    contract, _ = current_contract("native_daily_candles")
+    scopes = []
+    for market in markets:
+        window = NativeDailyScope.model_validate_json(
+            json.dumps({"market": market, "start": data["start"], "end": data["end"]})
+        )
+        scopes.append(
+            (
+                PublicScope(
+                    PUBLIC / "native-daily-candles" / market / window.key,
+                    NativeDailyManifest,
+                    str(contract.id),
+                    read_native_daily_artifact,
+                ),
+            )
+        )
+    return scopes
 
 
 def public_scopes(now: dt.datetime) -> Iterator[tuple[PublicScope, ...]]:
@@ -591,7 +632,13 @@ def trim_public_view(
         sync_dir(source.parent)
 
 
-def extras(root: Path, live: Path, stage: Path, now: dt.datetime) -> dict[str, int]:
+def extras(
+    root: Path,
+    live: Path,
+    stage: Path,
+    now: dt.datetime,
+    native_daily_config: Path | None = None,
+) -> dict[str, int]:
     """Publish each available allowed scope independently of the candle watermark."""
     completed = {}
     for layer in ("canonical", "normalized", "provenance/raw-discovery"):
@@ -601,7 +648,13 @@ def extras(root: Path, live: Path, stage: Path, now: dt.datetime) -> dict[str, i
             print(
                 f"Deferred public {layer} directory: {type(error).__name__}", flush=True
             )
-    for scopes in public_scopes(now):
+    native = []
+    if native_daily_config is not None:
+        try:
+            native = native_daily_public_scopes(native_daily_config)
+        except (OSError, ValueError) as error:
+            print(f"Deferred native daily config: {type(error).__name__}", flush=True)
+    for scopes in chain(public_scopes(now), native):
         dataset = scopes[0].directory.relative_to(PUBLIC).parts[0]
         try:
             selected = select_public(root, scopes)
@@ -758,7 +811,7 @@ def publish_candles(root: Path, live: Path, stage: Path, now: dt.datetime) -> No
     print(json.dumps(report, sort_keys=True))
 
 
-def publish(uuid: str, seed: str) -> None:
+def publish(uuid: str, seed: str, native_daily_config: Path | None = None) -> None:
     require(os.geteuid() == 0, "The publication service must run as root")
     require(DATA.resolve(strict=True) == DATA, "Invalid data mount path")
     verify_mount(uuid)
@@ -809,7 +862,7 @@ def publish(uuid: str, seed: str) -> None:
                 )
             now = dt.datetime.now(dt.UTC)
             publish_candles(root, live, stage, now)
-            public = extras(root, live, stage, now)
+            public = extras(root, live, stage, now, native_daily_config)
             if any(public.values()):
                 print(json.dumps({"public_new_artifacts": public}, sort_keys=True))
 
@@ -818,10 +871,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--uuid", required=True)
     parser.add_argument("--seed", required=True)
+    parser.add_argument("--native-daily-config", type=Path)
     args = parser.parse_args()
     require(
         re.fullmatch(r"[a-f0-9-]{36}", args.uuid)
         and re.fullmatch(r"ctb-candles-[0-9]{8}T[0-9]{6}Z", args.seed),
         "Invalid site settings",
     )
-    publish(args.uuid, args.seed)
+    publish(args.uuid, args.seed, args.native_daily_config)

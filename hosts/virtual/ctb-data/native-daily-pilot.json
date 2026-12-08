@@ -1,0 +1,10 @@
+{
+  "markets": [
+    "BTC-EUR",
+    "ADA-EUR",
+    "DOGE-EUR",
+    "SHIB-EUR"
+  ],
+  "start": "2025-12-08",
+  "end": "2026-12-08"
+}
