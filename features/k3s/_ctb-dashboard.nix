@@ -258,6 +258,18 @@ in {
                         mountPath = "/tmp";
                       }
                     ]
+                    ++ lib.mapAttrsToList (subPath: path: {
+                      name = "curated";
+                      inherit subPath;
+                      mountPath = "/var/lib/ctb/var/${path}";
+                      readOnly = true;
+                    }) {
+                      canonical = "data/canonical";
+                      normalized = "data/normalized";
+                      "provenance/raw-discovery" = "provenance/raw-discovery";
+                      status = "status";
+                      trade-state = "ingestion/bitvavo/trades";
+                    }
                     ++ lib.optional sql {
                       name = "serving-tls";
                       mountPath = sqlMount;
