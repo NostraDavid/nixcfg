@@ -21,8 +21,8 @@ cat >"$stubs/say" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ ${1:-} == piper && $# == 2 ]]
-[[ ${SAY_PIPER_VOLUME:-} == 0.25 ]] || {
-    printf 'Expected notification volume 0.25, got %s\n' "${SAY_PIPER_VOLUME-<unset>}" >&2
+[[ ${SAY_PIPER_VOLUME:-} == 0.4 ]] || {
+    printf 'Expected notification volume 0.4, got %s\n' "${SAY_PIPER_VOLUME-<unset>}" >&2
     exit 1
 }
 label=${2##* }
@@ -62,4 +62,4 @@ AGENT_NOTIFY_MUTE=1 "$notify" 'done' muted
 [[ $(wc -l <"$events/events" | tr -d '[:space:]') == 4 ]]
 [[ $(wc -l <"$XDG_STATE_HOME/audio-notify/notifications.log" | tr -d '[:space:]') == 3 ]]
 
-printf 'Audio notifications queue playback at volume 0.25 and preserve mute behavior.\n'
+printf 'Audio notifications queue playback at volume 0.4 and preserve mute behavior.\n'
