@@ -39,7 +39,10 @@ for (const agent of Object.values(source.agents)) {
     assert.ok(!("prompt" in agent) && !("permission" in agent), "Use native v2 agent fields");
 }
 assert.equal(config.update, "disable");
-assert.equal(config.default_agent, "codex");
+assert.equal(config.default_agent, "master");
+assert.deepEqual(Object.keys(config.agents).sort(), ["master", "slave"]);
+assert.equal(config.agents.master.mode, "primary");
+assert.equal(config.agents.slave.mode, "subagent");
 assert.equal(config.experimental.subagent_depth, 1);
 assert.deepEqual(config.plugins ?? [], []);
 assert.deepEqual(config.skills, ["~/.codex/skills", "~/.codex/skills/.system", "~/.codex/plugins/cache"]);
@@ -55,9 +58,12 @@ for (const [action, resource, effect] of [
 ]) {
     assert.ok(config.permissions.some(rule => rule.action === action && rule.resource === resource && rule.effect === effect));
 }
-assert.deepEqual(config.agents.codex.permissions, [
+assert.deepEqual(config.agents.master.permissions, [
     { action: "subagent", resource: "*", effect: "deny" },
-    { action: "subagent", resource: "opencode-worker", effect: "allow" },
+    { action: "subagent", resource: "slave", effect: "allow" },
+]);
+assert.deepEqual(config.agents.slave.permissions, [
+    { action: "subagent", resource: "*", effect: "deny" },
 ]);
 const provider = "tensorx";
 assert.deepEqual(Object.keys(config.providers).sort(), ["openai", provider]);
@@ -68,20 +74,22 @@ assert.equal(source.model, "openai/gpt-6.2-sol");
 assert.equal(config.model.providerID, "openai");
 assert.equal(config.model.model, "gpt-6.2-sol");
 assert.ok(!("variant" in config.model), "The v2 root model does not retain a variant");
-assert.deepEqual(config.agents.codex.model, {
+assert.deepEqual(config.agents.master.model, {
     providerID: "openai",
     model: "gpt-6.2-sol",
     variant: "xhigh",
 });
-assert.equal(config.agents["opencode-worker"].model.providerID, "openai");
+assert.deepEqual(config.agents.slave.model, {
+    providerID: "openai",
+    model: "gpt-6.2-sol",
+    variant: "medium",
+});
 assert.deepEqual(config.policies.filter(rule => rule.action === "provider.use"), [
     { action: "provider.use", resource: "*", effect: "deny" },
     { action: "provider.use", resource: provider, effect: "allow" },
     { action: "provider.use", resource: "openai", effect: "allow" },
 ]);
 assert.equal(config.providers.tensorx.package, "aisdk:@ai-sdk/openai-compatible");
-assert.equal(config.agents["opencode-worker"].model.model, "gpt-6.2-sol");
-assert.equal(config.agents["opencode-worker"].model.variant, "medium");
 assert.deepEqual(Object.keys(config.providers.tensorx.models).sort(), [
     "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-flash-next", "z-ai/glm-5.3-flash",
 ]);
