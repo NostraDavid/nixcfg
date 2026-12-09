@@ -36,7 +36,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     hex = {
-      url = "github:anomalyco/hex/v3.5.2";
+      url = "github:anomalyco/hex/v3.6.1";
       # Hex's Oxc dependencies require Rust 1.97 or newer.
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.home-manager.follows = "home-manager";
