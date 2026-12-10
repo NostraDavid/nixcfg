@@ -13,15 +13,15 @@
   assets = {
     x86_64-linux = {
       target = "linux-x86_64";
-      hash = "sha256-1Supe3KzGeBFe8z5dInL6ltjb9v7+OUHMvt9F8K80tQ=";
+      hash = "sha256-vNUFWyMJJozdnn+ktt36Pjq8XG/7Ez3L5hzqRKSlHTU=";
     };
     aarch64-linux = {
       target = "linux-aarch64";
-      hash = "sha256-3tJ61/weI5MqTblR9Ctrj3kZvVdHf+PL3IovaZIqb/Q=";
+      hash = "sha256-z19gdynL0qZxQs7q37CAbO8HxzZ+TofcOADlPvuLv6I=";
     };
     aarch64-darwin = {
       target = "macos-aarch64";
-      hash = "sha256-G2dN7LG9S3VfntuUYwbqHqLly4WU/+zB/p8bhAc+fPs=";
+      hash = "sha256-BZIRwVA2xcca5cjda39ijHh9YM/R0YkxT1DIjWojRdw=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system};
@@ -37,7 +37,7 @@
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "herdr-app";
-    version = "0.1.20";
+    version = "0.1.21";
     src = fetchurl {
       url = "https://releases.herdr.dev/app/${finalAttrs.version}/herdr-app-${asset.target}.tar.gz";
       inherit (asset) hash;
