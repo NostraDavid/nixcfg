@@ -110,6 +110,42 @@ class AgentInstructions(unittest.TestCase):
     def test_catalog_names_are_unique(self) -> None:
         self.assertEqual(len(self.names), len(set(self.names)))
 
+    def test_anthropic_skills_require_explicit_invocation(self) -> None:
+        names = [
+            alias
+            for alias in self.catalog["aliases"].values()
+            if alias.startswith("anthropic-")
+        ]
+        self.assertIn("anthropic-pdf", names)
+        for alias in names:
+            with self.subTest(skill=alias):
+                root = Path(self.links[f".codex/skills/{alias}"])
+                frontmatter = (root / "SKILL.md").read_text().split("---", 2)[1]
+                self.assertIs(
+                    yaml.safe_load(frontmatter)["disable-model-invocation"], True
+                )
+                self.assertTrue((root / "LICENSE.txt").is_file())
+                self.assertTrue((root / "THIRD_PARTY_NOTICES.md").is_file())
+
+    def test_openai_imports_require_explicit_invocation(self) -> None:
+        for alias in (
+            "openai-build-chatgpt-app",
+            "openai-cli-creator",
+            "openai-define-goal",
+            "openai-supabase-postgres-best-practices",
+        ):
+            with self.subTest(skill=alias):
+                root = Path(self.links[f".codex/skills/{alias}"])
+                frontmatter = (root / "SKILL.md").read_text().split("---", 2)[1]
+                self.assertIs(
+                    yaml.safe_load(frontmatter)["disable-model-invocation"], True
+                )
+                ui = yaml.safe_load((root / "agents/openai.yaml").read_text())
+                self.assertIs(ui["policy"]["allow_implicit_invocation"], False)
+                self.assertTrue((root / "LICENSE.txt").is_file())
+                for manifest in (".codex-plugin", ".mcp.json", "hooks.json"):
+                    self.assertFalse((root / manifest).exists())
+
     def test_aliases_are_short_unique_and_installed(self) -> None:
         aliases = self.catalog["aliases"]
         self.assertEqual(len(aliases), len(set(aliases.values())))
