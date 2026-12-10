@@ -27,6 +27,12 @@
   coverageFailures = builtins.filter (entry: !entry.assertion) coverage;
   failures = lib.concatMap (config: builtins.filter (entry: !entry.assertion) config.assertions) configs;
 in {
+  cmux = let
+    installed = packages: lib.any (p: (p.pname or "") == "cmux-tui") packages;
+  in
+    assert lib.all (system: installed system.config.environment.systemPackages) (builtins.attrValues flake.nixosConfigurations);
+    assert installed flake.homeConfigurations.mimir2.config.home.packages;
+    assert installed flake.darwinConfigurations.loki.config.home-manager.users.david.home.packages; true;
   diskUsageTools = let
     installed = packages:
       lib.all (name: lib.any (package: (package.pname or "") == name) packages) ["dfdu" "duls"];

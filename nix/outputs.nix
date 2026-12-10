@@ -13,7 +13,7 @@ in {
   flake = {
     overlays.default = packageSets.overlay-local;
     packages.aarch64-darwin = {
-      inherit (pkgsFor "aarch64-darwin") asd-ste100-skill dfdu duls impala-shell opencode-v2-desktop pandacode t3code uv video-explainer;
+      inherit (pkgsFor "aarch64-darwin") asd-ste100-skill cmux-tui dfdu duls impala-shell opencode-v2-desktop pandacode t3code uv video-explainer;
     };
   };
   perSystem = {system, ...}: let

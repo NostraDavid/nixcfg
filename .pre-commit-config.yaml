@@ -145,7 +145,7 @@ repos:
         name: check package release updaters
         entry: bash scripts/test-release-updaters.sh
         language: system
-        files: '^(scripts/(update-opencode-v2(-desktop)?|update-databricks-agent-skills|test-release-updaters)\.sh|pkgs/opencode-v2-desktop/default\.nix)$'
+        files: '^(scripts/(update-cmux-tui|update-opencode-v2(-desktop)?|update-databricks-agent-skills|test-release-updaters)\.sh|pkgs/(cmux-tui|opencode-v2-desktop)/default\.nix)$'
         types: []
         pass_filenames: false
 
