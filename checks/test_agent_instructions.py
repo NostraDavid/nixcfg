@@ -146,6 +146,16 @@ class AgentInstructions(unittest.TestCase):
                 for manifest in (".codex-plugin", ".mcp.json", "hooks.json"):
                     self.assertFalse((root / manifest).exists())
 
+    def test_drawio_requires_explicit_invocation_without_tool_grants(self) -> None:
+        root = Path(self.links[".codex/skills/drawio-skill"])
+        metadata = yaml.safe_load((root / "SKILL.md").read_text().split("---", 2)[1])
+        self.assertIs(metadata["disable-model-invocation"], True)
+        self.assertNotIn("allowed-tools", metadata)
+        self.assertNotIn("openclaw", metadata.get("metadata", {}))
+        ui = yaml.safe_load((root / "agents/openai.yaml").read_text())
+        self.assertIs(ui["policy"]["allow_implicit_invocation"], False)
+        self.assertTrue((root / "data/LICENSE-APACHE-2.0.txt").is_file())
+
     def test_aliases_are_short_unique_and_installed(self) -> None:
         aliases = self.catalog["aliases"]
         self.assertEqual(len(aliases), len(set(aliases.values())))
