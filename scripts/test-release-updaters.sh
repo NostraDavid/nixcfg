@@ -30,7 +30,7 @@ for package in ponytail-skills ponytail-codex; do
 done
 cp "${repo_root}/flake.nix" "${TEST_REPO}/flake.nix"
 cp "${repo_root}/pkgs/semble/default.nix" "${TEST_REPO}/pkgs/semble/"
-for package in ctx vscode; do
+for package in cmux-tui ctx vscode; do
     mkdir -p "$TEST_REPO/pkgs/$package"
     cp "$repo_root/pkgs/$package/default.nix" "$TEST_REPO/pkgs/$package/"
     cp "$repo_root/scripts/update-$package.sh" "$TEST_REPO/scripts/"
@@ -49,7 +49,18 @@ fi
 EOF
 cat >"${test_root}/bin/curl" <<'EOF'
 #!/usr/bin/env bash
-if [[ "$*" == *opencode.ai/update/api/latest/cli/npm* ]]; then
+if [[ "${*: -1}" == https://files.cmux.com/cmux-tui/latest/manifest.json ]]; then
+    printf '{"commit":"%s","builtAt":"%s","binaries":{' \
+        "${TEST_CMUX_REV:-0123456789012345678901234567890123456789}" \
+        "${TEST_CMUX_BUILT_AT:-2026-10-19T18:02:07.125-07:00}"
+    printf '"cmux-tui-x86_64-unknown-linux-musl":"%064d",' 0
+    printf '"cmux-tui-aarch64-unknown-linux-musl":"%064d",' 1
+    printf '"cmux-tui-x86_64-apple-darwin":"%064d"' 2
+    if [[ ${TEST_CMUX_MISSING_ASSET:-0} == 0 ]]; then
+        printf ',"cmux-tui-aarch64-apple-darwin":"%s"' "${TEST_CMUX_HASH:-$(printf '%064d' 3)}"
+    fi
+    printf '}}\n'
+elif [[ "$*" == *opencode.ai/update/api/latest/cli/npm* ]]; then
     printf '{"version":"%s","metadata":{"package":"@opencode/cli"}}\n' "${TEST_OPENCODE_RELEASE:-2.1.0}"
 elif [[ "$*" == *registry.npmjs.org/@opencode%2fcli-* ]]; then
     target="${@: -1}"
@@ -123,7 +134,13 @@ if [[ "$1" == store ]]; then
     fi
     printf '{"hash":"sha256-%s"}\n' "$hash"
 elif [[ "$1" == hash ]]; then
-    printf 'sha256-TESTHASH\n'
+    if [[ ${TEST_CMUX:-0} == 1 ]]; then
+        [[ "$*" == "hash convert --hash-algo sha256 --to sri "* && "${*: -1}" =~ ^0{63}([0-3])$ ]] || exit 1
+        endings=(A E I M)
+        printf 'sha256-%42s%s=\n' '' "${endings[${BASH_REMATCH[1]}]}" | tr ' ' A
+    else
+        printf 'sha256-TESTHASH\n'
+    fi
 elif [[ "$1" == flake ]]; then
     echo 'updated input' >>"${TEST_REPO}/flake.lock"
     exit "${TEST_FLAKE_FAILURE:-0}"
@@ -146,6 +163,57 @@ test ! -e "${TEST_REPO}/builds.log"
 cmp "${repo_root}/pkgs/opencode-v2/default.nix" "${TEST_REPO}/pkgs/opencode-v2/default.nix"
 cmp "${repo_root}/pkgs/opencode-v2-desktop/default.nix" "${TEST_REPO}/pkgs/opencode-v2-desktop/default.nix"
 test ! -e "${TEST_REPO}/builds.log"
+
+cmux="${TEST_REPO}/pkgs/cmux-tui/default.nix"
+export TEST_CMUX=1
+printf '# existing cmux-tui changes\n' >>"$cmux"
+cp "$cmux" "${test_root}/cmux-tui.before"
+for failure in commit date calendar asset digest build; do
+    case "$failure" in
+    commit) fail_env=TEST_CMUX_REV=bad ;;
+    date) fail_env=TEST_CMUX_BUILT_AT=today ;;
+    calendar) fail_env=TEST_CMUX_BUILT_AT=2026-02-31T12:00:00Z ;;
+    asset) fail_env=TEST_CMUX_MISSING_ASSET=1 ;;
+    digest) fail_env=TEST_CMUX_HASH=invalid ;;
+    build) fail_env=TEST_BUILD_FAILURE=1 ;;
+    esac
+    if env "$fail_env" "${TEST_REPO}/scripts/update-cmux-tui.sh" >"${test_root}/cmux-tui.log" 2>&1; then
+        echo "Expected cmux-tui $failure failure" >&2
+        exit 1
+    fi
+    cmp "${test_root}/cmux-tui.before" "$cmux"
+    if [[ "$failure" != build ]]; then
+        test ! -e "${TEST_REPO}/builds.log"
+    elif [[ ! -e "${TEST_REPO}/builds.log" ]]; then
+        cat "${test_root}/cmux-tui.log" >&2
+        echo 'Expected cmux-tui to attempt the build' >&2
+        exit 1
+    fi
+done
+cmux_build='build .#cmux-tui --no-link'
+cmp <(printf '%s\n' "$cmux_build") "${TEST_REPO}/builds.log"
+"${TEST_REPO}/scripts/update-cmux-tui.sh" >/dev/null
+rg -qF 'rev = "0123456789012345678901234567890123456789";' "$cmux"
+rg -qF 'version = "0.1.0-unstable-2026-10-20";' "$cmux"
+while read -r system ending; do
+    sed -n "/^    $system = {/,/^    };/p" "$cmux" | rg -q "hash = \"sha256-A{42}$ending=\";"
+done <<'EOF'
+x86_64-linux A
+aarch64-linux E
+x86_64-darwin I
+aarch64-darwin M
+EOF
+rg -qxF '# existing cmux-tui changes' "$cmux"
+cp "$cmux" "${test_root}/cmux-tui.updated"
+NIXCFG_SKIP_UNCHANGED=1 TEST_BUILD_FAILURE=1 "${TEST_REPO}/scripts/update-cmux-tui.sh" >/dev/null
+cmp "${test_root}/cmux-tui.updated" "$cmux"
+cmp <(printf '%s\n' "$cmux_build" "$cmux_build") "${TEST_REPO}/builds.log"
+sed -i 's/sha256-A\{43\}=/sha256-OLDHASH/' "$cmux"
+NIXCFG_SKIP_UNCHANGED=1 "${TEST_REPO}/scripts/update-cmux-tui.sh" >/dev/null
+cmp "${test_root}/cmux-tui.updated" "$cmux"
+cmp <(printf '%s\n' "$cmux_build" "$cmux_build" "$cmux_build") "${TEST_REPO}/builds.log"
+unset TEST_CMUX
+
 for package in ctx vscode; do
     NIXCFG_SKIP_UNCHANGED=1 NIXCFG_CURRENT_VERSION=0.10.0 TEST_NO_PREFETCH=1 TEST_BUILD_FAILURE=1 \
         "$TEST_REPO/scripts/update-$package.sh" >/dev/null

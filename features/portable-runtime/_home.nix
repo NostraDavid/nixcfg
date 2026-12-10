@@ -15,6 +15,7 @@
     (stable.callPackage ../../pkgs/opencode-v2 {})
     stable.age
     stable.bzip2 # Bzip2 compression
+    (stable.callPackage ../../pkgs/cmux-tui {})
     stable.cpio # CPIO archives
     stable.curl # HTTP transfers
     (stable.callPackage ../../pkgs/dfdu {})

@@ -22,6 +22,7 @@
       environment.systemPackages = [
         pkgs.age
         pkgs.bzip2 # Bzip2 compression
+        pkgs.cmux-tui # Terminal multiplexer
         pkgs.cpio # CPIO archives
         pkgs.curl # HTTP transfers
         pkgs.dfdu # Inspect disk usage
