@@ -45,6 +45,10 @@ Wodan, `just pkgs` and `just cachix-push-all` also apply the host's package
 filter. Use `just pkg-update <package>` or `just cachix-push <package>` to
 request a package explicitly.
 
+When a new DBHub release is available, `just pkg-update dbhub` needs Nix
+builders for `x86_64-linux` and `aarch64-darwin`. It keeps the old recipe unless
+the new dependency hashes and both builds with their MCP install checks succeed.
+
 Run `just fix` after a failed upgrade or to check a successful one for warnings.
 It uses the default model and provider from your global OpenCode configuration,
 and reuses the configured API key or active OpenAI sign-in. No separate review

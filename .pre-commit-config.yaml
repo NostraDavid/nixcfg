@@ -78,6 +78,13 @@ repos:
         files: '^(pkgs/dbhub/|features/mcp/|checks/test-dbhub\.mjs$)'
         pass_filenames: false
 
+      - id: check-dbhub-updater
+        name: check DBHub updater platform verification
+        entry: bash scripts/test-dbhub-updater.sh
+        language: system
+        files: '^(pkgs/dbhub/|scripts/(update-dbhub|test-dbhub-updater|local-package-maint)\.sh$)'
+        pass_filenames: false
+
       - id: check-loki-mcp
         name: check stable MCP launchers and client configuration
         entry: bash checks/test-loki-mcp.sh
