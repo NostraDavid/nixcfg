@@ -1,0 +1,10 @@
+{
+  "markets": [
+    "ETH-EUR",
+    "SOL-EUR",
+    "XRP-EUR",
+    "LINK-EUR"
+  ],
+  "start": "2025-12-08",
+  "end": "2026-12-08"
+}

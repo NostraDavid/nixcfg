@@ -52,12 +52,12 @@ momentopnamen; de API kan oudere momentopnamen niet alsnog ophalen. Bouw
 historische dekking in begrensde partities op; een vol resultaat bewijst niet
 dat alle trades zijn opgehaald. Handmatige publieke runs mogen de 434 markten
 uit `operator-priority.json` gebruiken; een wildcard voor alle markten is alleen
-toegelaten voor de drie ticker-endpoints. De bestaande automatische
-candle-ingestie blijft beperkt tot BTC-EUR en ADA-EUR. Deze bediening geeft geen
-toegang tot privéaccounts, trading of uitbetalingen. Annuleren, runs
-verwijderen, sensoren wijzigen en schema's resetten of proefdraaien blijven uit.
-Nieuwe jobdefinities, aangepaste cronregels en bredere marktgroepen gaan via een
-CTB-release; ze zijn geen vrije invoer in de browser.
+toegelaten voor de drie ticker-endpoints. De automatische minuutingestie blijft
+beperkt tot BTC-EUR en ADA-EUR. Deze bediening geeft geen toegang tot
+privéaccounts, trading of uitbetalingen. Annuleren, runs verwijderen, sensoren
+wijzigen en schema's resetten of proefdraaien blijven uit. Nieuwe jobdefinities,
+aangepaste cronregels en bredere marktgroepen gaan via een CTB-release; ze zijn
+geen vrije invoer in de browser.
 
 De toelating staat los van de UI. Op VM 117 publiceert
 `producer.sh apply-operator-priority` als `ctb-producer` de vastgelegde
@@ -113,6 +113,27 @@ de nieuwe revisie. Voer de bootstrap **niet** opnieuw uit. Zet de candlesensor
 terug op `RUNNING` voordat je de nieuwe NixOS-generatie activeert. Bij terugval
 horen de vorige generatie en de vorige marker bij elkaar. Behoud Dagster-opslag,
 Raw-captures en afgeleide publicaties.
+
+## Automatische backfill van directe Bitvavo-dagcandles
+
+`nativeDailyBackfillEnabled` schakelt de backfill op VM 117 in.
+`hosts/virtual/ctb-data/native-daily/cohort.json` legt één UTC-venster en een
+geordende lijst toegelaten markten vast. Controleer die lijst tegen een recente,
+geverifieerde marktcatalogus. Wijzig de lijst niet op basis van een
+browserfilter.
+
+De bestaande candlesensor laat ander werk voorgaan en dient maximaal één nieuwe
+markt per evaluatie in. De publicatie van BTC-EUR en ADA-EUR mag dan hoogstens
+225 seconden achterlopen; het bekende anonieme Bitvavo-budget moet minstens 32
+punten over hebben. De job controleert de voorwaarden opnieuw voordat hij
+Bitvavo mag aanroepen. Bij een onverwachte fout stopt de backfill voor controle.
+De minuutverwerking en de enkele wachtrij blijven actief.
+
+Volg `bitvavo_native_daily_candles_job` en `native_daily_backfill` in de
+sensorcursor. De sensor leest de vastgelegde lijst opnieuw bij elke evaluatie.
+Controleer de nieuwe Curated-artefacten vóór je hun markten toevoegt aan
+`native-daily-pilot.json`, de aparte NFS-publicatielijst. Een lege
+bronwaarneming telt als afgehandeld, niet als ongepubliceerde dag.
 
 ## Tickerreplay zonder netwerk
 

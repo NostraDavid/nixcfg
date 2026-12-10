@@ -7,6 +7,7 @@
   pin = pkgs.writeText "ctb-producer-revision" "${ctb.producerRevision}\n";
   root = "/srv/ctb-data/producer";
   ld = "/run/current-system/sw/share/nix-ld/lib";
+  nativeDailyEnabled = ctb.nativeDailyBackfillEnabled or false;
 in
   assert builtins.match "[0-9a-f]{40}" ctb.producerRevision != null; {
     programs.nix-ld.enable = true;
@@ -22,12 +23,16 @@ in
     };
 
     # Bootstrap is an operator action; normal starts require its existing marker.
-    environment.etc = {
-      "ctb/producer/config".source = ./config;
-      "ctb/producer/producer.sh".source = ./producer.sh;
-      "ctb/producer/checks.py".source = ./checks.py;
-      "ctb/producer/revision".source = pin;
-    };
+    environment.etc =
+      {
+        "ctb/producer/config".source = ./config;
+        "ctb/producer/producer.sh".source = ./producer.sh;
+        "ctb/producer/checks.py".source = ./checks.py;
+        "ctb/producer/revision".source = pin;
+      }
+      // lib.optionalAttrs nativeDailyEnabled {
+        "ctb/producer/native-daily".source = ./native-daily;
+      };
     systemd.services.ctb-producer = {
       description = "CTB anonymous public candle producer";
       restartTriggers = [./producer.sh ./checks.py ./config pin];
@@ -47,12 +52,17 @@ in
         StartLimitIntervalSec = 300;
         StartLimitBurst = 3;
       };
-      environment = {
-        TMPDIR = "/run/ctb-producer";
-        NIX_LD = "${ld}/ld.so";
-        NIX_LD_LIBRARY_PATH = ld;
-        LD_LIBRARY_PATH = ld;
-      };
+      environment =
+        {
+          TMPDIR = "/run/ctb-producer";
+          NIX_LD = "${ld}/ld.so";
+          NIX_LD_LIBRARY_PATH = ld;
+          LD_LIBRARY_PATH = ld;
+        }
+        // lib.optionalAttrs nativeDailyEnabled {
+          CTB_NATIVE_DAILY_BACKFILL_CONFIG = "/etc/ctb/producer/native-daily/cohort.json";
+          CTB_NATIVE_DAILY_WATERMARK = "/srv/ctb-data/snapshots/ctb-dashboard-live/publication.json";
+        };
       serviceConfig = {
         Type = "exec";
         User = "ctb-producer";
