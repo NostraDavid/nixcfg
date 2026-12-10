@@ -1,7 +1,7 @@
 {
   "hostName": "ctb.apps.powerlan.empire",
   "previewHostName": "ctb-preview.apps.powerlan.empire",
-  "producerRevision": "5c5bb0faeb103735f9f6448f0d917b9fab1551e5",
+  "producerRevision": "7d0a88ca54b0bdc23a6aa5623c84f2b946738a87",
   "nativeDailyBackfillEnabled": true,
   "dagsterWebPackagesRevision": "64af64e87779291f883deae254dda1f94a8a1d0d",
   "dashboardImage": "forgejo.powerlan.empire/nostradavid/ctb-dashboard@sha256:42f8961a0ddcd9862a792863460746cd3804d5f2806bce8046518ca6d0272b41",
