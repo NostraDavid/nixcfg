@@ -9,10 +9,10 @@
   ripgrep,
   stdenvNoCC,
 }: let
-  version = "1.149.0";
+  version = "1.150.0";
   # to grab the hash, run:
   # nix store prefetch-file https://update.code.visualstudio.com/<version>/linux-x64/stable
-  srcHash = "sha256-8d7TcQT14SHUdSVlk79H3ohjrUBCN+jHEQ2O31ThnUY=";
+  srcHash = "sha256-7smy/vfyAuqWTCn0rSegkl9ZgOS5kyIHplVc2HVmEQU=";
   src = fetchurl {
     url = "https://update.code.visualstudio.com/${version}/linux-x64/stable";
     name = "vscode-${version}.tar.gz";
@@ -58,7 +58,7 @@ in
           path.write_text(source)
           PY
 
-          rg=resources/app/extensions/copilot/node_modules/@github/copilot/sdk/ripgrep/bin/linux-x64/rg
+          rg=resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/ripgrep/bin/linux-x64/rg
           test -f "$rg"
           ln -sf ${ripgrep}/bin/rg "$rg"
         '';
