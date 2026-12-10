@@ -14,9 +14,12 @@
   workflowSkills = skillCatalog.workflow;
   localSkills = skillCatalog.local ++ workflowSkills;
   importedSkills = [
+    local.anthropic-skills
     local.awesome-copilot-skills
     local.lean-verify
     local.matt-pocock-skills
+    local.openai-plugin-skills
+    local.openai-skills
     local.polars-skills
     local.ponytail-skills
     local.pstack-skills
