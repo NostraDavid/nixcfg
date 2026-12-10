@@ -14,12 +14,12 @@
 (espeak-ng.override {
   inherit asyncSupport klattSupport mbrolaSupport pcaudiolibSupport sonicSupport speechPlayerSupport;
 }).overrideAttrs (finalAttrs: old: {
-  version = "1.52.0-unstable-2026-12-06";
+  version = "1.52.0-unstable-2026-12-09";
   src = fetchFromGitHub {
     owner = "espeak-ng";
     repo = "espeak-ng";
-    rev = "c410187a43668aa8c96937dc448ed25f0b4ae373";
-    hash = "sha256-Am/dOKh06hCV9yYKJj9k1jOAGmkzIamj+5jcj0AwIVs=";
+    rev = "8b05a27f0a6e6e76f2cdc652553da493add34113";
+    hash = "sha256-MB7ye5yJ3MQgABdxVIOr+Y7x0ObFT4q6JXSbJpaPpMY=";
   };
   # Upstream includes the backports and searches XDG paths for MBROLA voices.
   # Only the MBROLA executable still needs an absolute Nix path.

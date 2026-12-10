@@ -7,26 +7,26 @@
   assets = {
     x86_64-linux = {
       target = "linux_x86_64";
-      hash = "sha256-WFsQyHgX8jn/Wy3qlZ4vJmjvCHsy29Kjlo8kUCjJoNA=";
+      hash = "sha256-LYLIqSG8Uu+Uj/vsip3cETdFwBEMRooTBpiv214GRS8=";
     };
     aarch64-linux = {
       target = "linux_arm64";
-      hash = "sha256-Ny5r4FkzcQb2VKYHSZFLq410yq0lg+XeF2FIslMiQl4=";
+      hash = "sha256-GjiucNg3nSAGm1z6ySugbJH960sNnLBpqVTc3zu2Ryc=";
     };
     x86_64-darwin = {
       target = "darwin_x86_64";
-      hash = "sha256-+vF8HeFsFZ1tiosbY3b4FcMCXM9Gm+oRT5c8WKKWwuE=";
+      hash = "sha256-4rZB2Wjj2BizcqXSzpLhSi3cmiT3EChSf7xXaVL0Op8=";
     };
     aarch64-darwin = {
       target = "darwin_arm64";
-      hash = "sha256-Pjte+8ihod+cdsrmJsNKH3CO1+XIWpAohEEHcCs/UvY=";
+      hash = "sha256-o5/b1MmkyLHoZOg8C7H8bhUJDjwNxyxweZZGnU1WyvE=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system} or (throw "Unsupported bitbucket-cli platform: ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "bitbucket-cli";
-    version = "0.42.0";
+    version = "0.42.2";
 
     src = fetchurl {
       url = "https://github.com/avivsinai/bitbucket-cli/releases/download/v${finalAttrs.version}/bkt_${finalAttrs.version}_${asset.target}.tar.gz";

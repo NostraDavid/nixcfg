@@ -10,19 +10,19 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "dbhub";
-  version = "2.1.0";
+  version = "2.1.1";
 
   src = fetchFromGitHub {
     owner = "bytebase";
     repo = "dbhub";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-bePo55sW0RVmsD6laIOX4XWjWy/7kaKsEiPGCD9QDVw=";
+    hash = "sha256-aqbuYJi4jMz6ne7K5rIspqGu+E+x2d2Ob9EpI6TDTlk=";
   };
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_12;
     fetcherVersion = 4;
-    hash = "sha256-Onamvbnnd+D5Qidbp2WG/PofiFNo6M1f+YAvTNv/zgw=";
+    hash = "sha256-0DflloJKet+iGni1Vid34fZZ1orZjcP8qXju8wB/35Q=";
   };
   nativeBuildInputs = [nodejs_24 pnpm_12 pnpmConfigHook makeWrapper];
 
