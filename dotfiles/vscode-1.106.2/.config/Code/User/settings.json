@@ -174,7 +174,6 @@
   "editor.cursorBlinking": "smooth",
   "editor.cursorSmoothCaretAnimation": "on",
   "editor.cursorStyle": "block",
-  "editor.experimentalGpuAcceleration": "on",
   "editor.fontFamily": "'IoskeleyMono Nerd Font Mono', 'Iosevka Nerd Font Mono', 'JetBrainsMono NF', monospace",
   "editor.fontLigatures": true,
   "editor.inlayHints.enabled": "offUnlessPressed",
@@ -547,5 +546,7 @@
     "**/dbt_project.yaml"
   ],
   "yaml.maxItemsComputed": 10000,
-  "zig.zls.enabled": "on"
+  "zig.zls.enabled": "on",
+  "ty.completions.completeFunctionParentheses": true,
+  "ty.experimental.useUv": "on"
 }
