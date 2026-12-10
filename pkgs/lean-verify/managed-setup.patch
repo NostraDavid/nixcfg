@@ -1,0 +1,22 @@
+diff --git a/skills/lean-verify/SKILL.md b/skills/lean-verify/SKILL.md
+--- a/skills/lean-verify/SKILL.md
++++ b/skills/lean-verify/SKILL.md
+@@ -2,4 +2,4 @@
+ name: lean-verify
+ license: MIT
+-description: Use the Lean 4 theorem prover to find software bugs with counterexamples (integer overflow, bit manipulation, boundary conditions, spec/implementation mismatches) and to prove that an optimization or refactoring is equivalent to the original, so performance work can land safely. Also covers installing Lean and creating a minimal project. Use this skill proactively, even when Lean is not mentioned by name, when the user mentions Lean / lake / elan / formal verification / theorem proving / bv_decide / counterexample search / "is this optimization equivalent?" / "check that it holds for all inputs" / "find bugs tests can't catch" / "safely swap out a bit-twiddling or arithmetic trick", or wants to confirm the correctness of a peephole optimization, strength reduction, bounds-check elimination, or algorithm rewrite. Language-agnostic (Rust, C, Go, TypeScript, ...).
++description: Use Lean 4 to find counterexamples to small functions or prove that a refactor, arithmetic rewrite, or optimization preserves behavior. Use for explicit formal verification or equivalence across all inputs, not routine debugging or whole-program verification.
+ ---
+@@ -28,4 +28,4 @@
+-1. **Check the environment** → run `scripts/check_lean.sh`. If it prints `found (not on PATH)` and a `hint: export PATH=...` line, Lean is in `~/.elan/bin` but not on `PATH`: run that `export` in the same Bash call as `lean` / `lake`. If Lean is missing, follow `references/setup.md` (ask the user before installing). If plausible looks necessary (searching for properties over structured data such as lists), read the `plausible:` line of the output: `available` means use it, `not installed` means follow `references/setup.md` §4 (ask the user first). Don't propose it when `bv_decide` or `#eval` can do the job (fixed-width integers, small finite domains).
++1. **Select the project toolchain** using [the setup guide](references/setup.md). Prefer the existing environment. Ask before installing a toolchain or fetching dependencies.
+ 2. **Narrow the target**: verify one function or one rewrite rule. Split anything larger.
+ 3. **Model it**: translate the target into Lean definitions. Watch for semantic differences (see "Modeling pitfalls" below). Start the file from this minimal template; forgetting the `import` is the most common first error (error: "to use `bv_decide`, please include `import Std.Tactic.BVDecide`"):
+    ```lean
+@@ -80,5 +80,4 @@
+-- `Plausible` (property-based testing) is **not part of core**. If `check_lean.sh` reports `plausible: not installed` and you need it, ask the user for permission before adding it (it edits `lakefile.toml` and downloads from the network; see `references/setup.md` §4). Never add it unasked. If the user declines, or for a single file, an exhaustive `#eval` search can stand in.
++- `Plausible` (property-based testing) is **not part of core**. Prefer `bv_decide` or an exhaustive `#eval` when practical. See [the setup guide](references/setup.md) before adding dependencies.
+ - `ring_nf` / `nlinarith` / `linarith` and friends are **Mathlib-only**. To stay within core, use `simp only [Nat.add_mul, ...]` + `omega`. Mathlib's first build is heavy, so don't add it until it is needed.
+ - Using `decide` for an exhaustive search as small as `Fin 256` can hit the recursion limit. Use `decide +kernel` or `set_option maxRecDepth N in decide`.
+-- The first `lean` run downloads the toolchain and can take minutes, and concurrent elan invocations wait on a lock. Watch for timeouts and use background execution.
+ - `bv_decide` uses a SAT solver (cadical); 64-bit expressions with many multiplications or divisions can be slow. If so, shrink the width to 8/16 bits and **check first whether a counterexample exists** (the structure of a bug often doesn't depend on width).

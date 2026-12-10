@@ -15,6 +15,7 @@
   localSkills = skillCatalog.local ++ workflowSkills;
   importedSkills = [
     local.awesome-copilot-skills
+    local.lean-verify
     local.matt-pocock-skills
     local.polars-skills
     local.ponytail-skills
