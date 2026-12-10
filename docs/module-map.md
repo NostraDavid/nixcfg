@@ -57,22 +57,22 @@ Dependencies, service-only packages, manual installations and external work prof
 
 | Machine | Unique configured package names |
 | --- | ---: |
-| apps | 91 |
-| bragi | 186 |
-| certs | 89 |
-| donar | 574 |
-| forgejo | 90 |
-| forgejo-lab | 89 |
-| frigg | 530 |
-| homepage | 90 |
-| k3s | 90 |
-| loki | 156 |
-| mimir2 | 145 |
-| nextcloud | 92 |
-| openbao | 91 |
-| proxy | 89 |
-| wodan | 559 |
-| woodpecker | 90 |
+| apps | 92 |
+| bragi | 187 |
+| certs | 90 |
+| donar | 575 |
+| forgejo | 91 |
+| forgejo-lab | 90 |
+| frigg | 531 |
+| homepage | 91 |
+| k3s | 91 |
+| loki | 158 |
+| mimir2 | 146 |
+| nextcloud | 93 |
+| openbao | 92 |
+| proxy | 90 |
+| wodan | 560 |
+| woodpecker | 91 |
 
 ## Entry points
 
@@ -492,7 +492,7 @@ before merging. These checks do not establish semantic redundancy.
 | [features/media/_apps.nix](../features/media/_apps.nix) | 28 | features/media/default.nix |
 | [features/media/_tools.nix](../features/media/_tools.nix) | 31 | features/media/default.nix |
 | [features/nix-index/_home.nix](../features/nix-index/_home.nix) | 29 | features/nix-index/default.nix |
-| [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | 51 | features/portable-runtime/default.nix |
+| [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | 52 | features/portable-runtime/default.nix |
 | [features/whatpulse/_home.nix](../features/whatpulse/_home.nix) | 11 | features/whatpulse/default.nix |
 | [features/workstation-extra/_default.nix](../features/workstation-extra/_default.nix) | 7 | features/workstation-extra/default.nix |
 | [features/workstation-extra/_development-core.nix](../features/workstation-extra/_development-core.nix) | 31 | features/workstation-extra/_development-packages.nix |
