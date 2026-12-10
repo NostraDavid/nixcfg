@@ -18,12 +18,18 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     tag = "v${finalAttrs.version}";
     hash = "sha256-aqbuYJi4jMz6ne7K5rIspqGu+E+x2d2Ob9EpI6TDTlk=";
   };
-  pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs) pname version src;
-    pnpm = pnpm_12;
-    fetcherVersion = 4;
-    hash = "sha256-0DflloJKet+iGni1Vid34fZZ1orZjcP8qXju8wB/35Q=";
-  };
+  pnpmDeps = let
+    hashes = {
+      x86_64-linux = "sha256-0DflloJKet+iGni1Vid34fZZ1orZjcP8qXju8wB/35Q=";
+      aarch64-darwin = "sha256-kPKY13X3cOSzpIkwDdq0ybf8kKKJPmq8MB0603S6bHk=";
+    };
+  in
+    fetchPnpmDeps {
+      inherit (finalAttrs) pname version src;
+      pnpm = pnpm_12;
+      fetcherVersion = 4;
+      hash = hashes.${stdenvNoCC.hostPlatform.system} or hashes.x86_64-linux;
+    };
   nativeBuildInputs = [nodejs_24 pnpm_12 pnpmConfigHook makeWrapper];
 
   buildPhase = ''

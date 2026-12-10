@@ -414,7 +414,7 @@ list_updates() {
 
         before="$(jq -r .version <<<"$metadata")"
         updater="${repo_root}/scripts/update-${pkg}.sh"
-        if [[ "$updater" -ef "${repo_root}/scripts/update-prebuilt-github.sh" ]]; then
+        if [[ "$pkg" == dbhub || "$updater" -ef "${repo_root}/scripts/update-prebuilt-github.sh" ]]; then
             if ! after="$(bash "$updater" --latest-version)"; then
                 failed+=("${pkg}: release tag lookup failed")
             elif [[ "$after" != "$before" && "$(printf '%s\n' "$before" "$after" | sort -V | tail -n1)" == "$after" ]]; then
