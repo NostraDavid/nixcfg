@@ -130,10 +130,10 @@ Bitvavo mag aanroepen. Bij een onverwachte fout stopt de backfill voor controle.
 De minuutverwerking en de enkele wachtrij blijven actief.
 
 Volg `bitvavo_native_daily_candles_job` en `native_daily_backfill` in de
-sensorcursor. De sensor leest de vastgelegde lijst opnieuw bij elke evaluatie.
-Controleer de nieuwe Curated-artefacten vóór je hun markten toevoegt aan
-`native-daily-pilot.json`, de aparte NFS-publicatielijst. Een lege
-bronwaarneming telt als afgehandeld, niet als ongepubliceerde dag.
+sensorcursor. De sensor en NFS-uitgever lezen dezelfde vastgelegde lijst. De
+uitgever slaat markten zonder Curated-artefact over en verifieert het artefact
+en het behouden contract voordat het zichtbaar wordt. Een lege bronwaarneming
+telt als afgehandeld, niet als ongepubliceerde dag.
 
 ## Tickerreplay zonder netwerk
 
