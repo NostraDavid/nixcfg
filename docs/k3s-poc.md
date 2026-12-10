@@ -96,11 +96,12 @@ volledige dag. Het Dashboard schrijft niet naar de producer.
 
 De
 [directe Bitvavo-dagcandles](https://ctb.apps.powerlan.empire/native-daily-candles)
-blijven gescheiden van dagcandles uit minuten. De Dagster-job publiceert ze via
-dezelfde alleen-lezen export. `hosts/virtual/ctb-data/native-daily-pilot.json`
-bepaalt welke markten en welk afgesloten UTC-venster de uitgever mag doorlaten.
-De eerste groep bevat BTC-EUR, ADA-EUR, DOGE-EUR en SHIB-EUR. Controleer bron en
-dashboard per groep voordat je de volgende groep toevoegt.
+blijven gescheiden van dagcandles uit minuten. De snapshotuitgever publiceert ze
+via dezelfde alleen-lezen export.
+`hosts/virtual/ctb-data/native-daily/cohort.json` bepaalt voor Dagster en de
+uitgever welke markten en welk afgesloten UTC-venster zijn toegelaten. Een markt
+wordt pas zichtbaar na verificatie van het eigen Curated-artefact.
+Cataloguslidmaatschap is geen bewijs van volledige historie.
 
 Controleer de laatste succesvolle grens in
 `/srv/ctb-data/snapshots/ctb-dashboard-live/publication.json` op de data-VM en
