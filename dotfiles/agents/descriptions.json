@@ -51,6 +51,7 @@
     "design-kpis": "Design KPI frameworks, metric definitions, targets, guardrails, and measurement plans for product or business decisions. Use when success metrics, drivers, guardrails, targets, or the measurement approach need to be defined or improved.",
     "diag": "Diagnosis loop for hard bugs and performance regressions. Use when the user says \"diagnose\"/\"debug this\", or reports something broken/throwing/failing/slow.",
     "documents": "Create, edit, redline, or comment on Word and Google Docs-targeted .docx files. Render pages and inspect layout before delivery. Use for document artifacts requiring visual verification.",
+    "drawio-skill": "Create, edit, or validate an editable draw.io diagram when explicitly requested. Use local files and shapes by default.",
     "domain": "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. Encode the domain in a structure instead of scattered conditionals.",
     "excel-live-control": "Control an active Excel workbook through the ChatGPT add-in or connected session. Use when Excel is tagged or an established live task continues. Exclude standalone files and Google Sheets.",
     "explore": "Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing.",

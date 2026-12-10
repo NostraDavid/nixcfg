@@ -75,6 +75,7 @@
     "debug-software": "debug",
     "diagnosing-bugs": "diag",
     "discover-customer-needs": "needs",
+    "drawio-skill": "drawio-skill",
     "gdpr-compliant": "gdpr",
     "gitignore": "gitignore",
     "git-worktrees": "wt",

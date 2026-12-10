@@ -6566,13 +6566,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 122,
+      "lines": 123,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_agent-skills.nix",
-      "sha256": "dea7cc50d9a5cb749b4e264c66cf0d0ba1681d3b10120a6f9dcac4580971b91d",
+      "sha256": "e1e01ac4bb78cc65488da73a99e400b4b1f2423e4b8df21ec16d695de7510c98",
       "status": "used"
     },
     {

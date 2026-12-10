@@ -16,6 +16,7 @@
   importedSkills = [
     local.anthropic-skills
     local.awesome-copilot-skills
+    local.drawio-skill
     local.lean-verify
     local.matt-pocock-skills
     local.openai-plugin-skills
