@@ -3,7 +3,7 @@
 forgejo-support-warning today=`date -u +%F`:
   @today={{quote(today)}}; \
   if [[ "$today" < "2026-09-29" ]]; then exit 0; fi; \
-  version="$(nix eval --raw path:.#nixosConfigurations.forgejo.config.services.forgejo.package.version 2>/dev/null)" || version=unknown; \
+  version="$(nix eval --raw .#nixosConfigurations.forgejo.config.services.forgejo.package.version 2>/dev/null)" || version=unknown; \
   case "$version" in \
     15.*) warning_from=2027-06-15; eol=2027-07-15 ;; \
     16.*) warning_from=2026-09-29; eol=2026-10-29 ;; \
@@ -17,10 +17,10 @@ forgejo-support-warning today=`date -u +%F`:
   if [[ "$today" > "$eol" ]]; then state='is past support'; else state='support ends'; fi; \
   printf '%sWARNING: Forgejo %s %s on %s. Plan an upgrade now.%s\n' "$red" "$version" "$state" "$eol" "$reset"
 
-# Evaluate an app VM configuration, including untracked local files.
+# Evaluate an app VM configuration using the Git-backed flake.
 [group('proxmox')]
 app-vm-check host:
-  @nix eval path:.#nixosConfigurations."{{host}}".config.system.build.toplevel.drvPath
+  @nix eval .#nixosConfigurations."{{host}}".config.system.build.toplevel.drvPath
 
 # Evaluate the Proxmox app VM configurations.
 [group('proxmox')]
@@ -38,7 +38,7 @@ app-vms-check:
 [group('proxmox')]
 app-vm-deploy host target:
   @if [ "{{host}}" = "forgejo" ]; then just forgejo-support-warning; fi; \
-  nixos-rebuild switch --flake path:.#"{{host}}" --target-host "{{target}}" --use-remote-sudo
+  nixos-rebuild switch --flake .#"{{host}}" --target-host "{{target}}" --use-remote-sudo
 
 # Deploy Homepage on its dedicated VM.
 [group('proxmox')]
@@ -68,7 +68,7 @@ k3s-headlamp-test:
 # Verify the public OIDC issuer used by the Headlamp dashboard.
 [group('proxmox')]
 k3s-headlamp-check:
-  @nix run path:.#headlamp-identity -- check --ca certs/forgejo-ca.crt
+  @nix run .#headlamp-identity -- check --ca certs/forgejo-ca.crt
 
 # Check the POC health endpoint and secret redaction.
 [group('proxmox')]
@@ -139,7 +139,7 @@ internal-pki-check:
   @openssl verify -CAfile certs/forgejo-ca.crt certs/forgejo-ca.crt
   @openssl x509 -in certs/freeipa.crt -checkend 0 -noout
   @openssl x509 -in certs/forgejo-ca.crt -checkend 0 -noout
-  @nix eval --json path:.#nixosConfigurations --apply 'hosts: builtins.mapAttrs (_: host: let files = map builtins.baseNameOf host.config.security.pki.certificateFiles; in assert builtins.elem "freeipa.crt" files; assert builtins.elem "forgejo-ca.crt" files; true) hosts'
+  @nix eval --json .#nixosConfigurations --apply 'hosts: builtins.mapAttrs (_: host: let files = map builtins.baseNameOf host.config.security.pki.certificateFiles; in assert builtins.elem "freeipa.crt" files; assert builtins.elem "forgejo-ca.crt" files; true) hosts'
 
 # Verify the deployed CA page and byte-for-byte downloads.
 [group('proxmox')]
@@ -264,12 +264,12 @@ tofu-proxmox-check:
 # Plan Proxmox VM changes.
 [group('tofu')]
 tofu-proxmox-plan:
-  @forgejo_image_dir="$(nix build path:.#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build path:.#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build path:.#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build path:.#homepage-image --no-link --print-out-paths)"; test -s "$forgejo_image_dir/nixos.qcow2"; test -s "$proxy_image_dir/nixos.qcow2"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox plan
+  @forgejo_image_dir="$(nix build .#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build .#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build .#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build .#homepage-image --no-link --print-out-paths)"; test -s "$forgejo_image_dir/nixos.qcow2"; test -s "$proxy_image_dir/nixos.qcow2"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox plan
 
 # Build the NixOS image and apply Proxmox VM changes.
 [group('tofu')]
 tofu-proxmox-apply:
-  @forgejo_image_dir="$(nix build path:.#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build path:.#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build path:.#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build path:.#homepage-image --no-link --print-out-paths)"; test -s "$forgejo_image_dir/nixos.qcow2"; test -s "$proxy_image_dir/nixos.qcow2"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox apply
+  @forgejo_image_dir="$(nix build .#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build .#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build .#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build .#homepage-image --no-link --print-out-paths)"; test -s "$forgejo_image_dir/nixos.qcow2"; test -s "$proxy_image_dir/nixos.qcow2"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox apply
 
 # Show OpenTofu-managed Proxmox VM outputs.
 [group('tofu')]
@@ -284,9 +284,9 @@ tofu-proxmox-state:
 # Plan destroying OpenTofu-managed Proxmox resources.
 [group('tofu')]
 tofu-proxmox-plan-destroy:
-  @forgejo_image_dir="$(nix build path:.#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build path:.#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build path:.#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build path:.#homepage-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox plan -destroy
+  @forgejo_image_dir="$(nix build .#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build .#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build .#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build .#homepage-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox plan -destroy
 
 # Destroy OpenTofu-managed Proxmox resources.
 [group('tofu')]
 tofu-proxmox-destroy:
-  @forgejo_image_dir="$(nix build path:.#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build path:.#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build path:.#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build path:.#homepage-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox destroy
+  @forgejo_image_dir="$(nix build .#forgejo-image --no-link --print-out-paths)"; proxy_image_dir="$(nix build .#proxy-image --no-link --print-out-paths)"; certs_image_dir="$(nix build .#certs-image --no-link --print-out-paths)"; homepage_image_dir="$(nix build .#homepage-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_forgejo_image_path="$forgejo_image_dir/nixos.qcow2" TF_VAR_proxy_image_path="$proxy_image_dir/nixos.qcow2" TF_VAR_certs_image_path="$certs_image_dir/nixos.qcow2" TF_VAR_homepage_image_path="$homepage_image_dir/nixos.qcow2" tofu -chdir=infra/proxmox destroy

@@ -17,6 +17,7 @@ USERS_ROOT = Path.home() / "users"
 SEARCH_ROOTS = (DEV_ROOT, USERS_ROOT)
 ALL_BRANCH_REFSPEC = "+refs/heads/*:refs/remotes/origin/*"
 ALL_TAG_REFSPEC = "+refs/tags/*:refs/tags/*"
+AUTO_FETCH_TIMEOUT_SECONDS = 10
 BARE_REPO_DIR = "worktree.git"
 RESERVED_WORKTREE_NAMES = {
     BARE_REPO_DIR,
@@ -52,21 +53,20 @@ def unique_worktree_name(name: str, occupied: set[str], prefix: str) -> str:
     return candidate
 
 
-def branch_worktree_name(branch: str, branches: list[str]) -> str:
-    trunk_branch = "master" if "master" in branches else "main"
+def trunk_branch_name(branches: list[str]) -> str:
+    return "master" if "master" in branches else "main"
+
+
+def branch_worktree_name(branch: str, trunk_branch: str) -> str:
     name = "trunk" if branch == trunk_branch else sanitize_worktree_name(branch)
     return unique_worktree_name(name, set(), "branch")
-
-
-def tag_worktree_name(tag: str, branches: list[str]) -> str:
-    branch_names = {branch_worktree_name(branch, branches) for branch in branches}
-    return unique_worktree_name(sanitize_worktree_name(tag), branch_names, "tag")
 
 
 def run(
     args: list[str],
     *,
     input_text: str | None = None,
+    timeout: float | None = None,
 ) -> sp.CompletedProcess[str]:
     # Arguments are passed without a shell; preserve the existing command boundary.
     return sp.run(  # noqa: S603
@@ -75,6 +75,7 @@ def run(
         check=False,
         text=True,
         capture_output=True,
+        timeout=timeout,
     )
 
 
@@ -214,19 +215,23 @@ def list_tag_refs(bare_dir: Path) -> list[str]:
 
 
 def fetch_remote_refs(bare_dir: Path) -> bool:
-    proc = run(
-        [
-            "git",
-            "--git-dir",
-            str(bare_dir),
-            "fetch",
-            "--prune",
-            "--prune-tags",
-            "origin",
-            ALL_BRANCH_REFSPEC,
-            ALL_TAG_REFSPEC,
-        ],
-    )
+    try:
+        proc = run(
+            [
+                "git",
+                "--git-dir",
+                str(bare_dir),
+                "fetch",
+                "--prune",
+                "--prune-tags",
+                "origin",
+                ALL_BRANCH_REFSPEC,
+                ALL_TAG_REFSPEC,
+            ],
+            timeout=AUTO_FETCH_TIMEOUT_SECONDS,
+        )
+    except sp.TimeoutExpired:
+        return False
     return proc.returncode == 0
 
 
@@ -310,9 +315,52 @@ def append_choice(
     seen_labels.add(choice.label)
 
 
+def worktree_aliases(choice: WorktreeChoice) -> set[str]:
+    return {
+        choice.label.strip("/"),
+        Path(choice.label).name,
+        sanitize_worktree_name(choice.label),
+        choice.path.name,
+        choice.ref.strip("/"),
+        sanitize_worktree_name(choice.ref),
+    }
+
+
+def could_match_alias(
+    repo_root: Path, choices: list[WorktreeChoice], alias: str
+) -> bool:
+    # Formatted labels can contain only the tail of a slash-separated ref.
+    # Legacy checkouts and registered worktrees can use arbitrary paths.
+    if (
+        alias.endswith("]")
+        or alias == repo_root.name
+        or (repo_root / "branches").exists()
+        or (repo_root / "tags").exists()
+        or any(alias in worktree_aliases(choice) for choice in choices)
+    ):
+        return True
+
+    name = sanitize_worktree_name(alias)
+    if (repo_root / name).exists():
+        return True
+    if name in RESERVED_WORKTREE_NAMES and (repo_root / f"branch-{name}").exists():
+        return True
+    if alias in {"main", "master"} and (repo_root / "trunk").exists():
+        return True
+
+    # A tag collision can add any number of "tag-" prefixes.
+    try:
+        return any(
+            path.name.casefold().startswith("tag-") for path in repo_root.iterdir()
+        )
+    except OSError:
+        # A searchable directory can still have entries we aren't allowed to list.
+        return True
+
+
 # Keep the existing control flow and its error handling intact.
 def list_worktrees(  # noqa: C901, PLR0912
-    repo_root: Path, *, refresh_empty: bool = False
+    repo_root: Path, *, refresh_empty: bool = False, required_alias: str | None = None
 ) -> list[WorktreeChoice]:
     choices: list[WorktreeChoice] = []
     seen_labels: set[str] = set()
@@ -326,6 +374,11 @@ def list_worktrees(  # noqa: C901, PLR0912
             continue
         append_choice(choices, seen_labels, choice)
 
+    if required_alias is not None and not could_match_alias(
+        repo_root, choices, required_alias
+    ):
+        return []
+
     branch_refs = list_branch_refs(bare_dir)
     tag_refs = list_tag_refs(bare_dir)
     if not branch_refs and not tag_refs and refresh_empty:
@@ -334,10 +387,14 @@ def list_worktrees(  # noqa: C901, PLR0912
         tag_refs = list_tag_refs(bare_dir)
 
     registered_branches = {choice.ref for choice in choices if choice.kind == "branch"}
+    trunk_branch = trunk_branch_name(branch_refs)
+    occupied_branch_names: set[str] = set()
     for branch in branch_refs:
+        name = branch_worktree_name(branch, trunk_branch)
+        occupied_branch_names.add(name)
         if branch in registered_branches:
             continue
-        path = repo_root / branch_worktree_name(branch, branch_refs)
+        path = repo_root / name
         label = worktree_label(path, "branch", branch)
         append_choice(
             choices,
@@ -348,7 +405,9 @@ def list_worktrees(  # noqa: C901, PLR0912
     for tag in tag_refs:
         if is_pull_request_tag(tag):
             continue
-        path = repo_root / tag_worktree_name(tag, branch_refs)
+        path = repo_root / unique_worktree_name(
+            sanitize_worktree_name(tag), occupied_branch_names, "tag"
+        )
         label = worktree_label(path, "tag", tag)
         append_choice(
             choices,
@@ -605,7 +664,8 @@ def create_worktree_from_branch(  # noqa: PLR0911
         print(f"Branch already exists: {branch}", file=sys.stderr)
         return None
 
-    target = repo_root / branch_worktree_name(branch, list_branch_refs(bare_dir))
+    trunk_branch = trunk_branch_name(list_branch_refs(bare_dir))
+    target = repo_root / branch_worktree_name(branch, trunk_branch)
     if target.exists():
         print(f"Worktree path already exists: {target}", file=sys.stderr)
         return None
@@ -656,21 +716,16 @@ def resolve_worktree_query(  # noqa: C901
             worktree_cache[repo_root] = list_worktrees(repo_root)
         return worktree_cache[repo_root]
 
-    def repo_matches(repo_root: Path) -> list[Path]:
-        matches: list[Path] = []
-        for choice in repo_worktrees(repo_root):
-            label = choice.label
-            aliases = {
-                label.strip("/"),
-                Path(label).name,
-                sanitize_worktree_name(label),
-                choice.path.name,
-                choice.ref.strip("/"),
-                sanitize_worktree_name(choice.ref),
-            }
-            if worktree_query in aliases and choice.path.exists():
-                matches.append(choice.path)
-        return matches
+    def repo_matches(repo_root: Path, *, prefilter: bool = False) -> list[Path]:
+        if prefilter and repo_root not in worktree_cache:
+            worktree_cache[repo_root] = list_worktrees(
+                repo_root, required_alias=worktree_query
+            )
+        return [
+            choice.path
+            for choice in repo_worktrees(repo_root)
+            if worktree_query in worktree_aliases(choice) and choice.path.exists()
+        ]
 
     preferred_repo = find_current_repo_root(repos, cwd)
     if preferred_repo is not None:
@@ -712,7 +767,7 @@ def resolve_worktree_query(  # noqa: C901
     matches: list[Path] = []
     seen: set[Path] = set()
     for _, repo_root in matching_repos or repos:
-        for path in repo_matches(repo_root):
+        for path in repo_matches(repo_root, prefilter=True):
             if path in seen:
                 continue
             seen.add(path)

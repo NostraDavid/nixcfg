@@ -68,9 +68,9 @@ for system in x86_64-linux aarch64-linux aarch64-darwin x86_64-darwin; do
     metadata=$(curl -fsSL "https://registry.npmjs.org/@opencode%2fcli-$target/$version")
     hash=$(jq -er --arg name "@opencode/cli-$target" --arg version "$version" \
         'select(.name == $name and .version == $version) | .dist.integrity | strings | select(test("^sha512-[A-Za-z0-9+/]{86}==$"))' <<<"$metadata") || {
-        echo "Missing or invalid npm integrity metadata for $target at $version" >&2
-        exit 1
-    }
+            echo "Missing or invalid npm integrity metadata for $target at $version" >&2
+            exit 1
+        }
     sed -i "/$system = {/,/};/s#hash = \"[^\"]*\";#hash = \"$hash\";#" "$temporary/cli.next"
 done
 
@@ -85,9 +85,9 @@ update_desktop_asset() {
     fi
     hash=$(nix store prefetch-file --json "https://opencode.ai/files/bin/$version/$file" |
         jq -er '.hash | strings | select(test("^sha256-[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"))') || {
-        echo "Could not prefetch a valid SHA256 for $file at $version" >&2
-        return 1
-    }
+            echo "Could not prefetch a valid SHA256 for $file at $version" >&2
+            return 1
+        }
     sed -i -E "$range"'s#^([[:blank:]]*hash = )"[^"]*";$#\1"'"$hash"'";#' "$temporary/desktop.next"
 }
 update_desktop_asset x86_64-linux opencode-desktop-linux-x86_64.AppImage
@@ -107,7 +107,7 @@ cp "$desktop" "$temporary/desktop.original"
 restore_pins=1
 cp "$temporary/cli.next" "$cli"
 cp "$temporary/desktop.next" "$desktop"
-nix build path:.#opencode-v2 path:.#opencode-v2-desktop --no-link --no-write-lock-file
-nix eval --raw path:.#packages.aarch64-darwin.opencode-v2-desktop.drvPath --no-write-lock-file >/dev/null
+nix build .#opencode-v2 .#opencode-v2-desktop --no-link --no-write-lock-file
+nix eval --raw .#packages.aarch64-darwin.opencode-v2-desktop.drvPath --no-write-lock-file >/dev/null
 restore_pins=0
 echo 'OpenCode v2 update complete.'

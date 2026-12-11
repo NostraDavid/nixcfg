@@ -13,6 +13,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from pathlib import Path
 from unittest import mock
 
@@ -31,7 +32,386 @@ maintenance = importlib.util.module_from_spec(maintenance_spec)
 maintenance_spec.loader.exec_module(maintenance)
 
 
+def systemd_state(state: str = "active", invocation: str = "a", job: str = "") -> bytes:
+    return f"ActiveState={state}\nJob={job}\nInvocationID={invocation * 32}\n".encode()
+
+
 class MonitoringTests(unittest.TestCase):
+    @contextlib.contextmanager
+    def collection(
+        self,
+    ) -> Iterator[tuple[Path, Path, mock.Mock, mock.Mock, mock.Mock, io.StringIO]]:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            network = directory / "nextcloud.json"
+            network.write_text('{"hostName": "nextcloud.test"}')
+            state = directory / "state"
+            state.mkdir()
+            monitor.atomic(
+                state / "approle.json",
+                b'{"role_id": "fixture-role", "secret_id": "fixture-secret"}',
+            )
+            now = time.time()
+            monitor.atomic(
+                state / "offhost-backup.json",
+                json.dumps(
+                    {"checked_at": now, "last_success": now - 60, "result": "success"}
+                ).encode(),
+            )
+            client = mock.Mock()
+            client.token = ""
+            certificate = mock.Mock(
+                side_effect=lambda item: (item[0], {"status": "OK", "days": 45})
+            )
+            with (
+                mock.patch.object(monitor, "RUNTIME", directory),
+                mock.patch.object(monitor, "STATE", state),
+                mock.patch.object(monitor, "Bao", return_value=client),
+                mock.patch.object(monitor, "certificate", certificate),
+                mock.patch.object(monitor, "run") as run,
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
+                yield directory, network, client, certificate, run, errors
+
+    def vault_responses(self) -> dict:
+        now = time.time() - 60
+        stamp = monitor.dt.datetime.fromtimestamp(now, monitor.dt.UTC).isoformat()
+        credential = {
+            "username": "homepage@pve!dashboard",
+            "password": "fixture-password",
+        }
+        return {
+            "auth/approle/login": {"auth": {"client_token": "fixture-token"}},
+            "auth/token/revoke-self": {},
+            "services/data/homepage/proxmox": {"data": {"data": credential}},
+            "services/data/homepage/pihole": {"data": {"data": credential}},
+            **{
+                f"status/data/{name}": {"data": {"data": {"applied_at": now}}}
+                for name in monitor.SERVICES
+            },
+            **{
+                f"ldap/static-role/{name}": {"data": {"last_vault_rotation": stamp}}
+                for name in monitor.SERVICES
+            },
+        }
+
+    def test_openbao_deadline_keeps_independent_snapshot_fresh(self) -> None:
+        for operation in (
+            "auth/approle/login",
+            "services/data/homepage/proxmox",
+            "auth/token/revoke-self",
+        ):
+            with self.subTest(operation=operation), self.collection() as fixture:
+                directory, network, client, certificate, run, errors = fixture
+                status = directory / "status.json"
+                status.write_text(
+                    json.dumps(
+                        {
+                            "checked_at": time.time() - 181,
+                            "ldap": {"status": "OK", "last": "old"},
+                        }
+                    )
+                )
+                run.side_effect = [
+                    b"192.168.2.111\n",
+                    systemd_state(),
+                    systemd_state(),
+                    b"",
+                ]
+                responses = self.vault_responses()
+
+                def request(
+                    path: str,
+                    _data: dict | None = None,
+                    *,
+                    blocked: str = operation,
+                    responses: dict = responses,
+                ) -> dict:
+                    if path == blocked:
+                        time.sleep(0.5)
+                        raise AssertionError("OpenBao phase deadline did not interrupt")
+                    return responses[path]
+
+                client.request.side_effect = request
+                work_seconds = 5 if operation == "auth/token/revoke-self" else 0.1
+                with (
+                    mock.patch.object(monitor, "OPENBAO_SECONDS", work_seconds),
+                    mock.patch.object(monitor, "REVOKE_SECONDS", 0.1),
+                    mock.patch.object(
+                        monitor, "backup", wraps=monitor.backup
+                    ) as backup,
+                ):
+                    run.attach_mock(certificate, "certificate")
+                    run.attach_mock(backup, "backup")
+                    run.attach_mock(client.request, "request")
+                    monitor.collect(network)
+                self.assertEqual(certificate.call_count, len(monitor.SITES) + 1)
+                self.assertEqual(
+                    [call[0] for call in run.mock_calls[: len(monitor.SITES) + 4]],
+                    ["certificate"] * (len(monitor.SITES) + 1)
+                    + ["", "backup", "request"],
+                )
+                self.assertEqual(
+                    run.call_args_list[0].kwargs["timeout"], monitor.DNS_SECONDS
+                )
+                result = json.loads(status.read_text())
+                self.assertTrue(monitor.fresh(result["checked_at"], 5, time.time()))
+                self.assertEqual(result["certificates"]["nextcloud"]["days"], 45)
+                self.assertEqual(result["dns"]["status"], "OK")
+                self.assertEqual(result["backup"]["status"], "OK")
+                if operation != "auth/approle/login":
+                    self.assertEqual(result["ldap"]["status"], "OK")
+                    self.assertNotEqual(result["ldap"]["last"], "old")
+                    self.assertEqual(result["rotation"]["status"], "OK")
+                    client.request.assert_called_with("auth/token/revoke-self", {})
+                else:
+                    self.assertEqual(
+                        result["ldap"], {"status": "Onbekend", "last": None}
+                    )
+                    self.assertEqual(result["rotation"], result["ldap"])
+                self.assertEqual(result["credentials"]["status"], "Fout")
+                self.assertIn(
+                    operation, [call.args[0] for call in client.request.call_args_list]
+                )
+                self.assertIn("revocation incomplete", errors.getvalue())
+
+    def test_deadline_interrupts_a_real_loopback_response_body(self) -> None:
+        release = threading.Event()
+        started = threading.Event()
+
+        class StalledResponse(monitor.Handler):
+            def do_GET(self) -> None:  # noqa: N802 -- Standard library handler hook.
+                self.send_response(200)
+                self.send_header("Content-Length", "100")
+                self.end_headers()
+                self.wfile.write(b"{")
+                started.set()
+                release.wait(timeout=3)
+
+        with monitor.http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0), StalledResponse
+        ) as server:
+            client = monitor.Bao(f"http://127.0.0.1:{server.server_port}")
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                with (
+                    self.assertRaises(monitor.OpenBaoDeadlineError),
+                    monitor.openbao_deadline(1),
+                ):
+                    client.request("fixture")
+                self.assertTrue(started.is_set())
+            finally:
+                release.set()
+                server.shutdown()
+                worker.join()
+
+    def test_certificate_deadline_keeps_completed_probes(self) -> None:
+        release = threading.Event()
+
+        def probe(item: tuple[str, str]) -> tuple[str, dict]:
+            if item[0] == "slow":
+                release.wait(timeout=2)
+            return item[0], {"status": "OK", "days": 45}
+
+        try:
+            with (
+                mock.patch.object(monitor, "certificate", side_effect=probe),
+                mock.patch.object(monitor, "CERTIFICATE_SECONDS", 0.25),
+            ):
+                result = monitor.certificates({"slow": "slow.test", "ok": "ok.test"})
+            self.assertEqual(
+                result,
+                {
+                    "slow": {"status": "Fout", "days": "?"},
+                    "ok": {"status": "OK", "days": 45},
+                },
+            )
+        finally:
+            release.set()
+
+    def test_timed_out_restart_is_confirmed_without_requeuing(self) -> None:
+        for observe_pending in (False, True):
+            with (
+                self.subTest(observe_pending=observe_pending),
+                self.collection() as fixture,
+            ):
+                directory, network, client, _, run, _ = fixture
+                responses = self.vault_responses()
+                client.request.side_effect = (
+                    lambda path, _data=None, responses=responses: responses[path]
+                )
+                dns = b"192.168.2.111\n"
+                run.side_effect = [
+                    dns,
+                    systemd_state(),
+                    systemd_state(),
+                    monitor.subprocess.TimeoutExpired("systemctl", 2),
+                    *([dns, systemd_state(job="123")] if observe_pending else []),
+                    dns,
+                    systemd_state(invocation="b"),
+                ]
+                status_path = directory / "status.json"
+                monitor.collect(network)
+                status = json.loads(status_path.read_text())
+                self.assertEqual(status["credentials"]["status"], "Fout")
+                self.assertEqual(status["rotation"]["status"], "OK")
+                self.assertEqual(
+                    (directory / "credentials.pending").stat().st_mode & 0o777, 0o600
+                )
+                if observe_pending:
+                    monitor.collect(network)
+                    self.assertEqual(
+                        json.loads(status_path.read_text())["credentials"]["status"],
+                        "Fout",
+                    )
+                monitor.collect(network)
+                self.assertEqual(
+                    json.loads(status_path.read_text())["credentials"]["status"], "OK"
+                )
+                commands = [call.args[0][1] for call in run.call_args_list]
+                self.assertEqual(commands.count("try-restart"), 1)
+                self.assertNotIn("restart", commands)
+                self.assertFalse((directory / "credentials.pending").exists())
+
+    def test_failed_credential_restart_retries_the_same_bytes(self) -> None:
+        with self.collection() as fixture:
+            directory, network, client, _, run, _ = fixture
+            responses = self.vault_responses()
+            client.request.side_effect = lambda path, _data=None: responses[path]
+            run.side_effect = [
+                b"192.168.2.111\n",
+                systemd_state(),
+                systemd_state(),
+                RuntimeError("restart job failed"),
+                b"192.168.2.111\n",
+                systemd_state("failed", invocation="f"),
+                b"",
+                b"192.168.2.111\n",
+                systemd_state(invocation="b"),
+                b"192.168.2.111\n",
+            ]
+            credentials = directory / "credentials.env"
+            status = directory / "status.json"
+            monitor.collect(network)
+            self.assertEqual(
+                json.loads(status.read_text())["credentials"]["status"], "Fout"
+            )
+            self.assertEqual(credentials.stat().st_mode & 0o777, 0o600)
+            self.assertFalse((directory / "credentials.applied").exists())
+            written = credentials.stat().st_ino
+            monitor.collect(network)
+            self.assertEqual(
+                json.loads(status.read_text())["credentials"]["status"], "Fout"
+            )
+            monitor.collect(network)
+            self.assertEqual(
+                json.loads(status.read_text())["credentials"]["status"], "OK"
+            )
+            self.assertEqual(credentials.stat().st_ino, written)
+            self.assertEqual(
+                (directory / "credentials.applied").stat().st_mode & 0o777, 0o600
+            )
+            monitor.collect(network)
+            self.assertEqual(run.call_count, 10)
+            self.assertEqual(
+                run.call_args_list[3],
+                mock.call(
+                    [
+                        "systemctl",
+                        "try-restart",
+                        "--no-block",
+                        "--job-mode=fail",
+                        monitor.DASHBOARD,
+                    ],
+                    timeout=monitor.SYSTEMCTL_SECONDS,
+                ),
+            )
+            self.assertEqual(
+                run.call_args_list[6],
+                mock.call(
+                    [
+                        "systemctl",
+                        "restart",
+                        "--no-block",
+                        "--job-mode=fail",
+                        monitor.DASHBOARD,
+                    ],
+                    timeout=monitor.SYSTEMCTL_SECONDS,
+                ),
+            )
+            self.assertEqual(
+                client.request.call_args_list.count(
+                    mock.call("auth/token/revoke-self", {})
+                ),
+                4,
+            )
+
+    def test_inactive_dashboard_does_not_confirm_existing_credentials(self) -> None:
+        with self.collection() as fixture:
+            directory, network, client, _, run, _ = fixture
+            responses = self.vault_responses()
+            client.request.side_effect = lambda path, _data=None: responses[path]
+            content = responses["services/data/homepage/proxmox"]["data"]["data"]
+            monitor.atomic(
+                directory / "credentials.env", monitor.environment(content, content)
+            )
+            run.side_effect = [
+                b"192.168.2.111\n",
+                systemd_state("inactive", invocation="0"),
+                b"192.168.2.111\n",
+                systemd_state(invocation="b"),
+            ]
+            monitor.collect(network)
+            status = json.loads((directory / "status.json").read_text())
+            self.assertEqual(status["credentials"]["status"], "Fout")
+            self.assertFalse((directory / "credentials.applied").exists())
+            monitor.collect(network)
+            status = json.loads((directory / "status.json").read_text())
+            self.assertEqual(status["credentials"]["status"], "OK")
+            self.assertEqual(run.call_count, 4)
+
+    def test_new_credentials_wait_for_the_pending_restart(self) -> None:
+        with self.collection() as fixture:
+            directory, network, client, _, run, _ = fixture
+            responses = self.vault_responses()
+            client.request.side_effect = lambda path, _data=None: responses[path]
+            dns = b"192.168.2.111\n"
+            run.side_effect = [
+                dns,
+                systemd_state(),
+                systemd_state(),
+                b"",
+                dns,
+                systemd_state(job="123"),
+                dns,
+                systemd_state(invocation="b"),
+                systemd_state(invocation="b"),
+                b"",
+                dns,
+                systemd_state(invocation="c"),
+            ]
+            credentials = directory / "credentials.env"
+            status = directory / "status.json"
+            monitor.collect(network)
+            original = credentials.stat().st_ino
+            responses["services/data/homepage/pihole"] = {
+                "data": {"data": {"password": "replacement-fixture"}}
+            }
+            monitor.collect(network)
+            self.assertEqual(credentials.stat().st_ino, original)
+            monitor.collect(network)
+            self.assertNotEqual(credentials.stat().st_ino, original)
+            self.assertEqual(
+                json.loads(status.read_text())["credentials"]["status"], "Fout"
+            )
+            monitor.collect(network)
+            self.assertEqual(
+                json.loads(status.read_text())["credentials"]["status"], "OK"
+            )
+            commands = [call.args[0][1] for call in run.call_args_list]
+            self.assertEqual(commands.count("try-restart"), 2)
+
     def test_failed_backup_verification_never_counts_as_success(self) -> None:
         for failed in (True, False):
             with tempfile.TemporaryDirectory() as temporary:
@@ -146,10 +526,12 @@ class MonitoringTests(unittest.TestCase):
             if path.startswith("status/")
             else {"data": {"last_vault_rotation": stamp}}
         )
-        ldap, rotation = monitor.rotation(client, now)
+        with mock.patch.object(monitor.time, "time", return_value=now):
+            ldap, rotation = monitor.rotation(client)
         self.assertEqual((ldap["status"], rotation["status"]), ("OK", "OK"))
         self.assertNotIn("private", json.dumps([ldap, rotation]))
-        self.assertEqual(monitor.rotation(client, now + 100000)[0]["status"], "Fout")
+        with mock.patch.object(monitor.time, "time", return_value=now + 100000):
+            self.assertEqual(monitor.rotation(client)[0]["status"], "Fout")
 
     def test_api_never_serves_stale_status_or_private_files(self) -> None:
         with (

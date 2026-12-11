@@ -32,6 +32,6 @@ sed -i -E "s/version = \"[^\"]+\";/version = \"${version}\";/" "$pkg_file"
 sed -i -E "s#linuxHash = \"[^\"]+\";#linuxHash = \"${linux_hash}\";#" "$pkg_file"
 sed -i -E "s#darwinHash = \"[^\"]+\";#darwinHash = \"${darwin_hash}\";#" "$pkg_file"
 cd "$repo_root"
-nix build path:.#t3code --no-link
+nix build .#t3code --no-link
 trap - ERR
 printf 't3code updated to %s\n' "$version"

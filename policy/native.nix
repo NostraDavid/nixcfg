@@ -10,7 +10,7 @@
   required ? [],
   expectedHome ? null,
 }: let
-  inherit (import ./lib.nix {inherit lib root den;}) owner allowed violation format;
+  inherit (import ./lib.nix {inherit lib root den;}) owner allowed violation format requiredLocalMcpServers;
   walk = parent: node:
     if node.disabled
     then []
@@ -99,21 +99,18 @@
   homeFiles = home.file or {};
   homePath = home.homeDirectory or "";
   hasFeature = name: builtins.elem name selected;
-  requiredServers = [
-    "agent-memory"
-    "chrome-devtools"
-    "dbhub"
-    "nixos"
-    "playwright"
-  ];
   stableServer = server: let
     prefix = "${homePath}/.local/bin/";
     relativeCommand = lib.removePrefix "${homePath}/" server.command;
   in
-    lib.hasPrefix prefix server.command && homeFiles ? ${relativeCommand} && !(lib.hasInfix "/nix/store/" (builtins.toJSON server));
+    builtins.isString server.command
+    && lib.hasPrefix prefix server.command
+    && homeFiles ? ${relativeCommand}
+    && (homeFiles.${relativeCommand}.enable or true)
+    && !(lib.hasInfix "/nix/store/" (builtins.toJSON server));
   mcp =
-    lib.optional (hasFeature "mcp" && !(builtins.all (name: servers ? ${name}) requiredServers))
-    (violation "required-mcp" homePath "MCP servers" "The selected MCP feature must deliver all local servers required for its platform.")
+    lib.optional (hasFeature "mcp" && !(builtins.all (name: localServers ? ${name}) requiredLocalMcpServers))
+    (violation "required-mcp" homePath "MCP servers" "The selected MCP feature must deliver all required MCP servers as local commands.")
     ++ lib.optional (hasFeature "mcp" && !(lib.all (name: stableServer localServers.${name}) (builtins.attrNames localServers)))
     (violation "stable-mcp-command" homePath "MCP commands" "Every local server must use its installed stable launcher.");
   nativeCodex = lib.optional (hasFeature "codex-browser"

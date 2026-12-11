@@ -580,9 +580,36 @@ def compare(previous: Report, current: Report) -> list[str]:
     return messages
 
 
+def check_snapshot(
+    report: Report,
+    snapshot: Path,
+    markdown_snapshot: Path,
+    serialized: str,
+    document: str,
+) -> int:
+    previous = snapshot.read_text() if snapshot.exists() else None
+    if (
+        previous == serialized
+        and markdown_snapshot.exists()
+        and markdown_snapshot.read_text() == document
+    ):
+        print("Module map is current.")
+        return 0
+    print("Module map is stale. Run: just module-map", file=sys.stderr)
+    if previous is not None:
+        for message in compare(json.loads(previous), report):
+            print(message, file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("generate", "check"))
+    parser.add_argument(
+        "--render",
+        action="store_true",
+        help="Also write the offline HTML report when checking the snapshot",
+    )
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -606,35 +633,33 @@ def main() -> int:
         )
     )
     report = analyze(raw, root)
-    physical_circle_layout(report)
+    if report["policy"].get("valid") is not True:
+        raise ValueError("Structural architecture policy did not pass")
+    effective = report["policy"].get("effective", {})
+    if not effective or any(passed is not True for passed in effective.values()):
+        raise ValueError("Effective architecture checks did not pass")
+
     snapshot = root / "docs/module-map.json"
+    markdown_snapshot = root / "docs/module-map.md"
     serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
     document = markdown(report)
-    if args.command == "check":
-        if (
-            not snapshot.exists()
-            or snapshot.read_text() != serialized
-            or (root / "docs/module-map.md").read_text() != document
-        ):
-            if snapshot.exists():
-                previous: Report = json.loads(snapshot.read_text())
-                for message in compare(previous, report):
-                    print(message, file=sys.stderr)
-            print("Module map is stale. Run: just module-map", file=sys.stderr)
-            return 1
-        print("Module map is current.")
-        return 0
-    rendered = render_html(report, root)
-    outputs = {
-        snapshot: serialized,
-        root / "docs/module-map.md": document,
-        root / "reports/module-map/index.html": rendered,
-    }
+
+    outputs = {}
+    if args.command == "generate" or args.render:
+        outputs[root / "reports/module-map/index.html"] = render_html(report, root)
+    else:
+        physical_circle_layout(report)
+    if args.command == "generate":
+        outputs[snapshot] = serialized
+        outputs[markdown_snapshot] = document
     for path, content in outputs.items():
         if not args.dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
         print(f"{'Would write' if args.dry_run else 'Wrote'} {path.relative_to(root)}")
+
+    if args.command == "check":
+        return check_snapshot(report, snapshot, markdown_snapshot, serialized, document)
     return 0
 
 

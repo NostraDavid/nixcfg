@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import os
 import subprocess
 import sys
 import unittest
@@ -24,6 +25,21 @@ def load_project_picker() -> ModuleType:
 
 
 project_picker = load_project_picker()
+
+
+def setUpModule() -> None:
+    # A commit hook can export the caller's index; fixtures must never use it.
+    git_vars = subprocess.check_output(
+        ["git", "rev-parse", "--local-env-vars"],  # noqa: S607
+        text=True,
+    ).splitlines()
+    environment = patch.dict(
+        os.environ,
+        {k: v for k, v in os.environ.items() if k not in git_vars},
+        clear=True,
+    )
+    environment.start()
+    unittest.addModuleCleanup(environment.stop)
 
 
 class WorktreeListingTests(unittest.TestCase):
@@ -75,20 +91,109 @@ class WorktreeListingTests(unittest.TestCase):
             choices = project_picker.list_registered_worktrees(root / "worktree.git")
             self.assertEqual(choices, [])
 
-    def test_main_and_master_worktree_names(self) -> None:
-        self.assertEqual(project_picker.branch_worktree_name("main", ["main"]), "trunk")
-        self.assertEqual(
-            project_picker.branch_worktree_name("master", ["master"]), "trunk"
-        )
-        self.assertEqual(
-            project_picker.branch_worktree_name("main", ["main", "master"]), "main"
-        )
-        self.assertEqual(
-            project_picker.branch_worktree_name("master", ["main", "master"]), "trunk"
-        )
-        self.assertEqual(
-            project_picker.tag_worktree_name("trunk", ["main"]), "tag-trunk"
-        )
+    def test_worktree_names_are_computed_once_and_keep_collision_order(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "worktree.git").mkdir()
+            (root / "branches/old/feature/.git").mkdir(parents=True)
+            (root / "tags/old/version/.git").mkdir(parents=True)
+            registered = project_picker.WorktreeChoice(
+                "main-here  [branch: main]", root / "main-here", "branch", "main", False
+            )
+            branches = ["feature/a", "feature-a", "main", "master", "tag-main", "tags"]
+            tags = ["feature-a", "main", "skip-PR-123", "tags", "trunk"]
+            with (
+                patch.object(
+                    project_picker,
+                    "list_registered_worktrees",
+                    return_value=[registered],
+                ),
+                patch.object(project_picker, "list_branch_refs", return_value=branches),
+                patch.object(project_picker, "list_tag_refs", return_value=tags),
+                patch.object(
+                    project_picker,
+                    "trunk_branch_name",
+                    wraps=project_picker.trunk_branch_name,
+                ) as trunk_name,
+                patch.object(
+                    project_picker,
+                    "branch_worktree_name",
+                    wraps=project_picker.branch_worktree_name,
+                ) as branch_name,
+            ):
+                choices = project_picker.list_worktrees(root)
+            trunk_name.assert_called_once_with(branches)
+            self.assertEqual(branch_name.call_count, len(branches))
+            self.assertEqual(
+                [
+                    (
+                        choice.path.relative_to(root).as_posix(),
+                        choice.kind,
+                        choice.ref,
+                        choice.can_create,
+                    )
+                    for choice in choices
+                ],
+                [
+                    ("main-here", "branch", "main", False),
+                    ("feature-a", "branch", "feature/a", True),
+                    ("feature-a", "branch", "feature-a", True),
+                    ("trunk", "branch", "master", True),
+                    ("tag-main", "branch", "tag-main", True),
+                    ("branch-tags", "branch", "tags", True),
+                    ("tag-feature-a", "tag", "feature-a", True),
+                    ("tag-tag-main", "tag", "main", True),
+                    ("tag-tags", "tag", "tags", True),
+                    ("tag-trunk", "tag", "trunk", True),
+                    ("branches/old/feature", "branch", "old/feature", False),
+                    ("tags/old/version", "tag", "old/version", False),
+                ],
+            )
+            self.assertEqual(project_picker.trunk_branch_name(["main"]), "main")
+            self.assertEqual(
+                project_picker.branch_worktree_name("main", "main"), "trunk"
+            )
+
+    def test_cold_refresh_timeout_keeps_local_worktrees_available(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bare = root / "worktree.git"
+            bare.mkdir()
+            registered = project_picker.WorktreeChoice(
+                "trunk  [branch: main]", root / "trunk", "branch", "main", False
+            )
+            with (
+                patch.object(
+                    project_picker,
+                    "list_registered_worktrees",
+                    return_value=[registered],
+                ),
+                patch.object(
+                    project_picker, "list_branch_refs", return_value=[]
+                ) as branches,
+                patch.object(project_picker, "list_tag_refs", return_value=[]) as tags,
+                patch.object(
+                    project_picker,
+                    "run",
+                    side_effect=subprocess.TimeoutExpired("git fetch", 10),
+                ) as run,
+            ):
+                self.assertEqual(project_picker.list_worktrees(root), [registered])
+                run.assert_not_called()
+                self.assertEqual(
+                    project_picker.list_worktrees(root, refresh_empty=True),
+                    [registered],
+                )
+            self.assertEqual(
+                run.call_args.args[0][:5],
+                ["git", "--git-dir", str(bare), "fetch", "--prune"],
+            )
+            self.assertEqual(
+                run.call_args.kwargs["timeout"],
+                project_picker.AUTO_FETCH_TIMEOUT_SECONDS,
+            )
+            self.assertEqual(branches.call_count, 3)
+            self.assertEqual(tags.call_count, 3)
 
     def test_tag_worktrees_hide_duplicate_detached_choices(self) -> None:
         with TemporaryDirectory() as directory:
@@ -142,6 +247,130 @@ class WorktreeListingTests(unittest.TestCase):
                 ("scratch", "detached", commit),
             ],
         )
+
+
+class WorktreeAliasTests(unittest.TestCase):
+    def test_global_miss_does_not_enumerate_remote_refs(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            repos = []
+            for index in range(12):
+                repo = root / f"repo-{index}"
+                (repo / "worktree.git").mkdir(parents=True)
+                (repo / "trunk").mkdir()
+                repos.append((f"org/{repo.name}", repo))
+
+            def worktree_list(args: list[str]) -> subprocess.CompletedProcess[str]:
+                self.assertEqual(args[3:], ["worktree", "list", "--porcelain"])
+                trunk = Path(args[2]).parent / "trunk"
+                output = f"worktree {trunk}\nHEAD abc123\nbranch refs/heads/main\n\n"
+                return subprocess.CompletedProcess(args, 0, stdout=output)
+
+            with patch.object(project_picker, "run", side_effect=worktree_list) as run:
+                self.assertIsNone(
+                    project_picker.resolve_worktree_query(repos, "absent", root)
+                )
+            self.assertEqual(run.call_count, len(repos))
+
+    def test_global_aliases_keep_existing_paths_and_ambiguity(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "repo"
+            second = root / "other-repo"
+            tag_repo = root / "release-repo"
+            repos = [
+                ("org/repo", first),
+                ("team/other-repo", second),
+                ("org/release-repo", tag_repo),
+            ]
+            for repo in (first, second, tag_repo):
+                (repo / "worktree.git").mkdir(parents=True)
+            for name in ("trunk", "branch-checkouts", "some-ref"):
+                (first / name).mkdir()
+            (tag_repo / "tag-tag-build-release").mkdir()
+            (second / "branches/legacy/branch/.git").mkdir(parents=True)
+            (second / "tags/legacy/version/.git").mkdir(parents=True)
+            (first / "ordinary-file").touch()
+            outside = root / "external"
+            outside.mkdir()
+            registered = project_picker.WorktreeChoice(
+                "external  [branch: local/topic]",
+                outside,
+                "branch",
+                "local/topic",
+                False,
+            )
+            detached = project_picker.WorktreeChoice(
+                "tag-tag-build-release  [detached: 123abc]",
+                tag_repo / "tag-tag-build-release",
+                "detached",
+                "123abc",
+                False,
+            )
+            with (
+                patch.object(
+                    project_picker,
+                    "list_registered_worktrees",
+                    side_effect=lambda bare: {
+                        first: [registered],
+                        tag_repo: [detached],
+                    }.get(bare.parent, []),
+                ),
+                patch.object(
+                    project_picker,
+                    "list_branch_refs",
+                    return_value=[
+                        "build-release",
+                        "checkouts",
+                        "main",
+                        "missing",
+                        "ordinary-file",
+                        "some/ref",
+                        "tag-build-release",
+                    ],
+                ),
+                patch.object(
+                    project_picker, "list_tag_refs", return_value=["build/release"]
+                ),
+            ):
+                for query, path in (
+                    ("main", first / "trunk"),
+                    ("some/ref", first / "some-ref"),
+                    ("some-ref", first / "some-ref"),
+                    ("ref]", first / "some-ref"),
+                    ("some-ref  [branch: some-ref]", first / "some-ref"),
+                    ("build/release", tag_repo / "tag-tag-build-release"),
+                    ("tag-tag-build-release", tag_repo / "tag-tag-build-release"),
+                    ("123abc", None),
+                    ("checkouts", first / "branch-checkouts"),
+                    ("local-topic", outside),
+                    ("legacy/branch", second / "branches/legacy/branch"),
+                    ("legacy-version", second / "tags/legacy/version"),
+                    ("ordinary-file", first / "ordinary-file"),
+                    ("missing", None),
+                ):
+                    with self.subTest(query=query):
+                        self.assertEqual(
+                            project_picker.resolve_worktree_query(repos, query, root),
+                            path,
+                        )
+
+                with patch.object(Path, "iterdir", side_effect=PermissionError):
+                    self.assertEqual(
+                        project_picker.resolve_worktree_query(
+                            repos, "build/release", root
+                        ),
+                        tag_repo / "tag-tag-build-release",
+                    )
+
+                (second / "some-ref").mkdir()
+                self.assertIsNone(
+                    project_picker.resolve_worktree_query(repos, "some-ref", root)
+                )
+                self.assertEqual(
+                    project_picker.resolve_worktree_query(repos, "some-ref", first),
+                    first / "some-ref",
+                )
 
 
 class WorktreeUpstreamTests(unittest.TestCase):

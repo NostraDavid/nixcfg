@@ -236,8 +236,8 @@ done
 test "$(rg -c 'hash = "sha512-A{86}==";' "$cli")" = 4
 sed -n '/x86_64-linux = {/,/};/p' "$desktop" | rg -q 'hash = "sha256-BA{42}=";'
 sed -n '/aarch64-darwin = {/,/};/p' "$desktop" | rg -q 'hash = "sha256-CA{42}=";'
-linux_build='build path:.#opencode-v2 path:.#opencode-v2-desktop --no-link --no-write-lock-file'
-darwin_eval='eval --raw path:.#packages.aarch64-darwin.opencode-v2-desktop.drvPath --no-write-lock-file'
+linux_build='build .#opencode-v2 .#opencode-v2-desktop --no-link --no-write-lock-file'
+darwin_eval='eval --raw .#packages.aarch64-darwin.opencode-v2-desktop.drvPath --no-write-lock-file'
 cmp <(printf '%s\n' "$linux_build" "$darwin_eval") <(tail -n 2 "${TEST_REPO}/builds.log")
 cp "${TEST_REPO}/builds.log" "${test_root}/builds.before"
 cp "$cli" "${test_root}/opencode-v2.before"

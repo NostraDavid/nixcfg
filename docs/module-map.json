@@ -5978,7 +5978,7 @@
       ]
     }
   ],
-  "generator": "2083b5390a3bfabda254926cfd000342b5cd3aef4913067e3aa5ea2ff052ff1e",
+  "generator": "8a4d28e328439eca470648185bda4d593d1a3834c8f41ae4a9ca336699f51503",
   "modules": [
     {
       "children": [],
@@ -6839,13 +6839,13 @@
         "NixOS:homepage"
       ],
       "kind": "feature",
-      "lines": 65,
+      "lines": 66,
       "merge_into": null,
       "parents": [
         "features/homepage/default.nix"
       ],
       "path": "features/homepage/_monitor.nix",
-      "sha256": "c3574285752a756f13762c154370d771582bcefa7eb9686a19ee118b75808e26",
+      "sha256": "65e973d2801b6fc8a5891fd59043c9fbe0294fb2ffaee1369002c04c77eff3b3",
       "status": "used"
     },
     {
@@ -8861,11 +8861,11 @@
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 119,
+      "lines": 120,
       "merge_into": null,
       "parents": [],
       "path": "policy/lib.nix",
-      "sha256": "adf05e5d355d925f32e31dfc824d48c6b8f05dcf782e9097c5f415918beadc32",
+      "sha256": "c72cc5e697356e2b0314056d9e150e44d1525936d638d2695129488be52f1c4f",
       "status": "unobserved"
     },
     {
@@ -8883,11 +8883,11 @@
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 155,
+      "lines": 152,
       "merge_into": null,
       "parents": [],
       "path": "policy/native.nix",
-      "sha256": "fed19441c917416e645296a13bd246f0a000f6b865d39e6d8165a3cc0165b32d",
+      "sha256": "f7bcbeecfe651a02c3579ed76b59f2c22a10800e38cde73ac48223f628b6deab",
       "status": "unobserved"
     },
     {

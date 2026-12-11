@@ -19,19 +19,10 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v20
       - name: Check Wodan VEX conditions
         run: nix eval --impure --json --file checks/vex.nix
-      - name: Enforce architecture and host policy
+      - name: Enforce architecture policy and verify the module map
         run: |
-          nix shell --inputs-from . nixpkgs#python3 nixpkgs#just --command just architecture-check
-      - name: Check and render the module map
-        run: |
-          # shellcheck disable=SC2016
           nix shell --inputs-from . nixpkgs#python3 nixpkgs#graphviz nixpkgs#just \
-            --command bash -e -c '
-              status=0
-              just module-map-check || status=$?
-              just module-map
-              exit "$status"
-            '
+            --command just module-map-ci
       - name: Upload the offline module map
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,12 +50,17 @@ jobs:
             .#legacyPackages.x86_64-linux.unstable.statix \
             .#legacyPackages.x86_64-linux.unstable.deadnix \
             --command bash -e -c '
-              just hooks-run
+              SKIP=check-architecture just hooks-run
               just check
               just lint
             '
       - name: Evaluate base configurations and non-image outputs
-        run: nix eval --impure --json --file checks/runtime-configuration.nix
+        # Keep the exported names covered without reevaluating their predicates.
+        run: |
+          nix eval --impure --json --file checks/runtime-configuration.nix \
+            --apply 'result:
+              assert result.checks ? architecture && result.checks ? woodpecker-architecture;
+              result // { checks = builtins.removeAttrs result.checks [ "architecture" "woodpecker-architecture" ]; }'
       - name: Check tooling package sources
         run: nix eval --impure --json --file checks/tooling.nix
       - name: Test advisory security reporting

@@ -9,6 +9,12 @@ module-map-check:
   @python3 checks/test-module-map.py
   @python3 scripts/module_map.py check
 
+# Run architecture fixtures and check the map while writing the CI HTML artifact.
+[group('maintenance')]
+module-map-ci:
+  @python3 checks/test-architecture.py
+  @python3 scripts/module_map.py check --render
+
 # Show filesystem and Nix store usage quickly.
 [group('maintenance')]
 space:
@@ -73,3 +79,9 @@ cleanup older_than_hm="30 days" older_than_nix="14d":
 architecture-check:
   @python3 checks/test-architecture.py
   @nix eval --impure --json --expr 'import ./checks/architecture.nix {}'
+
+# Check declared Den architecture without evaluating native configurations.
+[group('maintenance')]
+architecture-structure-check:
+  @nix eval --impure --json --file scripts/module-graph.nix \
+    --apply 'f: let inherit ((f {}).policy) valid report; in if valid then true else throw (builtins.toJSON report)'

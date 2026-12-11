@@ -244,8 +244,8 @@ Voer dit uit op je laptop/werkstation in deze repo:
 just app-vms-check
 ```
 
-Deze recipe gebruikt `path:.`, zodat checks ook werken zolang nieuwe files nog
-niet door Git getrackt zijn.
+Deze recipe gebruikt de Git-gefilterde flake. Maak een nieuw bronbestand
+zichtbaar voor Nix met `git add -N -- <bestand>` zonder het al te committen.
 
 ## Deployen
 
@@ -269,8 +269,8 @@ just deploy-apps root@apps
 `david@192.168.2.110` en `david@192.168.2.111`. Ze hebben dus geen DNS-record
 nodig.
 
-De deploy recipes gebruiken bewust `path:.`, zodat ze ook werken tijdens lokaal
-itereren met untracked files.
+De deployrecipes gebruiken dezelfde Git-gefilterde bron als de checks. Voeg geen
+lokale geheimen, gegenereerde bestanden of deploymentstate toe aan Git.
 
 De Pi-hole DHCP-pool geeft adressen van `192.168.2.200` tot en met
 `192.168.2.254` uit. Houd de vaste adressen `.110` en `.111` buiten die pool.

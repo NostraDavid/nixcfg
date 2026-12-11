@@ -19,7 +19,7 @@ repos:
         name: check Den architecture and effective configuration policies
         entry: just architecture-check
         language: system
-        files: '^(features/|profiles/|hosts/|nix/|policy/|flake\.(nix|lock)$|checks/test-architecture\.py$|\.pre-commit-config\.yaml$)'
+        files: '^(features/|profiles/|hosts/|nix/|policy/|flake\.(nix|lock)$|checks/(architecture\.nix|test-architecture\.py)$|\.pre-commit-config\.yaml$)'
         pass_filenames: false
 
       - id: check-bootstrap-host
@@ -106,6 +106,20 @@ repos:
         files: "^(dotfiles/ndtk/\\.local/bin/(repos\\.sh|_repos_.*\\.py|_repo_checkouts\\.py)$|dotfiles/ndtk/tests/test_git_repos\\.py$|\\.pre-commit-config\\.yaml$)"
         pass_filenames: false
 
+      - id: check-project-picker
+        name: check NDTK project and worktree selection
+        entry: python3 dotfiles/ndtk/tests/test_project_picker.py
+        language: system
+        files: '^(dotfiles/ndtk/(\.local/bin/project_picker|tests/test_project_picker)\.py|\.pre-commit-config\.yaml)$'
+        pass_filenames: false
+
+      - id: check-homepage-monitor
+        name: check Homepage refresh and credential restart recovery
+        entry: python3 checks/test-homepage-monitor.py
+        language: system
+        files: '^(features/homepage/|scripts/(homepage-monitor|openbao)\.py$|checks/test-homepage-monitor\.py$|\.pre-commit-config\.yaml$)'
+        pass_filenames: false
+
       - id: check-agent-instructions
         name: check agent instructions and skill links
         entry: just check-agent-instructions
@@ -145,7 +159,7 @@ repos:
         name: check upgrade logging and on-demand fixes
         entry: bash checks/test-upgrade.sh
         language: system
-        files: '^(just/(maintenance|nixos|packages)\.just|scripts/update-review(-opencode)?\.py|checks/test-upgrade\.sh)$'
+        files: '^(just/(maintenance|nixos|packages|proxmox)\.just|scripts/update-review(-opencode)?\.py|checks/test-upgrade\.sh)$'
         pass_filenames: false
 
       - id: check-release-updaters

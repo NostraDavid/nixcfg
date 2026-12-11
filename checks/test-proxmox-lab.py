@@ -16,6 +16,27 @@ spec.loader.exec_module(lab)
 
 
 class LabBoundaries(unittest.TestCase):
+    def test_build_and_deploy_use_git_filtered_source(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "nixos.qcow2"
+            image.touch()
+            with patch.object(lab, "output", return_value=directory) as output:
+                self.assertEqual(lab.build_image(), str(image))
+                self.assertEqual(
+                    output.call_args.args[0][:3],
+                    ["nix", "build", ".#forgejo-lab-image"],
+                )
+        with (
+            patch.object(lab, "require_repo"),
+            patch.object(lab, "remote"),
+            patch.object(lab, "run") as run,
+        ):
+            lab.deploy()
+            self.assertEqual(
+                run.call_args.args[0][:4],
+                ["nixos-rebuild", "switch", "--flake", ".#forgejo-lab"],
+            )
+
     def test_production_and_duplicate_addresses_are_rejected(self) -> None:
         for address in ("192.168.2.100", lab.GUEST):
             with patch.object(lab, "PVE", address), self.assertRaises(RuntimeError):

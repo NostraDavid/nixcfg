@@ -34,6 +34,7 @@ in {
           ProtectHome = true;
           ProtectSystem = "strict";
           ReadWritePaths = ["/run/homepage-monitor" "/var/lib/homepage-monitor"];
+          # The collector budgets 48 seconds for probes, OpenBao and revocation.
           TimeoutStartSec = "90s";
         };
       };

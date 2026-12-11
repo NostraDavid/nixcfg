@@ -68,9 +68,11 @@ De API-geheimen staan in OpenBao onder `services/data/homepage/proxmox` en
 103 en deze twee geheimen, plus de vier benodigde status- en rotatiepaden. De
 AppRole mag geen LDAP-wachtwoorden lezen. Bootstrapgegevens staan met mode
 `0600` in `/var/lib/homepage-monitor/approle.json`. De minuuttaak maakt een
-beschermd omgevingsbestand in `/run/homepage-monitor/credentials.env` en
-herstart Homepage alleen als zijn widgetgeheimen veranderen. Geheimen staan niet
-in Git of de Nix-store.
+beschermd omgevingsbestand in `/run/homepage-monitor/credentials.env`. Een
+wijziging telt pas als toegepast nadat de herstart is bevestigd. Bij een
+mislukte herstart probeert de volgende taak dezelfde wijziging opnieuw. De
+collector start een bewust gestopte dienst niet. Geheimen staan niet in Git of
+de Nix-store.
 
 Home Assistant gebruikt `https://homeassistant.powerlan.empire/`. Alle links
 gebruiken HTTPS. De ongebruikte Passvault op VM 107 is buiten gebruik gesteld;
@@ -97,12 +99,15 @@ rapportage en voor de back-ups die daarheen worden gekopieerd. Een onbekende of
 oude meting wordt niet als gezond voorgesteld. Een kopie telt pas mee nadat de
 onafhankelijke herstelsleutel haar heeft ontsleuteld.
 
-`scripts/homepage-monitor.py` verzamelt deze gegevens iedere minuut. Alleen
-lokale processen kunnen de status-API op `127.0.0.1:3001/status.json` opvragen.
-De API serveert geen andere bestanden en weigert gegevens ouder dan drie
-minuten. De browser krijgt alleen de samenvatting; API-geheimen en
-wachtwoordhashes worden niet gepubliceerd. Alle diensticonen komen van `/icons/`
-op de eigen proxy en hebben tijdens gebruik geen externe CDN nodig.
+`scripts/homepage-monitor.py` verzamelt deze gegevens iedere minuut. Bij een
+trage of onbereikbare OpenBao blijven de DNS-, TLS- en back-upresultaten
+beschikbaar. De collector geeft OpenBao maximaal achttien seconden en reserveert
+nog vier seconden voor het intrekken van het token. Alleen lokale processen
+kunnen de status-API op `127.0.0.1:3001/status.json` opvragen. De API serveert
+geen andere bestanden en weigert gegevens ouder dan drie minuten. De browser
+krijgt alleen de samenvatting; API-geheimen en wachtwoordhashes worden niet
+gepubliceerd. Alle diensticonen komen van `/icons/` op de eigen proxy en hebben
+tijdens gebruik geen externe CDN nodig.
 
 ## Netwerk en certificaten
 
@@ -154,8 +159,8 @@ verdwijnen. De CA en certificaatstate staan op de certificaten-VM. Zie de
 ## Grenzen en gecontroleerde werking
 
 De widgetgeheimen van Proxmox en Pi-hole worden nog niet automatisch vernieuwd.
-Een wijziging in OpenBao wordt binnen een minuut overgenomen. De bestaande
-dagelijkse LDAP-wachtwoordrotatie blijft zelfstandig werken.
+De eerstvolgende geslaagde minuuttaak neemt een wijziging in OpenBao over. De
+bestaande dagelijkse LDAP-wachtwoordrotatie blijft zelfstandig werken.
 
 Op 25 oktober 2026 zijn de echte Proxmox- en Pi-hole-statistieken, alle
 geconfigureerde HTTPS-controles, DNS-antwoorden, LDAP-bevestigingen en de
@@ -166,7 +171,7 @@ van beide LDAP-geheimen en van de OpenBao-beheerpolicy.
 Een volledige VM-herstart heeft bevestigd dat Homepage zijn geheimen zelf
 opnieuw ophaalt. De runtimebestanden hebben mode `0600`; de openbare API en logs
 bevatten geen widgetgeheimen. De lokale status-API weigert andere bestandspaden
-en oude gegevens. `just homepage-monitor-test` bevat acht tests voor deze
-grenzen en de publicatie van uitsluitend geverifieerde back-ups. Pi-hole heeft
-de nieuwe appinstelling zonder herstart geladen; DNS en het bestaande
-beheerderswachtwoord zijn behouden.
+en oude gegevens. `just homepage-monitor-test` dekt deze grenzen, trage
+OpenBao-aanroepen, mislukte herstarts en de publicatie van uitsluitend
+geverifieerde back-ups. Pi-hole heeft de nieuwe appinstelling zonder herstart
+geladen; DNS en het bestaande beheerderswachtwoord zijn behouden.

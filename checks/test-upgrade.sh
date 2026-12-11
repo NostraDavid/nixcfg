@@ -17,6 +17,15 @@ mkdir -p "$tmp/bin" "$tmp/runtime" "$tmp/repo/scripts" "$tmp/repo/pkgs/t3code"
 cd "$tmp/repo"
 cp "$repo/Justfile" .
 cp -R "$repo/just" .
+for recipe in test switch boot build-vm; do
+    command=$("$REAL_JUST" --dry-run "$recipe" frigg 2>&1)
+    if [[ $command != *'--flake .#"frigg"'* ]]; then
+        printf 'Expected a Git-backed flake for %s:\n%s\n' "$recipe" "$command" >&2
+        exit 1
+    fi
+done
+command=$("$REAL_JUST" --dry-run app-vm-deploy homepage fixture 2>&1)
+[[ $command == *'--flake .#"homepage"'* ]]
 cp "$repo/scripts/update-review.py" scripts/
 touch scripts/github-auth.sh
 echo '{"root":"root","nodes":{"root":{"inputs":{}}}}' >flake.lock

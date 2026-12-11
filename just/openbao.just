@@ -1,13 +1,13 @@
 # Build and exercise real OpenBao and LDAP, without contacting production.
 [group('openbao')]
 openbao-check:
-  @nix build path:.#checks.x86_64-linux.openbao --no-link --print-build-logs
+  @nix build .#checks.x86_64-linux.openbao --no-link --print-build-logs
   @just app-vm-check openbao
   @python3 checks/test-freeipa-policy.py
 
 [group('openbao')]
 openbao-image-check:
-  @nix build path:.#checks.x86_64-linux.openbao-image --no-link --print-build-logs
+  @nix build .#checks.x86_64-linux.openbao-image --no-link --print-build-logs
 
 [group('openbao')]
 openbao-vm-init:
@@ -15,21 +15,21 @@ openbao-vm-init:
 
 [group('openbao')]
 openbao-vm-plan:
-  @image_dir="$(nix build path:.#openbao-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_image_path="$image_dir/nixos.qcow2" tofu -chdir=infra/openbao plan
+  @image_dir="$(nix build .#openbao-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_image_path="$image_dir/nixos.qcow2" tofu -chdir=infra/openbao plan
 
 [group('openbao')]
 openbao-vm-apply:
-  @image_dir="$(nix build path:.#openbao-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_image_path="$image_dir/nixos.qcow2" tofu -chdir=infra/openbao apply
+  @image_dir="$(nix build .#openbao-image --no-link --print-out-paths)"; SSL_CERT_FILE="$PWD/hosts/physical/wodan/certs/proxmox.crt" TF_VAR_image_path="$image_dir/nixos.qcow2" tofu -chdir=infra/openbao apply
 
 # Create the independent recovery key on this workstation, never on Proxmox.
 [group('openbao')]
 openbao-recovery-setup:
-  @nix shell path:.#legacyPackages.x86_64-linux.age --command python3 scripts/openbao-maintain.py setup
+  @nix shell .#legacyPackages.x86_64-linux.age --command python3 scripts/openbao-maintain.py setup
 
 # Provision only the three service accounts and the restricted password-write ACIs.
 [group('openbao')]
 openbao-directory-bootstrap:
-  @nix shell path:.#legacyPackages.x86_64-linux.krb5 path:.#legacyPackages.x86_64-linux.openldap --command python3 scripts/freeipa-policy.py bootstrap-openbao
+  @nix shell .#legacyPackages.x86_64-linux.krb5 .#legacyPackages.x86_64-linux.openldap --command python3 scripts/freeipa-policy.py bootstrap-openbao
 
 # Initialize after the new VM's SSH fingerprint and independent recovery key are verified.
 [group('openbao')]
@@ -65,7 +65,7 @@ openbao-activate:
   @ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes root@192.168.2.100 'systemctl start openbao-consumer.service'
   @nextcloud_ip="$(just nextcloud-address)"; ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes "david@$nextcloud_ip" 'sudo -n systemctl start openbao-consumer.service'
   @ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes david@192.168.2.112 'sudo -n openbao-ops finalize && sudo -n openbao-ops snapshot'
-  @nix shell path:.#legacyPackages.x86_64-linux.age --command python3 scripts/openbao-maintain.py backup
+  @nix shell .#legacyPackages.x86_64-linux.age --command python3 scripts/openbao-maintain.py backup
   @touch "$HOME/.local/state/nixcfg/openbao/enabled"
 
 [group('openbao')]

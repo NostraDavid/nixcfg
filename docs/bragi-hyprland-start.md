@@ -9,7 +9,7 @@ wordt bewust geen uit i3 vertaalde Hyprland-configuratie beheerd.
 Voer vanuit de repository uit:
 
 ```bash
-nix eval path:.#nixosConfigurations.bragi.config.system.build.toplevel.drvPath --raw
+nix eval .#nixosConfigurations.bragi.config.system.build.toplevel.drvPath --raw
 ```
 
 Gebruik `path:.` zodat Nix ook nieuwe, nog niet door Git gevolgde bestanden

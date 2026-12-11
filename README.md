@@ -24,7 +24,8 @@ artifact.
 
 Run `just architecture-check` to check dependency boundaries and effective host
 capabilities. These policies also run during configuration evaluation and CI.
-They use evaluated configuration, not only directory names.
+They use evaluated configuration, not only directory names. For fast feedback on
+Den composition alone, run `just architecture-structure-check`.
 
 ## Usage
 
@@ -32,6 +33,10 @@ They use evaluated configuration, not only directory names.
 # apply the wodan configuration
 sudo nixos-rebuild switch --flake .#wodan
 ```
+
+The standard Just deployment recipes use the Git-backed flake. To include a new
+source file before committing it, run `git add -N -- <file>` for that file. Do
+not add local secrets, generated files, or deployment state.
 
 ### Upgrade and review the output
 
