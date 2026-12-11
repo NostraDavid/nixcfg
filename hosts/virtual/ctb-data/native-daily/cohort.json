@@ -431,7 +431,9 @@
     "ZORA-EUR",
     "ZRC-EUR",
     "ZRO-EUR",
-    "ZRX-EUR"
+    "ZRX-EUR",
+    "ACE-EUR",
+    "AF-EUR"
   ],
   "start": "2025-12-08",
   "end": "2026-12-08"
