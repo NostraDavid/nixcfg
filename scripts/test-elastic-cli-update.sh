@@ -16,7 +16,7 @@ case "$*" in
         sed -i -e 's/version = "old"/version = "new"/' -e 's/hash = "old"/hash = "new"/g' "$file"
         [[ "${FAIL:-}" != update ]] || exit 17
         ;;
-    'build path:.#elastic-cli --no-link')
+    'build .#elastic-cli --no-link')
         grep -q 'version = "new"' "$file"
         [[ $(grep -c 'hash = "new"' "$file") == 2 ]]
         case "${FAIL:-}" in

@@ -90,9 +90,9 @@ VM-configuratiebestand staat op de Proxmox-host in
 `/root/k3s-before-nixos-20261025.conf`. Herstel met die oude configuratie en
 disks vereist een uitgeschakelde VM.
 
-`nix build path:.#k3s-image` bouwt de initiële diskimage. De bestaande VM is
-eenmalig via de Proxmox-shell omgezet; er is geen lege OpenTofu-state op de
-bestaande infrastructuur toegepast. Na installatie beheert `just deploy-k3s` het
+`nix build .#k3s-image` bouwt de initiële diskimage. De bestaande VM is eenmalig
+via de Proxmox-shell omgezet; er is geen lege OpenTofu-state op de bestaande
+infrastructuur toegepast. Na installatie beheert `just deploy-k3s` het
 NixOS-systeem, de containers en de Kubernetes-manifests. `just k3s-poc-test`
 controleert de HTTP-readiness en geheimenafscherming.
 

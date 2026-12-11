@@ -8,14 +8,11 @@ let
     (flake.lib.mkMimir2 {
       extraHomeModules = [flake.modules.homeManager.workstation];
     }).config;
-  names = [
-    "agent-memory"
-    "chrome-devtools"
-    "dbhub"
-    "hex"
-    "nixos"
-    "playwright"
-  ];
+  names =
+    (import ../policy/lib.nix {
+      inherit lib;
+      root = ../.;
+    }).requiredLocalMcpServers;
   packages = [
     "engrim"
     "dbhub"
@@ -124,7 +121,7 @@ in {
       linux = flake.packages.x86_64-linux.opencode-v2-desktop;
       darwin = flake.packages.aarch64-darwin.opencode-v2-desktop;
       installed = package: profile:
-        builtins.length (builtins.filter (p: p.outPath == package.outPath) profile.home.packages) == 1;
+        builtins.length (builtins.filter (p: (p.pname or null) == package.pname && p.outPath == package.outPath) profile.home.packages) == 1;
     in
       assert linux.version == pkgs.opencode-v2.version && darwin.version == linux.version;
       assert lib.all (installed linux) linuxProfiles;
@@ -182,7 +179,9 @@ in {
     packages = assert lib.all (profile: lib.all (name: builtins.any (p: (p.pname or "") == name) profile.home.packages) packages) allProfiles; true;
     stableNixos = assert lib.all (profile:
       builtins.any (package:
-        builtins.elem (toString package) [
+        (package.pname or "")
+        == "mcp-nixos"
+        && builtins.elem (toString package) [
           (toString pkgs.mcp-nixos)
           (toString flake.darwinConfigurations.loki.pkgs.mcp-nixos)
         ])
@@ -204,7 +203,7 @@ in {
         server = profile.nixcfg.mcp.servers.${name};
         relative = lib.removePrefix "${profile.home.homeDirectory}/" server.command;
       in
-        lib.hasPrefix "${profile.home.homeDirectory}/.local/bin/" server.command && profile.home.file ? ${relative} && !(lib.hasInfix "/nix/store/" (builtins.toJSON server)))
+        lib.hasPrefix "${profile.home.homeDirectory}/.local/bin/" server.command && profile.home.file ? ${relative} && (profile.home.file.${relative}.enable or true) && !(lib.hasInfix "/nix/store/" (builtins.toJSON server)))
       (builtins.attrNames (lib.filterAttrs (_: server: server ? command) profile.nixcfg.mcp.servers)))
     allProfiles; true;
     portableServerPaths = assert lib.all (profile: lib.all (server: !(lib.hasInfix "/nix/store/" (builtins.toJSON server))) (builtins.attrValues profile.nixcfg.mcp.servers)) allProfiles; true;

@@ -5,7 +5,7 @@ hooks-run:
 # Validate managed agent skills, shared references, and Home Manager links.
 [group('lint')]
 check-agent-instructions:
-  @{{nix_clean_env}} nix build 'path:.#checks.x86_64-linux.agent-instructions' --no-link
+  @{{nix_clean_env}} nix build '.#checks.x86_64-linux.agent-instructions' --no-link
 
 [group('lint')]
 lint-ruff:

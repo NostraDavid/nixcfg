@@ -1,5 +1,7 @@
-{root ? ../.}: let
-  flake = builtins.getFlake (toString root);
+{
+  root ? ../.,
+  flake ? builtins.getFlake (toString root),
+}: let
   inherit (flake.inputs.nixpkgs) lib;
   ownership = import ../policy/lib.nix {
     inherit lib den;

@@ -96,18 +96,21 @@ actual module imports, option-definition provenance, installed packages, and
 launcher configuration.
 
 Managed interactive homes require annotation and MCP capabilities. Selecting
-annotation must install Pinta. Selecting MCP must deliver all eight local
-servers with existing launchers under the configured home directory. Native
-Codex launchers remain selected on Wodan, Frigg, and Bragi; CUA remains
-disabled. The checks also reject competing Chromium packages in one home
-environment.
+annotation must install Pinta. Selecting MCP must deliver the required local
+servers defined in `policy/lib.nix`, each with an enabled launcher under the
+configured home directory. Native Codex launchers remain selected on Wodan,
+Frigg, and Bragi; CUA remains disabled. The checks also reject competing
+Chromium packages in one home environment.
 
 The policies run at three boundaries:
 
 1. Den evaluation rejects invalid aspect composition.
 2. Native configuration assertions reject invalid imports and effective values.
-3. `checks.architecture`, `just architecture-check`, hooks, and CI check the
-   complete fleet and run negative mutation fixtures.
+3. `checks.architecture` checks effective configuration across the complete
+   fleet. `just architecture-check` and CI also run negative mutation fixtures.
+   CI checks the effective configuration in the same evaluation as the module
+   map. For a structural check without native evaluation, run
+   `just architecture-structure-check`.
 
 Local hooks are convenience checks. Enforcing a remote merge gate additionally
 requires branch protection with required CI status checks. That repository

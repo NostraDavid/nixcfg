@@ -12,7 +12,7 @@ status=0
 nix run nixpkgs#nix-update -- -F elastic-cli || status=$?
 cp -p "$pkg_file" "$tmp/updated"
 if ((status == 0)); then
-    nix build path:.#elastic-cli --no-link || status=$?
+    nix build .#elastic-cli --no-link || status=$?
 fi
 if ((status != 0)); then
     # Reverse only our update; never replace concurrent edits with the backup.

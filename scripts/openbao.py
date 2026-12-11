@@ -140,9 +140,15 @@ def atomic(
         Path(temporary).unlink(missing_ok=True)
 
 
-def run(command: list, *, data: bytes | None = None, env: dict | None = None) -> bytes:
+def run(
+    command: list,
+    *,
+    data: bytes | None = None,
+    env: dict | None = None,
+    timeout: float = 120,
+) -> bytes:
     result = subprocess.run(  # noqa: S603 -- Fixed operations pass argument arrays, never shell input.
-        command, input=data, capture_output=True, check=False, timeout=120, env=env
+        command, input=data, capture_output=True, check=False, timeout=timeout, env=env
     )
     if result.returncode:
         raise RuntimeError(

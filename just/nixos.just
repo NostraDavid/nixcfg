@@ -33,7 +33,7 @@ fix:
 test host=default_host:
   @opts=(); \
   if [ "{{host}}" = "frigg" ]; then opts+=(--option max-jobs 2 --option cores 4); fi; \
-  sudo nixos-rebuild test "${opts[@]}" --flake path:.#"{{host}}"
+  sudo nixos-rebuild test "${opts[@]}" --flake .#"{{host}}"
 
 # Apply a host configuration immediately and persist across reboots.
 [group('nixos')]
@@ -44,7 +44,7 @@ switch host=default_host noninteractive="":
   just forgejo-support-warning; \
   opts=(); \
   if [ "{{host}}" = "frigg" ]; then opts+=(--option max-jobs 2 --option cores 4); fi; \
-  sudo {{noninteractive}} nixos-rebuild switch "${opts[@]}" --flake path:.#"{{host}}" 2>&1 | tee /tmp/just-switch.log; \
+  sudo {{noninteractive}} nixos-rebuild switch "${opts[@]}" --flake .#"{{host}}" 2>&1 | tee /tmp/just-switch.log; \
   if [ "{{host}}" = "wodan" ] && [ "$(hostname | cut -d . -f 1)" = "wodan" ]; then python3 scripts/snapshot-herdr-core.py; fi; \
   }
 
@@ -53,12 +53,12 @@ switch host=default_host noninteractive="":
 boot host=default_host:
   @opts=(); \
   if [ "{{host}}" = "frigg" ]; then opts+=(--option max-jobs 2 --option cores 4); fi; \
-  sudo nixos-rebuild boot "${opts[@]}" --flake path:.#"{{host}}"
+  sudo nixos-rebuild boot "${opts[@]}" --flake .#"{{host}}"
 
 # Build a VM for the selected host configuration.
 [group('nixos')]
 build-vm host=default_host:
-  @nixos-rebuild build-vm --flake path:.#"{{host}}"
+  @nixos-rebuild build-vm --flake .#"{{host}}"
 
 # Safer deploy when disk pressure is high.
 [group('nixos')]

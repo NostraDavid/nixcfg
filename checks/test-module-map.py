@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression checks for changes in module usage and absorption candidates."""
 
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -13,6 +15,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts import module_map  # noqa: E402
+
+HTML_TEMPLATE = '<script type="application/json">"__MODULE_MAP_DATA__"</script>'
 
 
 class ModuleMapTests(unittest.TestCase):
@@ -34,6 +38,7 @@ class ModuleMapTests(unittest.TestCase):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("{}\n")
+        (self.root / "scripts/module-map.html").write_text(HTML_TEMPLATE)
         self.raw: module_map.Graphs = {
             "schema": 1,
             "wiring": [{"file": "flake.nix", "parent": None, "disabled": False}],
@@ -251,6 +256,25 @@ class ModuleMapTests(unittest.TestCase):
         self.assertEqual(module["status"], "wiring-only")
         self.assertEqual(module["contexts"], ["wiring:Registered Den aspects"])
 
+    def test_structural_policy_does_not_force_native_configurations(self) -> None:
+        expression = f"""
+          let
+            flake = builtins.getFlake {json.dumps(str(ROOT))};
+            native = throw "Structural checks must not force native configurations";
+            graph = import {ROOT}/scripts/module-graph.nix {{
+              flake = flake // {{
+                nixosConfigurations = native;
+                darwinConfigurations = native;
+                homeConfigurations = native;
+              }};
+            }};
+          in graph.policy.valid
+        """
+        result = module_map.run(
+            ["nix", "eval", "--impure", "--json", "--expr", expression], cwd=ROOT
+        )
+        self.assertIs(json.loads(result), True)
+
     def test_actual_den_selection_records_feature_owner(self) -> None:
         # Resolve a real feature through Den without constructing an OS closure.
         expression = f"""
@@ -299,9 +323,6 @@ class ModuleMapTests(unittest.TestCase):
     def test_embedded_data_cannot_close_script_tag(self) -> None:
         report = self.circle_report()
         report["contexts"][0]["label"] = "</script><script>unsafe()</script>"
-        (self.root / "scripts/module-map.html").write_text(
-            '<script type="application/json">"__MODULE_MAP_DATA__"</script>'
-        )
         with patch.object(
             module_map,
             "run",
@@ -313,6 +334,69 @@ class ModuleMapTests(unittest.TestCase):
         self.assertEqual(
             data["report"]["contexts"][0]["label"], report["contexts"][0]["label"]
         )
+
+    def run_check_and_render(self) -> tuple[int, str]:
+        commands = []
+
+        def fake_run(command: list[str], **_kwargs: object) -> str:
+            commands.append(command[:2])
+            if command[:2] == ["nix", "eval"]:
+                return json.dumps(self.raw)
+            self.assertEqual(command, ["dot", "-Tsvg"])
+            return '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+
+        stderr = io.StringIO()
+        with (
+            patch.object(module_map, "__file__", self.root / "scripts/module_map.py"),
+            patch.object(sys, "argv", ["module_map.py", "check", "--render"]),
+            patch.object(module_map, "run", side_effect=fake_run),
+            patch.object(module_map, "physical_circle_layout", return_value={}),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(stderr),
+        ):
+            try:
+                status = module_map.main()
+            finally:
+                self.assertEqual(commands.count(["nix", "eval"]), 1)
+        return status, stderr.getvalue()
+
+    def test_check_and_render_uses_current_graph_without_rewriting_snapshots(
+        self,
+    ) -> None:
+        self.raw["policy"] = {"valid": True, "effective": {"coverage": True}}
+        report = module_map.analyze(self.raw, self.root)
+        snapshot = self.root / "docs/module-map.json"
+        snapshot.parent.mkdir()
+        document = self.root / "docs/module-map.md"
+        artifact = self.root / "reports/module-map/index.html"
+        current_json = json.dumps(report, indent=2, sort_keys=True) + "\n"
+        current_md = module_map.markdown(report)
+        for stale in (None, "json", "markdown"):
+            with self.subTest(stale=stale):
+                original_json = current_json + "\n" if stale == "json" else current_json
+                original_md = current_md + "\n" if stale == "markdown" else current_md
+                snapshot.write_text(original_json)
+                document.write_text(original_md)
+                artifact.unlink(missing_ok=True)
+
+                status, stderr = self.run_check_and_render()
+
+                self.assertEqual(status, int(stale is not None))
+                self.assertEqual("Module map is stale" in stderr, stale is not None)
+                self.assertEqual(snapshot.read_text(), original_json)
+                self.assertEqual(document.read_text(), original_md)
+                payload = json.loads(
+                    artifact.read_text().split(">", 1)[1].removesuffix("</script>")
+                )
+                self.assertEqual(payload["report"], report)
+
+    def test_check_and_render_rejects_failed_effective_checks(self) -> None:
+        for effective in ({"coverage": True, "effective": False}, {}):
+            with self.subTest(effective=effective):
+                self.raw["policy"] = {"valid": True, "effective": effective}
+                with self.assertRaisesRegex(ValueError, "Effective architecture"):
+                    self.run_check_and_render()
+                self.assertFalse((self.root / "reports/module-map/index.html").exists())
 
 
 if __name__ == "__main__":

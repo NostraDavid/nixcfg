@@ -38,7 +38,7 @@ Voer vanaf de checkout deze controles uit:
 
 ```bash
 just openbao-check
-nix build path:.#checks.x86_64-linux.openbao-image --no-link --print-build-logs
+nix build .#checks.x86_64-linux.openbao-image --no-link --print-build-logs
 tofu -chdir=infra/openbao validate
 just tofu-proxmox-access-check
 ```

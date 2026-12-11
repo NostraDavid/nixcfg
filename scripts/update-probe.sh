@@ -31,6 +31,6 @@ for system in x86_64-linux aarch64-linux x86_64-darwin aarch64-darwin; do
 done
 
 cd "$repo_root"
-nix build path:.#probe --no-link
+nix build .#probe --no-link
 trap - ERR
 printf 'probe updated to %s\n' "$version"

@@ -138,7 +138,7 @@ def build_image() -> str:
         [
             "nix",
             "build",
-            "path:.#forgejo-lab-image",
+            ".#forgejo-lab-image",
             "--out-link",
             STATE / "forgejo-image",
             "--print-out-paths",
@@ -797,7 +797,7 @@ def deploy() -> None:
             "nixos-rebuild",
             "switch",
             "--flake",
-            "path:.#forgejo-lab",
+            ".#forgejo-lab",
             "--target-host",
             f"david@{GUEST}",
             "--sudo",

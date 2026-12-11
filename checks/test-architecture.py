@@ -247,16 +247,29 @@ class ArchitectureTests(unittest.TestCase):
     def test_missing_mcp_is_rejected(self) -> None:
         self.native("{}", "required-mcp", selected=("mcp",))
 
-    def test_mcp_store_command_is_rejected(self) -> None:
-        self.native(
-            """{lib, ...}: {
-              nixcfg.mcp.servers = lib.genAttrs
-                ["agent-memory" "chrome-devtools" "dbhub" "nixos" "node_repl" "playwright"]
-                (_: {command = "/nix/store/example/bin/mcp";});
-            }""",
-            "stable-mcp-command",
-            selected=("mcp",),
-        )
+    def test_required_mcp_servers_have_enabled_local_launchers(self) -> None:
+        for server, launcher, rule in (
+            ('{command = bindir + "hex";}', "{}", None),
+            ("null", "{}", "required-mcp"),
+            ('{url = "https://example.invalid/mcp";}', "{}", "required-mcp"),
+            ('{command = "/nix/store/example/bin/hex";}', "{}", "stable-mcp-command"),
+            ('{command = bindir + "hex";}', "{enable = false;}", "stable-mcp-command"),
+        ):
+            with self.subTest(server=server, launcher=launcher):
+                self.native(
+                    f"""{{lib, ...}}: let
+                      bindir = "/home/david/.local/bin/";
+                      names = ["agent-memory" "chrome-devtools" "dbhub" "nixos" "playwright"];
+                    in {{
+                      nixcfg.mcp.servers =
+                        (lib.genAttrs names (name: {{command = bindir + name;}}))
+                        // lib.optionalAttrs ({server} != null) {{hex = {server};}};
+                      home.file = (lib.genAttrs (map (name: ".local/bin/" + name) names) (_: {{}}))
+                        // {{".local/bin/hex" = {launcher};}};
+                    }}""",
+                    rule,
+                    selected=("mcp",),
+                )
 
     def test_native_codex_launchers_cannot_disappear(self) -> None:
         self.native("{}", "native-codex-mcp", selected=("codex-browser",))
