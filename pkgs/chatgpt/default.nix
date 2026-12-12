@@ -11,10 +11,10 @@ chatgpt.overrideAttrs (old: {
     old.passthru
     // {
       sources.x86_64-linux = rec {
-        version = "26.1204.51411";
+        version = "26.1209.32027";
         src = {
           url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_amd64.deb";
-          hash = "sha256-zf9IjMUo1N3PdDVtWoCd3ROejo2Lf0zOPjCaQ5xVOHE=";
+          hash = "sha256-g11ucJ+moXHLZvdMSyBMCAUFOdydc5Y/MM2eHLT3U2E=";
         };
       };
     };
@@ -71,9 +71,9 @@ chatgpt.overrideAttrs (old: {
         if initializer.group(1):
             end = archive.find(b"async function ", initializer.end())
         else:
-            end = archive.find(b"}({executorPluginRoot:", initializer.end())
-            assert end >= 0, "executor plugin initializer call not found"
-            end += 1
+            call = re.compile(rb"\}\)?\(\{executorPluginRoot:").search(archive, initializer.end())
+            assert call is not None, "executor plugin initializer call not found"
+            end = call.start() + 1
         assert end > start, "executor plugin initializer boundary not found"
         before = archive[start:end]
         # Recent bundles call module factories and use different local names.

@@ -47,9 +47,15 @@ const { promisify } = require("node:util");
     const initializer = /async function(?: ([\w$]+))?\(\{executorPluginRoot:/.exec(text);
     assert.ok(initializer, "executor initializer not found");
     const start = initializer.index;
-    const end = initializer[1]
-      ? text.indexOf("async function ", start + initializer[0].length)
-      : text.indexOf("({executorPluginRoot:", start + initializer[0].length);
+    const bodyStart = start + initializer[0].length;
+    let end;
+    if (initializer[1]) {
+      end = text.indexOf("async function ", bodyStart);
+    } else {
+      const call = /\} *\)?\(\{executorPluginRoot:/.exec(text.slice(bodyStart));
+      assert.ok(call, "executor initializer call not found");
+      end = bodyStart + call.index + 1;
+    }
     assert.ok(start >= 0 && end > start, "executor initializer not found");
     code = text.slice(start, end);
     const modules = /f=([\w$]+)(\.default|\(\)),p=([\w$]+)(\.default|\(\))/.exec(code);
