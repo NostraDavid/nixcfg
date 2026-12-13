@@ -13,7 +13,7 @@
   skillNames;
 in
   (linkFarm "ponytail-skills" entries).overrideAttrs (_: {
-    version = "5.3.3";
+    version = "5.4.0";
     passthru = {inherit skillNames;};
     meta.license = lib.licenses.mit;
   })

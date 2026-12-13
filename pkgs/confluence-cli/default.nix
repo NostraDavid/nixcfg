@@ -6,11 +6,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "confluence-cli";
-  version = "2.31.4";
+  version = "2.31.6";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/confluence-cli/-/confluence-cli-${finalAttrs.version}.tgz";
-    hash = "sha256-hwu/9HMO+tNXUX4A0WtUoMm0UpMAf2tY6LvNk2t6EGE=";
+    hash = "sha256-JcjPkP+VzRFct64gEbdL7Eom4TkZK5cekKa/1WgQ7d8=";
   };
   sourceRoot = "package";
 
@@ -18,7 +18,7 @@ buildNpmPackage (finalAttrs: {
     ${nodejs}/bin/node -e 'const fs = require("fs"); const pkg = require("./package.json"); delete pkg.devDependencies; fs.writeFileSync("package.json", JSON.stringify(pkg))'
   '';
 
-  npmDepsHash = "sha256-JiIlRvgrqcow98srtHcAI0eEeJNcom2dkZ7FBlS6AVo=";
+  npmDepsHash = "sha256-VHtCfnZUtKi7yAadZbYDsXzaT33NajnMc2xkfBvIw90=";
   npmConfigProduction = true;
   npmFlags = ["--omit=dev"];
   dontNpmBuild = true;

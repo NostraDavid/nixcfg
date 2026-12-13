@@ -201,12 +201,12 @@
 in
   python.buildPythonApplication rec {
     pname = "semble";
-    version = "0.9.0";
+    version = "0.9.1";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-HpFLCsFwbFbZmYgmPPG4iqSPaCO2UxdhfWf1J8+fIok=";
+      hash = "sha256-BTlFgKL1rF2MMTibgzlZvX96Afktmw9SZ5QyHDNsJBU=";
     };
 
     build-system = with python; [

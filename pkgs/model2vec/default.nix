@@ -53,11 +53,11 @@
 in
   python3Packages.buildPythonPackage rec {
     pname = "model2vec";
-    version = "0.12.1";
+    version = "0.13.0";
     pyproject = true;
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-iXlftOVvdkKJI1RSxELZ9vX7wN+fas06jN2t8MCik58=";
+      hash = "sha256-lOj4pw2ajLUlzROTBlZf9NriasFCDw1iL4EFdby5q8U=";
     };
     build-system = with python3Packages; [setuptools setuptools-scm];
     dependencies = with python3Packages; [jinja2 joblib model2vec-rs numpy pyyaml safetensors tokenizers tqdm huggingface-hub];
