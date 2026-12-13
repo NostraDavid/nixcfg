@@ -1,10 +1,12 @@
-# ADR 0001: Prefer prebuilt packages
+# ADR 0010: Prefer prebuilt packages
 
 - Status: Accepted
 - Date: 2026-12-13
 - Deciders: Repository owner
 - Supersedes: None
 - Superseded by: None
+- History: `093597f5` switched DBHub to prebuilt archives. `3d03567c` recorded
+  this decision before the retrospective renumbering.
 
 ## Context
 
