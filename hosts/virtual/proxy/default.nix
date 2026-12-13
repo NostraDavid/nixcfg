@@ -260,6 +260,18 @@
               + ''
                 reverse_proxy 192.168.2.106:8080
               '';
+            "recepten.powerlan.empire" = {
+              logFormat = lib.mkForce null;
+              extraConfig = ''
+                ${acmeTls}
+                # The UI ignores forwarded headers and grants guest access based on the peer IP.
+                @outsideHome not remote_ip 192.168.2.0/24
+                respond @outsideHome 403
+                reverse_proxy 192.168.2.107:42011 {
+                  header_down Set-Cookie "^(.+)$" "$1; Secure"
+                }
+              '';
+            };
             # Stop Caddy's automatic HTTP-to-HTTPS fallback for the retired host.
             "http://${headlamp.legacyHostName}" = {
               logFormat = lib.mkForce null;

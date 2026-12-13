@@ -169,7 +169,7 @@
                   lifetime 8760h
                   resolvers 192.168.2.102
                   allow {
-                      domains ${headlamp.hostName} forgejo.powerlan.empire forgejo.home.arpa proxmox.powerlan.empire home.powerlan.empire homeassistant.powerlan.empire poc.apps.powerlan.empire ${ctb.hostName} ${ctb.previewHostName} ${ctb.identityHostName} huishoudboekje.apps.powerlan.empire recepten.apps.powerlan.empire ${nextcloud.hostName} ${ci.hostName}
+                      domains ${headlamp.hostName} forgejo.powerlan.empire forgejo.home.arpa proxmox.powerlan.empire home.powerlan.empire homeassistant.powerlan.empire poc.apps.powerlan.empire ${ctb.hostName} ${ctb.previewHostName} ${ctb.identityHostName} huishoudboekje.apps.powerlan.empire recepten.apps.powerlan.empire recepten.powerlan.empire ${nextcloud.hostName} ${ci.hostName}
                     ip_ranges 192.168.2.111/32
                   }
                 }

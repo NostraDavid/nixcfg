@@ -4,13 +4,27 @@ Alle links op Homepage gebruiken HTTPS met het bestaande PowerLAN-vertrouwen.
 OpenBao op VM 112 is de actieve kluis. De ongebruikte Passvault op VM 107 is
 buiten gebruik gesteld: de Homepage-link, proxy-ingang, het DNS-record en de
 certificaatvernieuwing zijn verwijderd. Bij de laatste controle was deze oude
-Vault niet geïnitialiseerd. VM 107 en zijn twee schijven zijn na aparte
+Vault niet geïnitialiseerd. De oude VM 107 en zijn twee schijven zijn na aparte
 bevestiging verwijderd. De gedeelde Debian-installatie-ISO is behouden.
 
 Home Assistant staat op <https://homeassistant.powerlan.empire/>. Pi-hole wijst
 het DNS-record naar `192.168.2.111`. De proxy-ingang en Homepage-link staan in
 Nix. Caddy vernieuwt het frontendcertificaat automatisch. Apparaten moeten de
 bestaande interne CA vertrouwen.
+
+## Receptenboek
+
+Voor <https://recepten.powerlan.empire/> stuurt Caddy het verkeer door naar
+`192.168.2.107:42011`. De K3s-testsite `recepten.apps.powerlan.empire` blijft
+apart. De website negeert proxyheaders en bepaalt gasttoegang aan de hand van
+het bronadres. Daarom accepteert deze ingang alleen `192.168.2.0/24` en voegt
+Caddy `Secure` toe aan de sessiecookie.
+
+Rol eerst `just deploy-certs` uit. Vervang in Pi-hole het A-record van
+`recepten.powerlan.empire` door `192.168.2.111` voor de ACME-controle en voer
+`just deploy-proxy` uit. Controleer vanaf het thuisnetwerk
+`https://recepten.powerlan.empire/api/v1/access`. Het oude adres met poort werkt
+na de DNS-wijziging alleen nog via `http://192.168.2.107:42011/`.
 
 ## Home Assistant
 
