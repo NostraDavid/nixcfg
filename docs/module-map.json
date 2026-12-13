@@ -9649,7 +9649,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "dbus",
@@ -11271,7 +11271,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "dbus",
@@ -15224,7 +15224,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "dbus",
@@ -18827,7 +18827,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "delta",
@@ -19573,7 +19573,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "delta",
@@ -21917,7 +21917,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.1.1"
+          "version": "2.2.0"
         },
         {
           "name": "dbus",
