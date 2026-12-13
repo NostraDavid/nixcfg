@@ -50,9 +50,10 @@ Wodan, `just pkgs` and `just cachix-push-all` also apply the host's package
 filter. Use `just pkg-update <package>` or `just cachix-push <package>` to
 request a package explicitly.
 
-When a new DBHub release is available, `just pkg-update dbhub` needs Nix
-builders for `x86_64-linux` and `aarch64-darwin`. It keeps the old recipe unless
-the new dependency hashes and both builds with their MCP install checks succeed.
+`just pkg-update dbhub` uses the prebuilt npm distribution (including the web
+workbench and demo) and the bundled dependencies from the matching GitHub MCPB
+release. Linux and macOS share both archive hashes. The updater verifies the
+package and MCP SQL check on the current system before replacing the pins.
 
 Run `just fix` after a failed upgrade or to check a successful one for warnings.
 It uses the default model and provider from your global OpenCode configuration,
