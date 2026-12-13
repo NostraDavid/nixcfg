@@ -11,6 +11,7 @@ systems=(x86_64-linux aarch64-linux x86_64-darwin aarch64-darwin)
 
 case "$package" in
 bitbucket-cli) repo=avivsinai/bitbucket-cli ;;
+cv4pve-cli) repo=Corsinvest/cv4pve-cli ;;
 dfdu) repo=jordond/dfdu ;;
 dockerfile-roast) repo=immanuwell/dockerfile-roast ;;
 duls) repo=baalimago/duls ;;
@@ -60,6 +61,14 @@ for system in "${systems[@]}"; do
     esac
     case "$package" in
     bitbucket-cli) asset="bkt_${version}_${bkt}.tar.gz" ;;
+    cv4pve-cli)
+        case "$system" in
+        x86_64-linux) asset=cv4pve-cli-linux-x64.zip ;;
+        aarch64-linux) asset=cv4pve-cli-linux-arm64.zip ;;
+        x86_64-darwin) asset=cv4pve-cli-osx-x64.zip ;;
+        aarch64-darwin) asset=cv4pve-cli-osx-arm64.zip ;;
+        esac
+        ;;
     dfdu)
         case "$system" in
         *-linux) asset="dfdu-${system%-linux}-unknown-linux-musl.tar.xz" ;;

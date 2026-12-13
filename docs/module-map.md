@@ -60,22 +60,22 @@ Dependencies, service-only packages, manual installations and external work prof
 | Machine | Unique configured package names |
 | --- | ---: |
 | apps | 92 |
-| bragi | 187 |
+| bragi | 188 |
 | certs | 90 |
 | ctb-data | 93 |
 | ctb-keycloak | 91 |
-| donar | 575 |
+| donar | 576 |
 | forgejo | 91 |
 | forgejo-lab | 90 |
-| frigg | 531 |
+| frigg | 532 |
 | homepage | 91 |
 | k3s | 93 |
-| loki | 158 |
-| mimir2 | 146 |
+| loki | 159 |
+| mimir2 | 147 |
 | nextcloud | 93 |
 | openbao | 92 |
 | proxy | 90 |
-| wodan | 560 |
+| wodan | 561 |
 | woodpecker | 91 |
 
 ## Entry points
