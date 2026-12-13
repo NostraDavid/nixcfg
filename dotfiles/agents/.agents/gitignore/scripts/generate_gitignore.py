@@ -85,10 +85,10 @@ def render_gitignore(entries: tuple[Entry, ...]) -> str:
         "/*",
         "",
         "# unignore folders",
-        *(f"!/{escape_gitignore_literal(entry.name)}/" for entry in directories),
+        *(f"!{escape_gitignore_literal(entry.name)}/" for entry in directories),
         "",
         "# unignore files",
-        *(f"!/{escape_gitignore_literal(entry.name)}" for entry in files),
+        *(f"!{escape_gitignore_literal(entry.name)}" for entry in files),
         *python_ignore_rules,
     ]
     return "\n".join(lines) + "\n"
@@ -317,10 +317,11 @@ def test_render_includes_dotfiles_and_directory_suffixes() -> None:
         )
     )
 
-    assert "!/.env\n" in content
-    assert "!/.config/\n" in content
-    assert "!/src/\n" in content
-    assert "!/normal.txt\n" in content
+    assert "\n/*\n" in content
+    assert "!.env\n" in content
+    assert "!.config/\n" in content
+    assert "!src/\n" in content
+    assert "!normal.txt\n" in content
 
 
 def test_discover_skips_git_metadata_and_treats_directory_symlinks_as_files(
@@ -343,7 +344,7 @@ def test_discover_skips_git_metadata_and_treats_directory_symlinks_as_files(
 def test_render_escapes_pattern_metacharacters() -> None:
     content = render_gitignore((Entry("literal[1]*?.txt", False),))
 
-    assert "!/literal\\[1\\]\\*\\?.txt\n" in content
+    assert "!literal\\[1\\]\\*\\?.txt\n" in content
 
 
 def test_render_adds_python_rules_only_for_projects_with_pyproject() -> None:
@@ -373,9 +374,9 @@ def test_dry_run_includes_output_without_mutating(tmp_path: Path) -> None:
     )
 
     assert result.exit_code == 0
-    assert "!/.env\n" in result.stdout
-    assert "!/.gitignore\n" in result.stdout
-    assert "!/src/\n" in result.stdout
+    assert "!.env\n" in result.stdout
+    assert "!.gitignore\n" in result.stdout
+    assert "!src/\n" in result.stdout
     assert not (tmp_path / ".gitignore").exists()
 
 

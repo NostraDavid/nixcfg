@@ -22,10 +22,15 @@ directory. Preserve existing rules and unrelated work.
 
 ## Write a root allowlist
 
-Use root-anchored allow rules. Inspect each allowed directory before reopening
-it: allowing a directory also allows its contents unless later patterns exclude
-them. Re-ignore secrets, environments, caches, build output, and runtime data
-inside allowed directories. Adapt this example to files that actually exist:
+Start with `/*` to ignore direct entries. Use `!name` to allow a file and
+`!name/` to allow a directory. These patterns can also match the same name in
+subdirectories. Use `!/name` when an exception must apply only at the repository
+root. The leading slash anchors the pattern to the `.gitignore` directory, not
+the filesystem root.
+
+Inspect each allowed directory: opening it also allows its contents unless later
+patterns exclude them. Re-ignore secrets, environments, caches, build output,
+and runtime data. Adapt this example to files that actually exist:
 
 ```gitignore
 # ignore all direct items, nonrecursively
@@ -90,18 +95,18 @@ __pycache__/
 ```
 
 Allow a public environment example only after reviewing its contents. Add
-project-specific generated directories and credential formats deliberately.
-Use `git check-ignore --no-index -v` to inspect both allowed source paths and
+project-specific generated directories and credential formats deliberately. Use
+`git check-ignore --no-index -v` to inspect both allowed source paths and
 representative secrets or generated paths.
 
 ## Generate and verify
 
 The bundled `scripts/generate_gitignore.py` command inventories direct directory
-entries, including dotfiles, and renders root-anchored allow rules. It omits
-`.git` metadata and treats directory symlinks as files. Its output is an
-inventory, not a security policy: it allows every discovered direct file and
-directory, so review every rule and add exclusions before using it in a real
-repository. Preview first:
+entries, including dotfiles, and renders allow rules without a leading slash
+after `!`. It omits `.git` metadata and treats directory symlinks as files. Its
+output is an inventory, not a security policy: it allows every discovered direct
+file and directory. Review every rule and add exclusions before using it in a
+real repository. Preview first:
 
 ```sh
 generate_gitignore generate --directory /path/to/repository --dry-run
