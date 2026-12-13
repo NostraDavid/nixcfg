@@ -10,19 +10,19 @@
   wheels = {
     x86_64-linux = {
       platform = "manylinux_2_28_x86_64";
-      hash = "sha256-xHJKDawZa+FqU1GvVv5G75xkwD7Wx0lcjXzBQPfO6bc=";
+      hash = "sha256-/5Ohemy6BpePha4vZfBCsHBsVukAx1MtIOPlystlPs4=";
     };
     aarch64-linux = {
       platform = "manylinux_2_28_aarch64";
-      hash = "sha256-X9hEkUVbLKd3SqMWiteHs3QjVVU+AZs2Aduwa2enxR4=";
+      hash = "sha256-ZsySKD8R0TONEQcmein8c0BDmdgyzGy7+zsbl1k04NA=";
     };
     x86_64-darwin = {
       platform = "macosx_10_12_x86_64";
-      hash = "sha256-eNvckMzCu+uRARkxiohDwywbiuIAbDvyeJ0U2o4npGE=";
+      hash = "sha256-27RUuP06r35Ulrb4F2YLx8YCAO8U34SAxGqbun3Nvk0=";
     };
     aarch64-darwin = {
       platform = "macosx_11_0_arm64";
-      hash = "sha256-MaUF3R2/AkAlMC8eL80MZBRDVB4wFZZA6rzOdbIuYBE=";
+      hash = "sha256-G08CK2/LTlbaTFAl7TFL/CnRMOVN4n0benlplEF0t6k=";
     };
   };
   wheel =
@@ -32,7 +32,7 @@
 
   model2vec-rs = python3Packages.buildPythonPackage rec {
     pname = "model2vec-rs";
-    version = "0.6.0";
+    version = "0.6.1";
     format = "wheel";
 
     src = fetchPypi {
@@ -60,7 +60,7 @@ in
       hash = "sha256-iXlftOVvdkKJI1RSxELZ9vX7wN+fas06jN2t8MCik58=";
     };
     build-system = with python3Packages; [setuptools setuptools-scm];
-    dependencies = with python3Packages; [jinja2 joblib model2vec-rs numpy safetensors tokenizers tqdm huggingface-hub];
+    dependencies = with python3Packages; [jinja2 joblib model2vec-rs numpy pyyaml safetensors tokenizers tqdm huggingface-hub];
     pythonImportsCheck = ["model2vec"];
     meta = {
       description = "Static text embeddings for local semantic retrieval";

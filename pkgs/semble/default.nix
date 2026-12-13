@@ -128,10 +128,26 @@
     };
   });
 
-  model2vec = import ../model2vec {
-    inherit autoPatchelfHook fetchPypi gcc lib stdenvNoCC;
-    python3Packages = python;
-  };
+  # Keep Semble on its supported series until it accepts Model2Vec 0.13.
+  model2vec =
+    (import ../model2vec {
+      inherit autoPatchelfHook fetchPypi gcc lib stdenvNoCC;
+      python3Packages = python;
+    }).overridePythonAttrs (old: rec {
+      version = "0.12.1";
+      pyproject = null;
+      format = "wheel";
+      build-system = [];
+      src = fetchPypi {
+        inherit (old) pname;
+        inherit version format;
+        dist = "py3";
+        python = "py3";
+        abi = "none";
+        platform = "any";
+        hash = "sha256-wzJ3v9Xz/x7xXKIYsMmmN0i1ar+IOydlqnXya2vkF+Q=";
+      };
+    });
 
   vicinity = python.buildPythonPackage rec {
     pname = "vicinity";
