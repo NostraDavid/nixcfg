@@ -72,7 +72,7 @@
       flake = false;
     };
     ponytail-skills = {
-      url = "github:DietrichGebert/ponytail/v5.3.3";
+      url = "github:DietrichGebert/ponytail/v5.4.0";
       flake = false;
     };
     pstack-skills = {

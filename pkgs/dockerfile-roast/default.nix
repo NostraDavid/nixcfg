@@ -7,26 +7,26 @@
   assets = {
     x86_64-linux = {
       name = "droast-linux-x86_64";
-      hash = "sha256-LslfGyltKPxNbw4XFD7OzFH0Yi/nL6f2t039GsWkNeE=";
+      hash = "sha256-C8daEdGyam/NaEhUazkO8q4w76Se5HowcCwn2lKb0TA=";
     };
     aarch64-linux = {
       name = "droast-linux-arm64";
-      hash = "sha256-sWgRx2aJR9QioCXW8iVTjy2HDQG0JIDvyKnfO+PF+a8=";
+      hash = "sha256-P69mlfX585IykLmP8RSrDxrSdOWOoxNt3llFHMFZvkE=";
     };
     x86_64-darwin = {
       name = "droast-macos-x86_64";
-      hash = "sha256-ZjDeayxMT50m3+5/mOi8vnASkBisAObCf6/r7n0H1Y8=";
+      hash = "sha256-hv7lns88Uc1LM+Jl3dJXiMSr+tL/wQJUxlr9RxHTLYU=";
     };
     aarch64-darwin = {
       name = "droast-macos-arm64";
-      hash = "sha256-q98SXNW4BraMazVzZlTGIfx2bX+eLvwgRK4FjH6ge4s=";
+      hash = "sha256-y7r1OTJoQMqxIN6CkfBSjDbHKaFTJcmEAarrYvwmKl0=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system} or (throw "Unsupported dockerfile-roast platform: ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "dockerfile-roast";
-    version = "1.8.0";
+    version = "1.9.0";
 
     src = fetchurl {
       url = "https://github.com/immanuwell/dockerfile-roast/releases/download/${finalAttrs.version}/${asset.name}";

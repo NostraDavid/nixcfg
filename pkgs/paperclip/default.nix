@@ -32,11 +32,11 @@
 in
   buildNpmPackage (finalAttrs: {
     pname = "paperclip";
-    version = "2026.1106.0";
+    version = "2026.1207.0";
 
     src = fetchurl {
       url = "https://registry.npmjs.org/paperclipai/-/paperclipai-${finalAttrs.version}.tgz";
-      hash = "sha256-is4V6uyjMlxzt3qdjKYTWUDZEK5yBdAVuggvfv0XJBM=";
+      hash = "sha256-S6GuaCs3GUB2408236B/nkJKyk2K6aC7s2YhddHHU3o=";
     };
     sourceRoot = "package";
 
