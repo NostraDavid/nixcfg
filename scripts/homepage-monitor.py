@@ -318,7 +318,7 @@ def collect_openbao(result: dict) -> None:
         )
 
 
-def collect(nextcloud_network: Path, headlamp_network: Path) -> None:
+def collect(nextcloud_network: Path, headlamp_network: Path = HEADLAMP_NETWORK) -> None:
     now = time.time()
     RUNTIME.mkdir(mode=0o755, exist_ok=True)
     result = {

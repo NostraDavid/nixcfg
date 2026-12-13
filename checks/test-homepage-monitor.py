@@ -145,11 +145,11 @@ class MonitoringTests(unittest.TestCase):
                     run.attach_mock(backup, "backup")
                     run.attach_mock(client.request, "request")
                     monitor.collect(network)
-                self.assertEqual(certificate.call_count, len(monitor.SITES) + 1)
+                site_count = len(monitor.SITES) + 2  # Headlamp and Nextcloud
+                self.assertEqual(certificate.call_count, site_count)
                 self.assertEqual(
-                    [call[0] for call in run.mock_calls[: len(monitor.SITES) + 4]],
-                    ["certificate"] * (len(monitor.SITES) + 1)
-                    + ["", "backup", "request"],
+                    [call[0] for call in run.mock_calls[: site_count + 3]],
+                    ["certificate"] * site_count + ["", "backup", "request"],
                 )
                 self.assertEqual(
                     run.call_args_list[0].kwargs["timeout"], monitor.DNS_SECONDS
