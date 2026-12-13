@@ -21,6 +21,9 @@ ln -s update-prebuilt-github.sh "${TEST_REPO}/scripts/update-pandacode.sh"
 mkdir -p "${TEST_REPO}/pkgs/bitbucket-cli"
 cp "${repo_root}/pkgs/bitbucket-cli/default.nix" "${TEST_REPO}/pkgs/bitbucket-cli/"
 ln -s update-prebuilt-github.sh "${TEST_REPO}/scripts/update-bitbucket-cli.sh"
+mkdir -p "${TEST_REPO}/pkgs/cv4pve-cli"
+cp "${repo_root}/pkgs/cv4pve-cli/default.nix" "${TEST_REPO}/pkgs/cv4pve-cli/"
+cp -P "${repo_root}/scripts/update-cv4pve-cli.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}/scripts/update-codex.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}/pkgs/codex/default.nix" "${TEST_REPO}/pkgs/codex/"
 cp "${repo_root}"/scripts/update-{semble,github-unstable,flake-package}.sh "${TEST_REPO}/scripts/"
@@ -93,6 +96,14 @@ if [[ "$2" == repos/avivsinai/bitbucket-cli/releases/latest ]]; then
     printf ']}\n'
     exit
 fi
+if [[ "$2" == repos/Corsinvest/cv4pve-cli/releases/latest ]]; then
+    printf '{"tag_name":"v2.4.0","assets":['
+    printf '{"name":"cv4pve-cli-linux-x64.zip","digest":"sha256:%064d"},' 0
+    printf '{"name":"cv4pve-cli-linux-arm64.zip","digest":"sha256:%064d"},' 1
+    printf '{"name":"cv4pve-cli-osx-x64.zip","digest":"sha256:%064d"},' 2
+    printf '{"name":"cv4pve-cli-osx-arm64.zip","digest":"sha256:%064d"}]}\n' 3
+    exit
+fi
 if [[ "$2" == repos/aicodeking/pandacode/releases/latest ]]; then
     printf '{"tag_name":"%s","assets":[' "${TEST_PANDACODE_RELEASE:-v2.0.0}"
     printf '{"name":"PandaCode-Linux-x86_64.AppImage","digest":"sha256:%064d"},' 0
@@ -134,7 +145,7 @@ if [[ "$1" == store ]]; then
     fi
     printf '{"hash":"sha256-%s"}\n' "$hash"
 elif [[ "$1" == hash ]]; then
-    if [[ ${TEST_CMUX:-0} == 1 ]]; then
+    if [[ ${TEST_DISTINCT_DIGESTS:-0} == 1 ]]; then
         [[ "$*" == "hash convert --hash-algo sha256 --to sri "* && "${*: -1}" =~ ^0{63}([0-3])$ ]] || exit 1
         endings=(A E I M)
         printf 'sha256-%42s%s=\n' '' "${endings[${BASH_REMATCH[1]}]}" | tr ' ' A
@@ -165,7 +176,7 @@ cmp "${repo_root}/pkgs/opencode-v2-desktop/default.nix" "${TEST_REPO}/pkgs/openc
 test ! -e "${TEST_REPO}/builds.log"
 
 cmux="${TEST_REPO}/pkgs/cmux-tui/default.nix"
-export TEST_CMUX=1
+export TEST_DISTINCT_DIGESTS=1
 printf '# existing cmux-tui changes\n' >>"$cmux"
 cp "$cmux" "${test_root}/cmux-tui.before"
 for failure in commit date calendar asset digest build; do
@@ -212,7 +223,7 @@ sed -i 's/sha256-A\{43\}=/sha256-OLDHASH/' "$cmux"
 NIXCFG_SKIP_UNCHANGED=1 "${TEST_REPO}/scripts/update-cmux-tui.sh" >/dev/null
 cmp "${test_root}/cmux-tui.updated" "$cmux"
 cmp <(printf '%s\n' "$cmux_build" "$cmux_build" "$cmux_build") "${TEST_REPO}/builds.log"
-unset TEST_CMUX
+unset TEST_DISTINCT_DIGESTS
 
 for package in ctx vscode; do
     NIXCFG_SKIP_UNCHANGED=1 NIXCFG_CURRENT_VERSION=0.10.0 TEST_NO_PREFETCH=1 TEST_BUILD_FAILURE=1 \
@@ -311,6 +322,19 @@ if TEST_BKT_MISSING_ASSET=1 "${TEST_REPO}/scripts/update-bitbucket-cli.sh" >/dev
     exit 1
 fi
 cmp "${repo_root}/pkgs/bitbucket-cli/default.nix" "${TEST_REPO}/pkgs/bitbucket-cli/default.nix"
+
+cv4pve_cli="${TEST_REPO}/pkgs/cv4pve-cli/default.nix"
+TEST_DISTINCT_DIGESTS=1 "${TEST_REPO}/scripts/update-cv4pve-cli.sh" >/dev/null
+rg -qF 'version = "2.4.0";' "$cv4pve_cli"
+while read -r system ending; do
+    sed -n "/^    $system = {/,/^    };/p" "$cv4pve_cli" | rg -q "hash = \"sha256-A{42}$ending=\";"
+done <<'EOF'
+x86_64-linux A
+aarch64-linux E
+x86_64-darwin I
+aarch64-darwin M
+EOF
+rg -qxF 'build .#cv4pve-cli --no-link' "${TEST_REPO}/builds.log"
 
 NIXCFG_SKIP_UNCHANGED=1 "${TEST_REPO}/scripts/update-semble.sh" >/dev/null
 rg -qxF 'build .#semble --no-link' "${TEST_REPO}/builds.log"

@@ -64,6 +64,7 @@ _: {
           ]
           # Work accounts use distinct Home Manager usernames.
           ++ lib.optionals (config.home.username == "david") [
+            local.cv4pve-cli # Manage Proxmox VE without SSH
             unstable.forgejo-cli
             unstable.git-credential-oauth # Browser login for NDTK Forgejo discovery
           ];
