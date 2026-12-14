@@ -225,13 +225,11 @@ def analyze(graphs: Graphs, root: Path) -> Report:
                 "name": machine["name"],
                 "kind": next(
                     (
-                        node["file"].split("/")[1]
+                        "physical"
                         for composition in graphs.get("compositions", [])
                         if composition["name"] == machine["name"]
                         for node in composition["nodes"]
-                        if node["file"].startswith(
-                            ("hosts/physical/", "hosts/virtual/")
-                        )
+                        if node["file"].startswith("hosts/physical/")
                     ),
                     "unknown",
                 ),

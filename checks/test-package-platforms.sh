@@ -8,7 +8,7 @@ nix eval --json "$root#packages.x86_64-linux" \
         and (has("plocate-xnu") | not)' >/dev/null
 
 cache=$(nix eval --json "$root#lib.cachePackageNames.x86_64-linux")
-jq -e 'index("bend") != null and index("forgejo-lab-image") != null
+jq -e 'index("bend") != null and index("forgejo-lab-image") == null
     and index("acli") == null and index("uv") == null' <<<"$cache" >/dev/null
 
 cd "$root"

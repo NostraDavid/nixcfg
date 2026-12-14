@@ -15,9 +15,8 @@ apply to the change.
   named `includes`; hosts select profiles. This adopts dendritic feature
   ownership, not the strict pattern
   ([ADR 0005](docs/adr/0005-use-den-with-dendritic-feature-ownership.md)).
-- **Hosts:** Keep each machine's identity, hardware and assets together under
-  `hosts/physical/` or `hosts/virtual/`. Register its entrypoint in
-  `hosts/default.nix`
+- **Hosts:** Keep each workstation's identity, hardware and assets together
+  under `hosts/physical/`. Register its entrypoint in `hosts/default.nix`
   ([ADR 0007](docs/adr/0007-group-hosts-by-physical-and-virtual-machines.md)).
 - **Architecture rules:** Enforce composition and effective configuration in
   Nix. Run `just architecture-check` for both;
@@ -39,14 +38,12 @@ apply to the change.
   selected platform before replacing pins
   ([ADR 0010](docs/adr/0010-prefer-prebuilt-packages.md)).
 
-### Service deployment
+### Infrastructure boundary
 
-- **K3s proof of concept:** Use one server VM with SQLite. This is not the
-  default for other services
-  ([ADR 0008](docs/adr/0008-use-single-node-k3s-with-sqlite-for-the-poc.md)).
-- **Nextcloud:** Manage the application and its supporting services together
-  through the native NixOS module on its own VM
-  ([ADR 0009](docs/adr/0009-run-nextcloud-with-the-native-nixos-module.md)).
+`Thaumatorium/proxmox-infra` owns guest definitions, images, provisioning,
+deployment recipes, runbooks and service ADRs. Keep Wodan's host bridge, client
+trust and local monitoring here. Never run OpenTofu from leftover `infra/`
+directories: they may contain state without configuration.
 
 ## Dotfiles
 

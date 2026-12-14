@@ -10,8 +10,10 @@ changelog:
 # NostraDavid's nixconfig & dotfiles
 
 Den composes NixOS, Debian Home Manager, and nix-darwin configurations from
-feature-owned aspects. Hosts and users live in `hosts/physical/` or
-`hosts/virtual/`; profiles select features.
+feature-owned aspects. Hosts and users live in `hosts/physical/`; profiles
+select features. Proxmox guests, provisioning, deployment recipes and service
+documentation moved to `Thaumatorium/proxmox-infra` on Forgejo. Run guest
+commands there. Never run OpenTofu against leftover local state here.
 [Configuration architecture](docs/architecture.md) defines the axes, dependency
 rules, public interfaces, and enforced policies.
 
@@ -160,16 +162,14 @@ configuration and restart the editor's language servers.
 - `docs/` contains script files with nifty commands.
 - [Wodan security reports and advisory VEX](docs/security-vex.md) explains the
   raw scan gates and configuration-aware comparison reports.
-- [FreeIPA-toegang](docs/freeipa-access.md) beschrijft teams, rechten en de
-  gefaseerde toepassing op Forgejo, Proxmox en ingeschreven hosts.
-- `hosts/physical/<name>/` and `hosts/virtual/<name>/` declare Den hosts and
-  homes, select profiles, and own identity, hardware, state versions, machine
-  overrides, and supporting files. Each host has a `default.nix` entrypoint.
-- `profiles/` composes features into reusable workstation and server profiles.
+- `hosts/physical/<name>/` declares Den hosts and homes, select profiles, and
+  own identity, hardware, state versions, machine overrides, and supporting
+  files. Each host has a `default.nix` entrypoint.
+- `profiles/` composes features into reusable workstation profiles.
 - `features/` owns each capability's NixOS, Darwin, and Home Manager
   implementations together with its private scripts and helpers.
 - `nix/` contains package sets, Den evaluation, construction adapters, public
-  exports, image outputs, and flake-parts integration.
+  exports and flake-parts integration.
 - `policy/` enforces aspect dependencies, native module provenance, and
   effective capabilities such as Pinta and stable MCP launchers.
 - `dotfiles/` contains dotfiles for various applications; the Home Manager

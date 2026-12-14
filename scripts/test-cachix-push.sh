@@ -11,7 +11,7 @@ cat >"$tmp/bin/nix" <<'EOF'
 set -euo pipefail
 case "$*" in
 'eval --json .#lib.cachePackageNames.x86_64-linux')
-    echo '["first","espeak-ng","test-image","proxmox-lab","headlamp-identity","paperclip"]'
+    echo '["first","espeak-ng","test-image","paperclip"]'
     ;;
 'build --no-link --print-out-paths .#first .#espeak-ng')
     printf '/nix/store/first\n'

@@ -54,7 +54,7 @@ repos:
         name: check actual certificate bundles and Python CA repair
         entry: just certificate-trust-check
         language: system
-        files: '^(features/(internal-pki|homepage)/|nix/(ca-security|ca-blacklist|packages|constructors|outputs)\.nix$|checks/(certificate-trust\.nix|test-ca-trust\.py)$|scripts/repair-python-ca\.py$|dotfiles/uv-[^/]+/|certs/|flake\.lock$)'
+        files: '^(features/internal-pki/|nix/(ca-security|ca-blacklist|packages|constructors|outputs)\.nix$|checks/(certificate-trust\.nix|test-ca-trust\.py)$|scripts/repair-python-ca\.py$|dotfiles/uv-[^/]+/|certs/|flake\.lock$)'
         pass_filenames: false
 
       - id: check-security-intel
@@ -113,13 +113,6 @@ repos:
         files: '^(dotfiles/ndtk/(\.local/bin/project_picker|tests/test_project_picker)\.py|\.pre-commit-config\.yaml)$'
         pass_filenames: false
 
-      - id: check-homepage-monitor
-        name: check Homepage refresh and credential restart recovery
-        entry: python3 checks/test-homepage-monitor.py
-        language: system
-        files: '^(features/homepage/|scripts/(homepage-monitor|openbao)\.py$|checks/test-homepage-monitor\.py$|\.pre-commit-config\.yaml$)'
-        pass_filenames: false
-
       - id: check-agent-instructions
         name: check agent instructions and skill links
         entry: just check-agent-instructions
@@ -159,7 +152,7 @@ repos:
         name: check upgrade logging and on-demand fixes
         entry: bash checks/test-upgrade.sh
         language: system
-        files: '^(just/(maintenance|nixos|packages|proxmox)\.just|scripts/update-review(-opencode)?\.py|checks/test-upgrade\.sh)$'
+        files: '^(just/(maintenance|nixos|packages)\.just|scripts/update-review(-opencode)?\.py|checks/test-upgrade\.sh)$'
         pass_filenames: false
 
       - id: check-release-updaters

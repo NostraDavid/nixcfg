@@ -168,11 +168,12 @@ class ArchitectureTests(unittest.TestCase):
             {"stray.nix": "{den.aspects.stray.homeManager = {};}"}, "unknown-owner"
         )
 
-    def test_host_outside_physical_or_virtual_is_rejected(self) -> None:
-        self.den(
-            {"hosts/fixture/default.nix": "{den.aspects.stray.homeManager = {};}"},
-            "unknown-owner",
-        )
+    def test_host_outside_physical_is_rejected(self) -> None:
+        for path in ("hosts/fixture/default.nix", "hosts/virtual/fixture/default.nix"):
+            with self.subTest(path=path):
+                self.den(
+                    {path: "{den.aspects.stray.homeManager = {};}"}, "unknown-owner"
+                )
 
     def test_den_host_directory_has_the_same_owner_as_its_entrypoint(self) -> None:
         entry = self.write(
@@ -194,24 +195,22 @@ class ArchitectureTests(unittest.TestCase):
         )
 
     def test_host_native_imports_preserve_individual_ownership(self) -> None:
-        for group in ("physical", "virtual"):
-            with self.subTest(group=group):
-                entry = self.write(
-                    f"hosts/{group}/fixture/default.nix",
-                    "{imports = [../other/default.nix];}",
-                )
-                self.write(f"hosts/{group}/other/default.nix", "{}")
-                self.evaluate(
-                    f"""
-                    evaluated = lib.evalModules {{modules = [{entry}];}};
-                    result = import (policyRoot + "/native.nix") {{
-                      inherit lib root;
-                      inherit (evaluated) config options graph;
-                      class = "homeManager";
-                    }};
-                    """,
-                    "native-dependency-direction",
-                )
+        entry = self.write(
+            "hosts/physical/fixture/default.nix",
+            "{imports = [../other/default.nix];}",
+        )
+        self.write("hosts/physical/other/default.nix", "{}")
+        self.evaluate(
+            f"""
+            evaluated = lib.evalModules {{modules = [{entry}];}};
+            result = import (policyRoot + "/native.nix") {{
+              inherit lib root;
+              inherit (evaluated) config options graph;
+              class = "homeManager";
+            }};
+            """,
+            "native-dependency-direction",
+        )
 
     def test_host_can_import_its_own_hardware(self) -> None:
         entry = self.write(

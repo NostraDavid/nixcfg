@@ -24,8 +24,6 @@ for recipe in test switch boot build-vm; do
         exit 1
     fi
 done
-command=$("$REAL_JUST" --dry-run app-vm-deploy homepage fixture 2>&1)
-[[ $command == *'--flake .#"homepage"'* ]]
 cp "$repo/scripts/update-review.py" scripts/
 touch scripts/github-auth.sh
 echo '{"root":"root","nodes":{"root":{"inputs":{}}}}' >flake.lock
@@ -47,7 +45,6 @@ case "$1" in
         echo "ran $1" >&2
         if [[ $1 == "${FAIL_STAGE:-}" ]]; then exit 29; fi ;;
     cachix-push-all) echo "$1" >>"$TRACE"; echo "ran $1" ;;
-    forgejo-support-warning) ;;
     *) exec "$REAL_JUST" "$@" ;;
 esac
 EOF

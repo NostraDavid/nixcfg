@@ -15,12 +15,6 @@
 !policy/
 !pkgs/
 !programs/
-!infra/
-!infra/**/*.tf
-!infra/**/*.md
-!infra/**/*.example
-!infra/freeipa/*.toml
-!infra/**/.terraform.lock.hcl
 !Justfile
 !just/
 !.vscode/settings.json
@@ -46,9 +40,5 @@
 !nixstory.md
 !.gitattributes
 
-# OpenTofu/Terraform local state and secrets
-infra/**/.terraform/
-infra/**/*.tfstate
-infra/**/*.tfstate.*
-infra/**/*.tfvars
+# The old infra/ directory, including local OpenTofu state, stays ignored.
 **/*.pyc

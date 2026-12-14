@@ -6,17 +6,5 @@
     ./physical/loki
     ./physical/mimir2
     ./physical/wodan
-    ./virtual/apps
-    ./virtual/certs
-    ./virtual/ctb-data
-    ./virtual/ctb-keycloak
-    ./virtual/forgejo
-    ./virtual/forgejo-lab
-    ./virtual/homepage
-    ./virtual/k3s
-    ./virtual/nextcloud
-    ./virtual/openbao
-    ./virtual/proxy
-    ./virtual/woodpecker
   ];
 }

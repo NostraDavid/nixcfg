@@ -89,21 +89,19 @@ class ModuleMapTests(unittest.TestCase):
 
     def test_software_kind_comes_from_evaluated_host_source(self) -> None:
         self.raw["software"] = [{"name": "fixture", "packages": []}]
-        for kind in ("physical", "virtual"):
-            with self.subTest(kind=kind):
-                path = f"hosts/{kind}/fixture/default.nix"
-                (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-                (self.root / path).write_text("{}\n")
-                self.raw["compositions"] = [
-                    {
-                        "name": "fixture",
-                        "kind": "NixOS",
-                        "nodes": [{"id": "host-fixture", "file": path}],
-                        "edges": [],
-                    }
-                ]
-                report = module_map.analyze(self.raw, self.root)
-                self.assertEqual(report["software"][0]["kind"], kind)
+        path = "hosts/physical/fixture/default.nix"
+        (self.root / path).parent.mkdir(parents=True)
+        (self.root / path).write_text("{}\n")
+        self.raw["compositions"] = [
+            {
+                "name": "fixture",
+                "kind": "NixOS",
+                "nodes": [{"id": "host-fixture", "file": path}],
+                "edges": [],
+            }
+        ]
+        report = module_map.analyze(self.raw, self.root)
+        self.assertEqual(report["software"][0]["kind"], "physical")
 
     def circle_report(self) -> module_map.Report:
         report = module_map.analyze(self.raw, self.root)
@@ -236,7 +234,6 @@ class ModuleMapTests(unittest.TestCase):
             "features/fixture",
             "profiles",
             "hosts/physical/fixture",
-            "hosts/virtual/fixture",
             "nix",
             "policy",
         ):
@@ -244,7 +241,7 @@ class ModuleMapTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("{}\n")
         report = module_map.analyze(self.raw, self.root)
-        self.assertEqual(len(report["modules"]), 10)
+        self.assertEqual(len(report["modules"]), 9)
 
     def test_registered_unselected_aspect_is_catalogue_only(self) -> None:
         path = "features/unselected/default.nix"

@@ -59,8 +59,8 @@ jobs:
         run: |
           nix eval --impure --json --file checks/runtime-configuration.nix \
             --apply 'result:
-              assert result.checks ? architecture && result.checks ? woodpecker-architecture;
-              result // { checks = builtins.removeAttrs result.checks [ "architecture" "woodpecker-architecture" ]; }'
+              assert result.checks ? architecture;
+              result // { checks = builtins.removeAttrs result.checks [ "architecture" ]; }'
       - name: Check tooling package sources
         run: nix eval --impure --json --file checks/tooling.nix
       - name: Test advisory security reporting
@@ -77,15 +77,6 @@ jobs:
           if grep -R --include='*.nix' -n 'permittedInsecurePackages' .; then
             exit 1
           fi
-      - name: Validate OpenTofu
-        run: |
-          nix shell \
-            .#legacyPackages.x86_64-linux.unstable.just \
-            .#legacyPackages.x86_64-linux.unstable.opentofu \
-            --command bash -e -c '
-              tofu -chdir=infra/proxmox init -backend=false
-              just tofu-proxmox-check
-            '
 
   security:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

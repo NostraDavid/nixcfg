@@ -182,9 +182,9 @@ behoefte levert de CLI minder beheer op. Bij een latere proef passen een
 expliciete kubeconfig, beperkte RBAC-rechten en alleen-lezenmodus.
 
 Het gedocumenteerde lokale lab gebruikt Proxmox, Forgejo en OpenTofu en heeft al
-opdrachten voor start, status en stop.
-[Bron: lokale labhandleiding](proxmox-lab.md). Een Kubernetes-server helpt daar
-niet rechtstreeks bij. Een extra Proxmox-, Forgejo- of algemene shellserver
+opdrachten voor start, status en stop. Bron:
+`Thaumatorium/proxmox-infra/docs/proxmox-lab.md`. Een Kubernetes-server helpt
+daar niet rechtstreeks bij. Een extra Proxmox-, Forgejo- of algemene shellserver
 krijgt daarom nu geen aanbeveling.
 
 ## Grenzen van dit onderzoek

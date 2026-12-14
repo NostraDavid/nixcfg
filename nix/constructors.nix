@@ -51,7 +51,6 @@ in {
   };
   nixos = {
     hostname,
-    nixpkgs ? inputs.nixpkgs,
     repoSubdir ? "dev/NostraDavid/nixcfg/trunk",
     extraModules ? [],
     homeManager ? false,
@@ -62,7 +61,7 @@ in {
     unstable = unstableFor system;
     entity = den.hosts.${system}.${hostname};
   in
-    nixpkgs.lib.nixosSystem {
+    inputs.nixpkgs.lib.nixosSystem {
       inherit system;
       specialArgs = {inherit inputs hostname main-user repoRoot unstable;};
       modules =
