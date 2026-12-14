@@ -65,9 +65,22 @@ stores login credentials in a plaintext JSON file, not in KWallet.
 `repos forgejo clone` does not use or require an `fj` login.
 
 Azure clones new repositories across all selected projects before updating
-existing repositories. It processes up to four repositories in parallel within
-each project by default. Use `--workers` to change this. Clone option names must
-be written in full. Azure logs have no timestamp and use color in a terminal.
+existing repositories. Projects share four workers by default. Use `--workers`
+to change this. Clone option names must be written in full. Azure logs have no
+timestamp and use color in a terminal.
+
+A transient Git failure retries only the affected command. If repositories still
+fail, the summary prints a command to retry just those repositories with the
+original options. You can also select them yourself. The following examples use
+exact, case-insensitive names.
+
+```sh
+repos azure clone --repo Team/API
+repos azure clone --project Team --repo API --repo Web
+repos azure clone --repo Team/API --repo 'Other Team/Web'
+```
+
+Running `repos azure clone` without a filter still syncs all repositories.
 
 When `trunk/` is on a feature branch, `repos azure clone`, `repos github clone`,
 `repos forgejo clone` and `repos local update` keep it checked out. They
