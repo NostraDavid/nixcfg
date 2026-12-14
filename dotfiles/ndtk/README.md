@@ -69,6 +69,14 @@ existing repositories. It processes up to four repositories in parallel within
 each project by default. Use `--workers` to change this. Clone option names must
 be written in full. Azure logs have no timestamp and use color in a terminal.
 
+When `trunk/` is on a feature branch, `repos azure clone`, `repos github clone`,
+`repos forgejo clone` and `repos local update` keep it checked out. They
+fast-forward the feature branch from its configured origin branch or its
+same-named branch on origin, even when the worktree filter excludes it. A
+local-only branch stays untouched. The usual trunk branch (`master`, otherwise
+`main`) advances independently, in its own worktree if it has one. A detached
+HEAD stays fixed. Diverged branches require manual resolution.
+
 Azure Git operations do not prompt for credentials or SSH host verification. Set
 up SSH host trust and a usable key before running the command, or use `--http`
 to prefer HTTPS with the configured token.

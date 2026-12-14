@@ -164,7 +164,7 @@ def check_provider_checkout_updates() -> None:  # noqa: C901, PLR0915 - keep the
         sync.__globals__["ensure_dprint_config_link"] = lambda _path: False
         for scenario, primary in (
             (scenario, primary)
-            for scenario in ("dirty", "conflict", "diverged")
+            for scenario in ("dirty", "conflict", "diverged", "switched")
             for primary in ("master", "main")
         ):
             with tempfile.TemporaryDirectory(prefix=f"repos-{provider}-") as directory:
@@ -256,8 +256,65 @@ def check_provider_checkout_updates() -> None:  # noqa: C901, PLR0915 - keep the
                     assert (repo / "worktree.git").readlink() == Path(".git")
                     trunk = repo / "trunk"
                     assert git(trunk, "branch", "--show-current") == primary
-                    if primary == "master":
-                        assert git(repo / "main", "branch", "--show-current") == "main"
+                    main_checkout = repo / "main" if primary == "master" else trunk
+                    assert git(main_checkout, "branch", "--show-current") == "main"
+                    if scenario == "switched":
+                        git(trunk, "switch", "-qc", "feature/topic")
+                        git(source, "switch", "-qc", "feature/topic")
+                        (source / "feature.txt").write_text("feature\n")
+                        commit(source, "feature change")
+                        tip = git(source, "rev-parse", "HEAD")
+                        git(source, "switch", "-q", primary)
+                        (source / "primary.txt").write_text("primary\n")
+                        commit(source, "primary change")
+                        (trunk / "file.txt").write_text("staged\n")
+                        git(trunk, "add", "file.txt")
+                        (trunk / "file.txt").write_text("unstaged\n")
+                        (trunk / "untracked.txt").write_text("keep\n")
+                        result = update()
+                        assert result[-2], result
+                        assert git(trunk, "branch", "--show-current") == "feature/topic"
+                        assert git(trunk, "rev-parse", "HEAD") == tip
+                        assert git(trunk, "rev-parse", primary) == git(
+                            source, "rev-parse", "HEAD"
+                        )
+                        assert not (trunk / "primary.txt").exists()
+                        assert git(trunk, "show", ":file.txt") == "staged"
+                        assert (trunk / "file.txt").read_text() == "unstaged\n"
+                        assert (trunk / "untracked.txt").read_text() == "keep\n"
+                        assert not (repo / "feature-topic").exists()
+                        other = repo / "elsewhere"
+                        git(trunk, "worktree", "add", "-q", str(other), primary)
+                        (source / "primary.txt").write_text("new primary\n")
+                        commit(source, "second primary change")
+                        result = sync(
+                            str(source),
+                            repo if provider == "azure" else project,
+                            None,
+                            [],
+                            True,
+                            True,
+                            True,
+                            fetch_timeout=300,
+                        )
+                        assert result[-2], result
+                        assert (other / "primary.txt").read_text() == "new primary\n"
+                        assert git(trunk, "rev-parse", "HEAD") == tip
+                        assert not (repo / "feature-topic").exists()
+                        (other / "local.txt").write_text("unpushed\n")
+                        commit(other, "local primary change")
+                        unpushed = git(other, "rev-parse", "HEAD")
+                        git(trunk, "worktree", "remove", str(other))
+                        git(trunk, "switch", "--detach", "-q")
+                        assert update()[-2]
+                        assert git(trunk, "rev-parse", primary) == unpushed
+                        (source / "primary.txt").write_text("diverged\n")
+                        commit(source, "divergent primary change")
+                        assert not update()[-2]
+                        assert git(trunk, "rev-parse", primary) == unpushed
+                        assert git(trunk, "branch", "--show-current") == ""
+                        assert git(trunk, "rev-parse", "HEAD") == tip
+                        continue
                     git(trunk, "worktree", "remove", str(trunk))
                     sync_local(
                         repo / "worktree.git",
@@ -320,7 +377,7 @@ def check_provider_checkout_updates() -> None:  # noqa: C901, PLR0915 - keep the
                         if scenario == "dirty":
                             assert git(trunk, "show", ":file.txt") == "staged"
     print(
-        "azure/github: dirty updates, staged/untracked preservation, conflicts and divergence passed"
+        "azure/github: switched trunk, dirty updates, staged/untracked preservation, conflicts and divergence passed"
     )
 
 

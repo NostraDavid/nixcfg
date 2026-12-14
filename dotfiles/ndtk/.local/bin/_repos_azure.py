@@ -30,7 +30,14 @@ from urllib.parse import quote
 import niquests as http
 import stamina
 import structlog
-from _repo_checkouts import is_managed_repo, prepare_bare_layout, update_checkout
+from _repo_checkouts import (
+    Trunk,
+    is_managed_repo,
+    prepare_bare_layout,
+    read_trunk,
+    sync_switched_trunk,
+    update_checkout,
+)
 from dotenv import load_dotenv
 from git import Git, Repo
 from git.exc import GitError
@@ -539,11 +546,9 @@ def get_remote_default_branch(repo_url: str, auth_configs: list[str]) -> str | N
 def resolve_selected_branches(
     repo_url: str,
     auth_configs: list[str],
-    branches: list[str] | None,
+    branches: list[str],
+    remote_heads: set[str],
 ) -> list[str]:
-    remote_heads = list_remote_heads(repo_url, auth_configs)
-    if branches is None:
-        return sorted(remote_heads)
 
     selected = [branch for branch in branches if branch in remote_heads]
     if selected:
@@ -618,11 +623,11 @@ def ensure_branch_worktrees(
     repo_root: Path,
     branches: list[str],
     git_configs: list[str],
+    trunk: Trunk | None = None,
 ) -> tuple[bool, str, set[Path]]:
-    expected: set[Path] = set()
-    updates_ok = True
+    handled, expected, updates_ok = sync_switched_trunk(trunk, branches)
 
-    for branch in branches:
+    for branch in (name for name in branches if name not in handled):
         target = repo_root / branch_worktree_name(branch, branches)
         if (
             branch == "main"
@@ -684,7 +689,9 @@ def ensure_branch_worktrees(
                 error=set_upstream.stderr.strip(),
             )
 
-        if not update_checkout(target, upstream=f"origin/{branch}"):
+        if not update_checkout(
+            target, upstream=f"origin/{branch}", expected_branch=branch
+        ):
             updates_ok = False
             continue
         logger.info(
@@ -840,11 +847,13 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         return False, reason
 
     try:
-        selected_branches = (
-            []
-            if requested_branches is None
-            else resolve_selected_branches(repo_url, auth_configs, requested_branches)
-        )
+        remote_heads = None
+        selected_branches = []
+        if requested_branches is not None:
+            remote_heads = list_remote_heads(repo_url, auth_configs)
+            selected_branches = resolve_selected_branches(
+                repo_url, auth_configs, requested_branches, remote_heads
+            )
         selected_tags = (
             []
             if all_tags
@@ -853,16 +862,12 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
     except GitRemoteError as error:
         return False, str(error)
 
-    branch_refspecs = [
-        (
-            ALL_BRANCH_REFSPEC
-            if requested_branches is None
-            else branch_fetch_refspec(branch)
-        )
-        for branch in selected_branches
-    ]
+    trunk = read_trunk(repo_root, remote_heads) if sync_worktrees else None
+    branch_refspecs = [branch_fetch_refspec(branch) for branch in selected_branches]
     if requested_branches is None:
         branch_refspecs = [ALL_BRANCH_REFSPEC]
+    elif trunk and trunk.origin_branch and trunk.origin_branch not in selected_branches:
+        branch_refspecs.append(branch_fetch_refspec(trunk.origin_branch))
 
     tag_refspecs = [tag_fetch_refspec(tag) for tag in selected_tags]
     ensure_fetch_refspecs(
@@ -917,6 +922,7 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         repo_root,
         selected_branches,
         auth_configs,
+        trunk,
     )
     expected_paths.update(branch_paths)
     if not branches_ok:
@@ -1268,7 +1274,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
 
                 with (
                     patch(f"{__name__}.run_git") as run,
-                    patch(f"{__name__}.resolve_selected_branches", return_value=[]),
+                    patch(f"{__name__}.list_remote_heads", return_value={"main"}),
                     patch(
                         f"{__name__}.resolve_selected_tags",
                         side_effect=GitRemoteError("list tags: Connection reset"),
