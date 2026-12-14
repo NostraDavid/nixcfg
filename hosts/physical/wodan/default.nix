@@ -129,7 +129,6 @@
           security.rtkit.args = ["--processes-per-user-max=24"];
           security.pki.certificateFiles = [
             ./certs/pihole.crt
-            ./certs/proxmox.crt
           ];
         };
         homeManager = {
