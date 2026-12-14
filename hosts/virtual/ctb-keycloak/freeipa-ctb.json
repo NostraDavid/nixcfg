@@ -64,7 +64,7 @@
       "inetOrgPerson, posixAccount"
     ],
     "customUserSearchFilter": [
-      "(&(uid=nostradavid)(uidNumber=616200006))"
+      "(|(&(uid=nostradavid)(uidNumber=616200006))(&(uid=poweremperor)(uidNumber=616200007)))"
     ]
   }
 }
