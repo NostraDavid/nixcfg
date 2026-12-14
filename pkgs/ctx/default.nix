@@ -8,22 +8,22 @@
   binaries = {
     x86_64-linux = {
       asset = "ctx-linux-x64";
-      hash = "sha256-SAjHeVsrPegBNy9sGQs2jSvnFqOyu7LTzRw4Ohp8nMs=";
+      hash = "sha256-P+VQyofE8aRLyuUD2EmIbkShyA2mYDIw38L3h0SJDOE=";
     };
     aarch64-darwin = {
       asset = "ctx-macos-arm64";
-      hash = "sha256-OQj5fuOqpqwGmgztkQ7TZAe4+LFDVOsIc/1Jxw05q54=";
+      hash = "sha256-IFHczTlC3/HCnPDhBUxkwCkYLGnfQpAzk6gXYwtZZ68=";
     };
     x86_64-darwin = {
       asset = "ctx-macos-x64";
-      hash = "sha256-BmAspJjPZWmdBYJjcYDEYHFTwsMdiqIn7ggcb4U8lkE=";
+      hash = "sha256-EiXH1PhPnThuQk6NEiiJJGOVuPc28WPLKCGI2H4MTGg=";
     };
   };
   binary = binaries.${stdenvNoCC.hostPlatform.system} or (throw "ctx: unsupported platform ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "ctx";
-    version = "2.7.0";
+    version = "2.7.1";
 
     src = fetchurl {
       url = "https://github.com/ctxrs/ctx/releases/download/v${finalAttrs.version}/${binary.asset}";
@@ -33,7 +33,7 @@ in
       owner = "ctxrs";
       repo = "ctx";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-m8zMD2kShDlXLpXE+j7nVVEyMcwDRn/xTVxPk27A6HA=";
+      hash = "sha256-yr1FSsBhfnS9OX40Doz1ppt3qBzG0gIoinKgFPTAiAI=";
     };
 
     nativeBuildInputs = lib.optionals stdenvNoCC.hostPlatform.isLinux [autoPatchelfHook];
