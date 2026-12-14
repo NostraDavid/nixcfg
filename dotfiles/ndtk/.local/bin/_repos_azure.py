@@ -293,10 +293,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Only clone/update repositories in this Azure project (exact name, case-insensitive).",
     )
     parser.add_argument(
+        "--repo",
+        action="append",
+        default=[],
+        metavar="PROJECT/REPO",
+        help="Only sync this repository. Repeat for multiple repositories. With --project, the repository name alone is enough.",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
         default=DEFAULT_WORKERS,
-        help=f"Maximum parallel repository updates per project (default: {DEFAULT_WORKERS}).",
+        help=f"Maximum parallel repository updates across projects (default: {DEFAULT_WORKERS}).",
     )
     parser.add_argument(
         "--clone-timeout",
@@ -407,7 +414,26 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.command is None:
         root_parser.print_help()
         raise SystemExit(0)
+    if args.command == "clone":
+        args.repo = repo_selection(args.repo, args.project, parser)
     return args
+
+
+def repo_selection(
+    names: list[str], project: str | None, parser: argparse.ArgumentParser
+) -> dict[str, str]:
+    selected = {}
+    for value in names:
+        name = f"{project}/{value}" if project and "/" not in value else value
+        owner, _, repo = name.partition("/")
+        if not owner or not repo or "/" in repo:
+            parser.error(
+                "--repo requires PROJECT/REPO or --project PROJECT --repo REPO"
+            )
+        if project and project.casefold() != owner.casefold():
+            parser.error(f"--repo {name} is outside --project {project}")
+        selected[name.casefold()] = name
+    return selected
 
 
 def select_clone_url(repo: dict[str, str], protocol: str) -> str | None:
@@ -939,6 +965,20 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
     return True, "updated"
 
 
+def retry_command(names: list[str]) -> str:
+    # Keep the original clone options, replacing any previous repository selection.
+    options = iter(sys.argv[2:])
+    command = ["repos", "azure", "clone"]
+    for option in options:
+        if option == "--repo":
+            next(options)
+        elif not option.startswith("--repo="):
+            command.append(option)
+    for name in sorted(names):
+        command.extend(["--repo", name])
+    return shlex.join(command)
+
+
 def summarize(
     total: int,
     successes: int,
@@ -955,10 +995,13 @@ def summarize(
     )
     for repo_name, reason in failures:
         logger.error("summary_failure", repo_name=repo_name, reason=reason)
+    if failures:
+        print("Retry only failed repositories:", file=sys.stderr)
+        print(retry_command([name for name, _ in failures]), file=sys.stderr)
 
 
 @contextmanager
-def paused_fsmonitor(project_dirs: list[Path]) -> Generator[None]:  # noqa: C901 - keep the existing safety and error-handling flow intact
+def paused_fsmonitor(repo_dirs: list[Path]) -> Generator[None]:  # noqa: C901 - keep the existing safety and error-handling flow intact
     count = int(os.environ.get("GIT_CONFIG_COUNT", "0"))
     overrides = {
         "GIT_CONFIG_COUNT": str(count + 1),
@@ -974,9 +1017,9 @@ def paused_fsmonitor(project_dirs: list[Path]) -> Generator[None]:  # noqa: C901
         os.environ.update(overrides)
         worktrees = {
             worktree
-            for project in project_dirs
-            for name in (BARE_REPO_DIR, "worktree.git")
-            for bare_dir in project.glob(f"*/{name}")
+            for repo in repo_dirs
+            for bare_dir in (repo / BARE_REPO_DIR, repo / "worktree.git")
+            if bare_dir.is_dir() and not bare_dir.is_symlink()
             for worktree in list_worktree_paths(bare_dir, [])
             if (worktree / ".git").exists()
         }
@@ -1080,8 +1123,8 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                     for tag in tags:
                         repo.create_tag(tag)
                 for enabled in (True, False):
-                    with self.subTest(filter_refs=enabled), paused_fsmonitor([root]):
-                        target = root / str(enabled)
+                    target = root / str(enabled)
+                    with self.subTest(filter_refs=enabled), paused_fsmonitor([target]):
                         ok, reason = clone_or_update_repo(
                             str(source),
                             target,
@@ -1177,7 +1220,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                             if error is not None
                             else nullcontext()
                         )
-                        with expected, paused_fsmonitor([project]):
+                        with expected, paused_fsmonitor([project / "repo"]):
                             self.assertEqual(os.environ["GIT_CONFIG_COUNT"], "2")
                             if pruned:
                                 (worktree / ".git").unlink()
@@ -1211,7 +1254,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                         f"{__name__}.run_git",
                         return_value=subprocess.CompletedProcess([], 1, "", ""),
                     ) as git,
-                    paused_fsmonitor([project]),
+                    paused_fsmonitor([project / "repo"]),
                 ):
                     pass
                 self.assertEqual(
@@ -1252,7 +1295,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                         ),
                         patch(f"{__name__}.run_git", side_effect=monitor) as git,
                         self.assertRaises(RuntimeError),
-                        paused_fsmonitor([project]),
+                        paused_fsmonitor([project / "repo"]),
                     ):
                         pass
                     self.assertEqual(
@@ -1413,7 +1456,9 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
             with (
                 tempfile.TemporaryDirectory() as directory,
                 patch.object(
-                    sys, "argv", ["repos azure", "clone", "--root", directory]
+                    sys,
+                    "argv",
+                    ["repos azure", "clone", "--root", directory, "--workers", "1"],
                 ),
                 patch(f"{__name__}.configure_auth"),
                 patch(
@@ -1452,7 +1497,9 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                 (root / "second/retry").mkdir()
                 with (
                     patch.object(
-                        sys, "argv", ["repos azure", "clone", "--root", directory]
+                        sys,
+                        "argv",
+                        ["repos azure", "clone", "--root", directory, "--workers", "1"],
                     ),
                     patch(f"{__name__}.configure_auth"),
                     patch(
@@ -1486,6 +1533,150 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                         "second/legacy",
                     ],
                 )
+
+        def test_retry_command_only_targets_failed_repositories(self) -> None:
+            projects = [{"id": name, "name": name} for name in ("One Team", "Two")]
+            names = ["ok", "api's service"]
+            options = ["--http", "--workers=1", "--no-worktrees"]
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                options.extend(["--root", directory])
+                for project in projects:
+                    for name in names:
+                        (root / project["name"] / name / ".git").mkdir(parents=True)
+                with (
+                    patch(f"{__name__}.configure_auth"),
+                    patch(f"{__name__}.get_projects", return_value=projects),
+                    patch(
+                        f"{__name__}.get_repos",
+                        return_value=[
+                            {"name": name, "remoteUrl": f"https://example.test/{name}"}
+                            for name in names
+                        ],
+                    ) as discover,
+                    patch(
+                        f"{__name__}.list_worktree_paths", return_value=set()
+                    ) as inspected,
+                    patch(
+                        f"{__name__}.clone_or_update_repo",
+                        side_effect=[
+                            (False, "failed"),
+                            (True, "ok"),
+                            (True, "ok"),
+                            (True, "ok"),
+                        ],
+                    ) as worker,
+                    patch.object(sys, "stderr", io.StringIO()) as stderr,
+                    patch.object(sys, "argv", ["repos azure", "clone", *options]),
+                ):
+                    self.assertEqual(main(), 1)
+                    self.assertEqual(worker.call_count, 4)
+                    command = shlex.split(stderr.getvalue().splitlines()[-1])
+                    self.assertEqual(
+                        command,
+                        [
+                            "repos",
+                            "azure",
+                            "clone",
+                            *options,
+                            "--repo",
+                            "One Team/api's service",
+                        ],
+                    )
+                    discover.reset_mock()
+                    worker.reset_mock()
+                    inspected.reset_mock()
+                    worker.side_effect = None
+                    worker.return_value = (True, "ok")
+                    with patch.object(sys, "argv", ["repos azure", *command[2:]]):
+                        self.assertEqual(main(), 0)
+                    discover.assert_called_once_with("One Team", "One Team")
+                    target = root / "One Team" / names[1]
+                    inspected.assert_called_once_with(target / ".git", [])
+                    self.assertEqual(worker.call_count, 1)
+                    self.assertEqual(worker.call_args.args[1], target)
+
+        def test_repo_selection_never_falls_back_to_the_whole_project(self) -> None:
+            args = parse_args(["clone", "--project", "Alpha", "--repo", "api"])
+            self.assertEqual(args.repo, {"alpha/api": "Alpha/api"})
+            argv = [
+                "repos azure",
+                "clone",
+                "--repo=Alpha/api",
+                "--repo",
+                "beta/web",
+                "--http",
+            ]
+            with (
+                patch.object(sys, "argv", argv),
+                patch(f"{__name__}.configure_auth"),
+                patch(
+                    f"{__name__}.get_projects",
+                    return_value=[{"id": "p", "name": "alpha"}],
+                ),
+                patch(
+                    f"{__name__}.get_repos",
+                    return_value=[{"name": "other", "sshUrl": "unused"}],
+                ),
+                patch(f"{__name__}.clone_or_update_repo") as worker,
+                patch(f"{__name__}.summarize") as summary,
+            ):
+                self.assertEqual(main(), 1)
+                worker.assert_not_called()
+                self.assertEqual(summary.call_args.args[:2], (2, 0))
+                self.assertEqual(
+                    shlex.split(retry_command(["beta/web"])),
+                    ["repos", "azure", "clone", "--http", "--repo", "beta/web"],
+                )
+            with (
+                patch.object(sys, "stderr", io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                parse_args(["clone", "--repo", "unqualified"])
+
+        def test_retry_does_not_repeat_or_block_other_projects(self) -> None:
+            from threading import Event  # noqa: PLC0415 - only used in tests
+
+            other_finished = Event()
+            calls: list[str] = []
+
+            def execute(command: list[str], **_kwargs: object) -> tuple[int, str, str]:
+                name = command[-1]
+                calls.append(name)
+                if name == "first" and calls.count(name) == 1:
+                    if not other_finished.wait(timeout=5):
+                        return 128, "", "second project blocked"
+                    return 128, "", "connection reset by peer"
+                if name == "second":
+                    other_finished.set()
+                return 0, "", ""
+
+            def update(url: str, *_args: object, **_kwargs: object) -> tuple[bool, str]:
+                result = run_git(["fetch", url], capture=True)
+                return result.returncode == 0, result.stderr
+
+            with (
+                tempfile.TemporaryDirectory() as directory,
+                patch.object(
+                    sys,
+                    "argv",
+                    ["repos azure", "clone", "--root", directory, "--workers", "2"],
+                ),
+                patch(f"{__name__}.configure_auth"),
+                patch(
+                    f"{__name__}.get_projects",
+                    return_value=[{"id": p, "name": p} for p in ("first", "second")],
+                ),
+                patch(
+                    f"{__name__}.get_repos",
+                    side_effect=lambda p, _: [{"name": "api", "sshUrl": p}],
+                ),
+                patch(f"{__name__}.clone_or_update_repo", side_effect=update),
+                patch(f"{__name__}.git_ssh_command", return_value="ssh"),
+                patch(f"{__name__}.Git.execute", side_effect=execute),
+            ):
+                self.assertEqual(main(), 0)
+                self.assertCountEqual(calls, ["first", "first", "second"])
 
         def test_cli_log_format(self) -> None:
             for terminal in (True, False):
@@ -1751,21 +1942,20 @@ def main() -> int:
             logger.error("project_not_found", project=args.project)
             return 1
 
-    with paused_fsmonitor([root / project["name"] for project in projects]):
-        return sync_projects(projects, root, args, started_at)
+    if args.repo:
+        requested = {name.partition("/")[0] for name in args.repo}
+        projects = [p for p in projects if p["name"].casefold() in requested]
+    return sync_projects(projects, root, args, started_at)
 
 
 def sync_projects(
     projects: list[dict], root: Path, args: argparse.Namespace, started_at: dt.datetime
 ) -> int:
-    requested_branches = None if args.all_branches else parse_csv(args.branches)
-    requested_tags = parse_csv(args.tags)
-
-    total_repos = 0
-    successes = 0
     failures: list[tuple[str, str]] = []
-    new_repo_groups: list[list[tuple[str, Path]]] = []
-    existing_repo_groups: list[list[tuple[str, Path]]] = []
+    new_repos: list[tuple[str, Path]] = []
+    existing_repos: list[tuple[str, Path]] = []
+    missing = args.repo.copy()
+    discovery_failed = False
 
     for project in projects:
         project_id = project["id"]
@@ -1773,6 +1963,7 @@ def sync_projects(
         try:
             repos = get_repos(project_id, project_name)
         except Exception as e:  # noqa: BLE001
+            discovery_failed = True
             logger.error(  # noqa: TRY400 - keep the existing concise diagnostic without a traceback
                 "project_skipped",
                 project_name=project_name,
@@ -1780,14 +1971,12 @@ def sync_projects(
             )
             continue
 
-        total_repos += len(repos)
         project_dir = root / project_name
-        project_dir.mkdir(parents=True, exist_ok=True)
-
-        new_repos: list[tuple[str, Path]] = []
-        existing_repos: list[tuple[str, Path]] = []
         for repo in prioritize_repos(repos):
             repo_name = repo["name"]
+            key = f"{project_name}/{repo_name}".casefold()
+            if args.repo and missing.pop(key, None) is None:
+                continue
             clone_url = select_clone_url(repo, args.protocol)
             if not clone_url:
                 logger.warning(
@@ -1801,48 +1990,56 @@ def sync_projects(
             repo_root = project_dir / repo_name
             batch = existing_repos if has_local_repo(repo_root) else new_repos
             batch.append((clone_url, repo_root))
-        new_repo_groups.append(new_repos)
-        existing_repo_groups.append(existing_repos)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        for batch in new_repo_groups + existing_repo_groups:
+    failures.extend(
+        (name, "repository not found or unavailable") for name in missing.values()
+    )
+    successes = 0
+    with (
+        paused_fsmonitor([path for _, path in existing_repos]),
+        ThreadPoolExecutor(max_workers=args.workers) as executor,
+    ):
+        for batch in (new_repos, existing_repos):
             future_map = {
                 executor.submit(
-                    clone_or_update_repo,
-                    clone_url,
-                    repo_root,
-                    requested_branches,
-                    requested_tags,
-                    args.all_tags,
-                    args.worktrees,
-                    args.prune_worktrees,
-                    clone_timeout=args.clone_timeout,
-                    fetch_timeout=args.fetch_timeout,
-                    filter_refs=args.filter_refs,
+                    sync_repo, clone_url, repo_root, args
                 ): f"{repo_root.parent.name}/{repo_root.name}"
                 for clone_url, repo_root in batch
             }
             for task in as_completed(future_map):
                 repo_name = future_map[task]
-                try:
-                    ok, reason = task.result()
-                except subprocess.TimeoutExpired as error:
-                    ok, reason = (
-                        False,
-                        f"timeout during Git operation (>{error.timeout}s)",
-                    )
-                except (OSError, GitError) as error:
-                    ok, reason = (
-                        False,
-                        f"Git operation failed: {type(error).__name__}",
-                    )
+                ok, reason = task.result()
                 if ok:
                     successes += 1
                 else:
                     failures.append((repo_name, reason))
 
-    summarize(total_repos, successes, failures, started_at)
-    return 1 if failures else 0
+    summarize(successes + len(failures), successes, failures, started_at)
+    return 1 if failures or discovery_failed else 0
+
+
+def sync_repo(
+    clone_url: str, repo_root: Path, args: argparse.Namespace
+) -> tuple[bool, str]:
+    name = f"{repo_root.parent.name}/{repo_root.name}"
+    try:
+        with structlog.contextvars.bound_contextvars(repo_name=name):
+            return clone_or_update_repo(
+                clone_url,
+                repo_root,
+                None if args.all_branches else parse_csv(args.branches),
+                parse_csv(args.tags),
+                args.all_tags,
+                args.worktrees,
+                args.prune_worktrees,
+                clone_timeout=args.clone_timeout,
+                fetch_timeout=args.fetch_timeout,
+                filter_refs=args.filter_refs,
+            )
+    except subprocess.TimeoutExpired as error:
+        return False, f"timeout during Git operation (>{error.timeout}s)"
+    except Exception as error:  # noqa: BLE001 - isolate worker failures without logging credentials from Git commands
+        return False, f"Git operation failed: {type(error).__name__}"
 
 
 if __name__ == "__main__":
