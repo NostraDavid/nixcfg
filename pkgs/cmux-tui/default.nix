@@ -3,23 +3,23 @@
   lib,
   stdenvNoCC,
 }: let
-  rev = "06d3fad9a344558c6190d2128c783b0896b74a19";
+  rev = "776d6d9cf6d130ac92e235cd433d4809e9cc06df";
   assets = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-QYLH6Mcl4b3wPTglRszxaOwQ/fe6xGawzSiZq26xraw=";
+      hash = "sha256-kqPJ9fhzZ2tuWoyvJl4EC3V1sfLrTEt2lhDBs+kKN6M=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-tuFw4veu1G61wrFNtuEiH76Rp2T69TtypHhwXE3iMvs=";
+      hash = "sha256-+6L+ZUWYlqFXvWHzdlmG2oESqNRSrhbWxWNZxNpRJ1A=";
     };
     x86_64-darwin = {
       target = "x86_64-apple-darwin";
-      hash = "sha256-/tF9O++Yhfb8elZOsEi1d3uHs9OH1cdHrteIMGeFeD8=";
+      hash = "sha256-3vIou8hM2+6NkNcatPPsrRSzwyzQqjdHGIIrBZNYQYE=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-rhas2+eO5hVCdvCF1sLfFefrv8Vmnf7I2BNeGqDRSaw=";
+      hash = "sha256-GaBqxNaMsIc6BtGNO5UcRXbZa3eqgOOOj0EayhBOdLs=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
@@ -27,7 +27,7 @@
 in
   stdenvNoCC.mkDerivation {
     pname = "cmux-tui";
-    version = "0.1.0-unstable-2026-12-13";
+    version = "0.1.0-unstable-2026-12-14";
     src = fetchurl {
       url = "https://files.cmux.com/cmux-tui/${rev}/cmux-tui-${asset.target}";
       inherit (asset) hash;
