@@ -41,6 +41,7 @@ import time
 import unittest
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 from queue import Queue
 from tempfile import TemporaryDirectory
@@ -57,7 +58,13 @@ from structlog.stdlib import get_logger
 
 # Load the shared module installed by Home Manager.
 sys.path.insert(0, str(Path.home() / ".local" / "bin"))
-from _repo_checkouts import prepare_bare_layout, update_checkout
+from _repo_checkouts import (
+    Trunk,
+    prepare_bare_layout,
+    read_trunk,
+    sync_switched_trunk,
+    update_checkout,
+)
 from repo_timestamps import (
     ensure_dprint_config_link,
     parse_worktree_paths,
@@ -760,6 +767,8 @@ def _sync_branch_worktrees(  # noqa: C901, PLR0912, PLR0915 - keep the existing 
     *,
     prune_branch_worktrees: bool,
     dry_run: bool,
+    handled: set[str] | None = None,
+    protected: set[Path] | None = None,
 ) -> None:
     layout_roots = _get_worktree_layout_roots(repo_path)
     if layout_roots is None:
@@ -798,9 +807,15 @@ def _sync_branch_worktrees(  # noqa: C901, PLR0912, PLR0915 - keep the existing 
         )
         return
 
-    expected_paths: set[Path] = set()
+    if handled is None:
+        handled, protected, _ = sync_switched_trunk(
+            read_trunk(branches_root), remote_branches, dry_run=dry_run
+        )
+    expected_paths = set(protected or ())
     trunk_branch = "master" if "master" in remote_branches else "main"
     for branch in remote_branches:
+        if branch in handled:
+            continue
         name = (
             TRUNK_DIR_NAME
             if branch == trunk_branch
@@ -844,7 +859,12 @@ def _sync_branch_worktrees(  # noqa: C901, PLR0912, PLR0915 - keep the existing 
                 logger.info("dprint_config_link")
 
             if dry_run:
-                update_checkout(target, dry_run=True, upstream=f"origin/{branch}")
+                update_checkout(
+                    target,
+                    dry_run=True,
+                    upstream=f"origin/{branch}",
+                    expected_branch=branch,
+                )
                 continue
 
             set_upstream = _run_git(
@@ -859,7 +879,10 @@ def _sync_branch_worktrees(  # noqa: C901, PLR0912, PLR0915 - keep the existing 
                 )
 
             if not update_checkout(
-                target, dry_run=dry_run, upstream=f"origin/{branch}"
+                target,
+                dry_run=dry_run,
+                upstream=f"origin/{branch}",
+                expected_branch=branch,
             ):
                 continue
 
@@ -902,6 +925,26 @@ def _sync_branch_worktrees(  # noqa: C901, PLR0912, PLR0915 - keep the existing 
         _run_git(repo_path, ["worktree", "prune"])
 
 
+def _extra_trunk_refspec(trunk: Trunk | None) -> str | None:
+    """A previous provider sync may have restricted origin to just master/main."""
+    if (
+        not trunk
+        or not trunk.origin_branch
+        or trunk.origin_branch in {"master", "main"}
+    ):
+        return None
+    branch = trunk.origin_branch
+    specs = _run_git(
+        trunk.path, ["config", "--get-all", "remote.origin.fetch"], capture=True
+    ).stdout.splitlines()
+    refspec = f"refs/heads/{branch}:refs/remotes/origin/{branch}"
+    if any(
+        s.lstrip("+") in {refspec, "refs/heads/*:refs/remotes/origin/*"} for s in specs
+    ):
+        return None
+    return f"+{refspec}"
+
+
 def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing safety and error-handling flow intact; retain the existing caller interface
     repo_path: Path,
     *,
@@ -934,6 +977,15 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
         else None
     )
     deadline = start + fetch_timeout if fetch_timeout is not None else None
+    trunk = (
+        read_trunk(repo_path.parent)
+        if repo_path.name == TRUNK_DIR_NAME
+        and (repo_path.parent / WORKTREE_GIT_DIR_NAME).is_dir()
+        else None
+    )
+    extra = _extra_trunk_refspec(trunk)
+    other_remote = trunk and trunk.branch and not trunk.origin_branch
+    fetch = ["fetch", "--all", "--tags"]
 
     def _git_env() -> dict[str, str] | None:
         if use_azure_pat:
@@ -946,7 +998,7 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
         timeout=fetch_timeout,
     )
     def _attempt_fetch() -> tuple[bool, bool, int, str]:
-        nonlocal attempt_counter, use_azure_pat
+        nonlocal attempt_counter, use_azure_pat, trunk, extra
         attempt_counter += 1
         if is_bitbucket_repo:
             _wait_for_bitbucket_slot(
@@ -955,13 +1007,40 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
             )
         logger.debug("fetch_start", attempt=attempt_counter)
         try:
-            dry = _run_git(
-                repo_path,
-                ["fetch", "--all", "--tags", "--dry-run", "--verbose"],
-                capture=True,
-                timeout=_remaining_timeout(deadline),
-                env=_git_env(),
-            )
+            dry = None
+            if extra and trunk:
+                # Git rejects an exact fetch refspec for an unpublished branch.
+                remote = _run_git(
+                    repo_path,
+                    [
+                        "ls-remote",
+                        "--heads",
+                        "origin",
+                        f"refs/heads/{trunk.origin_branch}",
+                    ],
+                    capture=True,
+                    timeout=_remaining_timeout(deadline),
+                    env=_git_env(),
+                )
+                if remote.returncode:
+                    dry = remote  # Use the same auth fallback and retries as fetch.
+                elif f"\trefs/heads/{trunk.origin_branch}\n" in remote.stdout:
+                    fetch[:0] = ["-c", f"remote.origin.fetch={extra}"]
+                else:
+                    trunk = replace(trunk, origin_branch=None)
+            if dry is None:
+                if extra and is_bitbucket_repo:
+                    _wait_for_bitbucket_slot(
+                        bitbucket_interval_seconds, reason="bitbucket_fetch_preview"
+                    )
+                extra = None
+                dry = _run_git(
+                    repo_path,
+                    [*fetch, "--dry-run", "--verbose"],
+                    capture=True,
+                    timeout=_remaining_timeout(deadline),
+                    env=_git_env(),
+                )
         except subprocess.TimeoutExpired as exc:
             output = _format_timeout_output(
                 exc, fetch_timeout or bitbucket_timeout_seconds
@@ -998,7 +1077,7 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
         try:
             proc = _run_git(
                 repo_path,
-                ["fetch", "--all", "--tags", "--quiet"],
+                [*fetch, "--quiet"],
                 timeout=_remaining_timeout(deadline),
                 env=_git_env(),
             )
@@ -1048,7 +1127,7 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
                 try:
                     proc = _run_git(
                         repo_path,
-                        ["fetch", "--all", "--tags", "--quiet"],
+                        [*fetch, "--quiet"],
                         timeout=_remaining_timeout(deadline),
                         env=_git_env(),
                     )
@@ -1068,8 +1147,13 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
     if ok:
         if not dry_run and ensure_dprint_config_link(repo_path):
             logger.info("dprint_config_link")
-        checkout_ok = True
-        for worktree in sorted(_list_worktree_paths(repo_path)):
+        handled, protected, checkout_ok = sync_switched_trunk(
+            trunk, _list_remote_branches(repo_path) if trunk else [], dry_run=dry_run
+        )
+        remaining = _list_worktree_paths(repo_path) - protected
+        if trunk and other_remote:
+            remaining.add(trunk.path)
+        for worktree in sorted(remaining):
             if not update_checkout(worktree, dry_run=dry_run):
                 checkout_ok = False
         if sync_branch_worktrees:
@@ -1077,6 +1161,8 @@ def fetch_repo(  # noqa: C901, PLR0912, PLR0913, PLR0915 - keep the existing saf
                 repo_path,
                 prune_branch_worktrees=prune_branch_worktrees,
                 dry_run=dry_run,
+                handled=handled,
+                protected=protected,
             )
         logger.info("fetch_result", updated=updated, dur_s=dur, lines=line_count)
         return checkout_ok, updated, dur, line_count, False
@@ -1971,6 +2057,39 @@ class TestLocalCheckoutUpdates(unittest.TestCase):
         assert self.git(trunk, "rev-parse", "HEAD") == target
         assert (trunk / "file.txt").read_text() == "trunk changes\n"
         assert not self.git(trunk, "stash", "list")
+
+    def test_switched_trunk_updates_both_branches_with_narrow_fetch(self) -> None:
+        layout = self.project / "layout"
+        common = layout / WORKTREE_GIT_DIR_NAME
+        trunk = layout / TRUNK_DIR_NAME
+        spec = "+refs/heads/main:refs/remotes/origin/main"
+        self.git(self.root, "clone", "-q", "--bare", str(self.source), str(common))
+        self.git(common, "config", "remote.origin.fetch", spec)
+        self.git(common, "fetch", "-q", "origin")
+        self.git(common, "worktree", "add", "-qb", "feature/test", str(trunk), "main")
+        self.git(trunk, "branch", "--set-upstream-to", "main")
+        initial = self.git(trunk, "rev-parse", "HEAD")
+        target = self.remote_change()
+        # A local-only branch must never pick up main's commits via autoSetupMerge.
+        result = self.update()
+        assert result.exit_code == 0, result.output
+        assert self.git(trunk, "rev-parse", "main") == target
+        assert self.git(trunk, "rev-parse", "HEAD") == initial
+
+        self.git(self.source, "switch", "-qc", "feature/test", initial)
+        (self.source / "topic.txt").write_text("feature\n")
+        self.commit(self.source, "topic")
+        tip = self.git(self.source, "rev-parse", "HEAD")
+        result = self.update("--dry-run")
+        assert result.exit_code == 0, result.output
+        assert self.git(trunk, "rev-parse", "HEAD") == initial
+        result = self.update("--sync-branch-worktrees", "--prune-branch-worktrees")
+        assert result.exit_code == 0, result.output
+        assert self.git(trunk, "rev-parse", "HEAD") == tip
+        assert self.git(trunk, "branch", "--show-current") == "feature/test"
+        assert self.git(trunk, "rev-parse", "main") == target
+        assert self.git(trunk, "config", "--get-all", "remote.origin.fetch") == spec
+        assert not (layout / "feature-test").exists()
 
     def test_tag_checkouts_are_local_and_separate_from_update(self) -> None:
         for tag in ("v1.0.0", "trunk", "release-PR-42"):

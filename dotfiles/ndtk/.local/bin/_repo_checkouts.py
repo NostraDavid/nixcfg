@@ -3,6 +3,7 @@
 import os
 import stat
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 from structlog.stdlib import get_logger
@@ -106,15 +107,152 @@ def _run_git(
     )
 
 
+@dataclass(frozen=True)
+class Trunk:
+    path: Path
+    branch: str | None
+    origin_branch: str | None
+    checkouts: dict[str, Path]
+
+
+def _branch_paths(bare: Path) -> dict[str, Path]:
+    result = _run_git(bare, ["worktree", "list", "--porcelain", "-z"], capture=True)
+    if result.returncode:
+        raise OSError(f"Cannot list worktrees in {bare}: {result.stdout}")
+    checkouts: dict[str, Path] = {}
+    for record in result.stdout.split("\0\0"):
+        fields = record.split("\0")
+        for field in fields:
+            if field.startswith("branch refs/heads/"):
+                name = field.removeprefix("branch refs/heads/")
+                checkouts[name] = Path(fields[0].removeprefix("worktree "))
+    return checkouts
+
+
+def read_trunk(root: Path, remote_heads: set[str] | None = None) -> Trunk | None:
+    """Find the checkout by its registered path, including a detached HEAD."""
+    path = (root / "trunk").resolve()
+    if not (path / ".git").is_file():
+        return None
+    bare = root / ".git"
+    checkouts = _branch_paths(bare if bare.is_dir() else root / "worktree.git")
+    current = next(
+        (name for name, checkout in checkouts.items() if checkout == path), None
+    )
+    origin = current
+    if current and current not in {"main", "master"}:
+        remote = _run_git(
+            path, ["config", "--get", f"branch.{current}.remote"], capture=True
+        )
+        if remote.stdout.strip() == "origin":
+            merge = _run_git(
+                path, ["config", "--get", f"branch.{current}.merge"], capture=True
+            )
+            origin = merge.stdout.strip().removeprefix("refs/heads/") or current
+        # branch.autoSetupMerge=always can point a new topic at the local master.
+        elif remote.returncode == 0 and remote.stdout.strip() != ".":
+            origin = None
+    if remote_heads is not None and origin not in remote_heads:
+        origin = None
+    return Trunk(path, current, origin, checkouts)
+
+
+def _advance_branch(trunk: Trunk, branch: str, *, dry_run: bool) -> bool:
+    """Fast-forward an idle branch without moving HEAD or touching the index."""
+    upstream = f"refs/remotes/origin/{branch}"
+    local = f"refs/heads/{branch}"
+    if dry_run:
+        logger.info("branch_update", branch=branch, upstream=upstream, dry_run=True)
+        return True
+    ahead = _run_git(trunk.path, ["merge-base", "--is-ancestor", upstream, local])
+    if ahead.returncode == 0:
+        return True
+    # A local fetch enforces fast-forward and refuses branches in use by a worktree.
+    result = _run_git(
+        trunk.path,
+        [
+            "fetch",
+            "--no-tags",
+            "--no-write-fetch-head",
+            "--no-recurse-submodules",
+            ".",
+            f"{upstream}:{local}",
+        ],
+        capture=True,
+    )
+    if result.returncode:
+        logger.warning(
+            "branch_update_failed",
+            branch=branch,
+            worktree=str(trunk.path),
+            output=result.stdout,
+        )
+        return False
+    logger.info("branch_updated", branch=branch, worktree=str(trunk.path))
+    return True
+
+
+def sync_switched_trunk(
+    trunk: Trunk | None, branches: list[str], *, dry_run: bool = False
+) -> tuple[set[str], set[Path], bool]:
+    """Handle the two branches separately when trunk is occupied."""
+    primary = next((b for b in ("master", "main") if b in branches), None)
+    if not trunk or trunk.branch == primary:
+        return set(), set(), True
+    if not primary and trunk.branch not in branches:
+        return set(), set(), True
+    handled = {trunk.branch} if trunk.branch else set()
+    paths = {trunk.path}
+    ok = True
+    if primary:
+        handled.add(primary)
+        other = trunk.checkouts.get(primary)
+        if other:
+            paths.add(other)
+            ok = update_checkout(
+                other,
+                dry_run=dry_run,
+                upstream=f"refs/remotes/origin/{primary}",
+                expected_branch=primary,
+            )
+        else:
+            ok = _advance_branch(trunk, primary, dry_run=dry_run)
+
+    if not trunk.origin_branch:
+        return handled, paths, ok
+    ref = f"refs/remotes/origin/{trunk.origin_branch}"
+    if _run_git(trunk.path, ["show-ref", "--verify", "--quiet", ref]).returncode == 0:
+        ok = (
+            update_checkout(
+                trunk.path, dry_run=dry_run, upstream=ref, expected_branch=trunk.branch
+            )
+            and ok
+        )
+    return handled, paths, ok
+
+
 def update_checkout(  # noqa: C901, PLR0911, PLR0912 - keep the existing safety and error-handling flow intact
-    repo_path: Path, *, dry_run: bool = False, upstream: str | None = None
+    repo_path: Path,
+    *,
+    dry_run: bool = False,
+    upstream: str | None = None,
+    expected_branch: str | None = None,
 ) -> bool:
     bare = _run_git(repo_path, ["rev-parse", "--is-bare-repository"], capture=True)
-    branch = _run_git(
-        repo_path, ["symbolic-ref", "--quiet", "--short", "HEAD"], capture=True
-    )
+    branch = _run_git(repo_path, ["symbolic-ref", "--quiet", "HEAD"], capture=True)
     if bare.stdout.strip() == "true" or branch.returncode != 0:
         return True
+    if (
+        expected_branch is not None
+        and branch.stdout.strip() != f"refs/heads/{expected_branch}"
+    ):
+        logger.warning(
+            "checkout_branch_mismatch",
+            worktree=str(repo_path),
+            expected=expected_branch,
+            actual=branch.stdout.strip(),
+        )
+        return False
     if upstream is None:
         tracking = _run_git(
             repo_path,

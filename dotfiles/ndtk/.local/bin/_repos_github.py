@@ -28,7 +28,14 @@ import structlog.stdlib as log
 
 # Load the shared module installed by Home Manager.
 sys.path.insert(0, str(Path.home() / ".local" / "bin"))
-from _repo_checkouts import is_managed_repo, prepare_bare_layout, update_checkout
+from _repo_checkouts import (
+    Trunk,
+    is_managed_repo,
+    prepare_bare_layout,
+    read_trunk,
+    sync_switched_trunk,
+    update_checkout,
+)
 from repo_timestamps import (
     ensure_dprint_config_link,
     parse_worktree_paths,
@@ -349,10 +356,9 @@ def get_remote_default_branch(repo_url: str) -> str | None:
     return None
 
 
-def resolve_selected_branches(repo_url: str, branches: list[str] | None) -> list[str]:
-    remote_heads = list_remote_heads(repo_url)
-    if remote_heads is None:
-        return []
+def resolve_selected_branches(
+    repo_url: str, branches: list[str] | None, remote_heads: set[str]
+) -> list[str]:
 
     if branches is None:
         return sorted(remote_heads)
@@ -558,11 +564,11 @@ def ensure_branch_worktrees(
     repo_root: Path,
     branches: list[str],
     trace: RepoTrace,
+    trunk: Trunk | None = None,
 ) -> tuple[bool, str, set[Path]]:
-    expected: set[Path] = set()
-    updates_ok = True
+    handled, expected, updates_ok = sync_switched_trunk(trunk, branches)
 
-    for branch in branches:
+    for branch in (name for name in branches if name not in handled):
         target = repo_root / branch_worktree_name(branch, branches)
         if (
             branch == "main"
@@ -608,7 +614,9 @@ def ensure_branch_worktrees(
                 f"branch upstream set failed: {branch}: {(set_upstream.stderr or set_upstream.stdout).strip()}"
             )
 
-        if not update_checkout(target, upstream=f"origin/{branch}"):
+        if not update_checkout(
+            target, upstream=f"origin/{branch}", expected_branch=branch
+        ):
             updates_ok = False
             trace.add_warning(
                 f"branch update failed: {branch}: {target}; see checkout warnings for recovery"
@@ -749,7 +757,9 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             remote_heads = list_remote_heads(repo_url)
             if remote_heads is None:
                 return fail_repo_trace(trace_ctx, "unable to list remote branches")
-            selected_branches = resolve_selected_branches(repo_url, requested_branches)
+            selected_branches = resolve_selected_branches(
+                repo_url, requested_branches, remote_heads
+            )
             selected_tags = resolve_selected_tags(repo_url, requested_tags, all_tags)
             trace_ctx.branches_selected = selected_branches
             trace_ctx.tags_selected = selected_tags
@@ -836,20 +846,27 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             init_ok, init_reason = initialize_empty_remote_repo(repo_url, trace_ctx)
             if not init_ok:
                 return fail_repo_trace(trace_ctx, init_reason)
+            remote_heads = list_remote_heads(repo_url)
+            if remote_heads is None:
+                return fail_repo_trace(trace_ctx, "unable to list remote branches")
 
-        selected_branches = resolve_selected_branches(repo_url, requested_branches)
+        selected_branches = resolve_selected_branches(
+            repo_url, requested_branches, remote_heads
+        )
         selected_tags = resolve_selected_tags(repo_url, requested_tags, all_tags)
         trace_ctx.branches_selected = selected_branches
         trace_ctx.tags_selected = selected_tags
 
-        branch_refspecs = [
-            ALL_BRANCH_REFSPEC
-            if requested_branches is None
-            else branch_fetch_refspec(branch)
-            for branch in selected_branches
-        ]
+        trunk = read_trunk(repo_root, remote_heads) if sync_worktrees else None
+        branch_refspecs = [branch_fetch_refspec(branch) for branch in selected_branches]
         if requested_branches is None:
             branch_refspecs = [ALL_BRANCH_REFSPEC]
+        elif (
+            trunk
+            and trunk.origin_branch
+            and trunk.origin_branch not in selected_branches
+        ):
+            branch_refspecs.append(branch_fetch_refspec(trunk.origin_branch))
 
         tag_refspecs = [tag_fetch_refspec(tag) for tag in selected_tags]
         ensure_fetch_refspecs(
@@ -899,6 +916,7 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             repo_root,
             selected_branches,
             trace_ctx,
+            trunk,
         )
         expected_paths.update(branch_paths)
         if not branches_ok:
