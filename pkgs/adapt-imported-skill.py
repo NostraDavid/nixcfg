@@ -23,7 +23,8 @@ if opening or not metadata.startswith(header):
 if "disable-model-invocation:" in metadata:
     raise SystemExit("Review the upstream invocation policy")
 
-metadata = metadata.replace(header, f"name: {prefix}-{name}\n", 1)
+if prefix:
+    metadata = metadata.replace(header, f"name: {prefix}-{name}\n", 1)
 path.write_text(
     f"---\n{metadata}disable-model-invocation: true\n---\n\n{NOTICE}\n{body.lstrip()}",
     encoding="utf-8",
