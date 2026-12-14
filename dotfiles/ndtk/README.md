@@ -82,6 +82,12 @@ repos azure clone --repo Team/API --repo 'Other Team/Web'
 
 Running `repos azure clone` without a filter still syncs all repositories.
 
+On both new and existing clones, `repos azure clone` sets a missing upstream for
+each local branch with a matching branch fetched from `origin`. This also works
+with `--no-worktrees` and for branches outside the default worktree filter, so
+`git pull` works after `wt switch feature/topic`. Existing upstreams are
+preserved.
+
 When `trunk/` is on a feature branch, `repos azure clone`, `repos github clone`,
 `repos forgejo clone` and `repos local update` keep it checked out. They
 fast-forward the feature branch from its configured origin branch or its

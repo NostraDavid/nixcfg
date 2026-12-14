@@ -480,17 +480,33 @@ def branch_worktree_name(branch: str, branches: list[str]) -> str:
     return unique_worktree_name(name, set(), "branch")
 
 
-def list_fetched_refs(bare_dir: Path, prefix: str) -> list[str]:
-    try:
-        with Repo(bare_dir) as repo:
-            return sorted(
-                ref.path.removeprefix(prefix)
-                for ref in repo.refs
-                if ref.path.startswith(prefix)
-                and ref.path != "refs/remotes/origin/HEAD"
+def ensure_branch_upstreams(bare_dir: Path, fetched: list[str] | None) -> list[str]:
+    # A bare clone creates local branches without tracking, including filtered ones.
+    with Repo(bare_dir) as repo:
+        refs = {ref.path for ref in repo.refs}
+        prefix = "refs/remotes/origin/"
+        if fetched is None:
+            fetched = sorted(
+                ref.removeprefix(prefix)
+                for ref in refs
+                if ref.startswith(prefix) and ref != f"{prefix}HEAD"
             )
-    except (GitError, OSError) as error:
-        raise GitRemoteError(f"list fetched refs: {error}") from error
+        keys = set(repo.git.config("--null", "--name-only", "--list").split("\0"))
+        for branch in fetched:
+            if (
+                f"refs/heads/{branch}" not in refs
+                or f"branch.{branch}.remote" in keys
+                or f"branch.{branch}.merge" in keys
+            ):
+                continue
+            repo.git.branch(
+                "--set-upstream-to",
+                f"{prefix}{branch}",
+                "--",
+                branch,
+                kill_after_timeout=GIT_TIMEOUT,
+            )
+        return fetched
 
 
 def branch_fetch_refspec(branch: str) -> str:
@@ -678,10 +694,11 @@ def ensure_branch_worktrees(
                 add_args = [
                     "worktree",
                     "add",
+                    "--track",
                     "-b",
                     branch,
                     str(target),
-                    f"origin/{branch}",
+                    f"refs/remotes/origin/{branch}",
                 ]
 
             add_proc = run_git_with_git_dir(
@@ -699,20 +716,6 @@ def ensure_branch_worktrees(
                 "worktree_branch_add",
                 target=str(target),
                 branch=branch,
-            )
-
-        set_upstream = run_git(
-            ["branch", "--set-upstream-to", f"origin/{branch}", branch],
-            repo_path=target,
-            capture=True,
-            git_configs=git_configs,
-        )
-        if set_upstream.returncode != 0:
-            logger.warning(
-                "worktree_branch_set_upstream_failed",
-                target=str(target),
-                branch=branch,
-                error=set_upstream.stderr.strip(),
             )
 
         if not update_checkout(
@@ -889,11 +892,14 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         return False, str(error)
 
     trunk = read_trunk(repo_root, remote_heads) if sync_worktrees else None
-    branch_refspecs = [branch_fetch_refspec(branch) for branch in selected_branches]
+    fetched = None
     if requested_branches is None:
         branch_refspecs = [ALL_BRANCH_REFSPEC]
-    elif trunk and trunk.origin_branch and trunk.origin_branch not in selected_branches:
-        branch_refspecs.append(branch_fetch_refspec(trunk.origin_branch))
+    else:
+        fetched = selected_branches.copy()
+        if trunk and trunk.origin_branch and trunk.origin_branch not in fetched:
+            fetched.append(trunk.origin_branch)
+        branch_refspecs = [branch_fetch_refspec(branch) for branch in fetched]
 
     tag_refspecs = [tag_fetch_refspec(tag) for tag in selected_tags]
     ensure_fetch_refspecs(
@@ -926,14 +932,15 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
 
     logger.info("repo_updated", git_dir=str(bare_dir))
 
+    try:
+        fetched = ensure_branch_upstreams(bare_dir, fetched)
+        if requested_branches is None:
+            selected_branches = fetched
+    except (GitError, OSError) as error:
+        return False, f"configure branch upstreams: {error}"
+
     if not sync_worktrees:
         return True, f"{BARE_REPO_DIR} updated"
-
-    try:
-        if requested_branches is None:
-            selected_branches = list_fetched_refs(bare_dir, "refs/remotes/origin/")
-    except GitRemoteError as error:
-        return False, str(error)
 
     expected_paths: set[Path] = set()
     if filter_refs:
@@ -1160,6 +1167,57 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                                 len(repo.remotes.origin.refs), len(branches)
                             )
                             self.assertEqual(len(repo.tags), len(tags))
+                            self.assertEqual(
+                                repo.git.rev_parse(
+                                    "--symbolic-full-name", "feature/dev@{u}"
+                                ),
+                                "refs/remotes/origin/feature/dev",
+                            )
+
+        def test_repairs_only_missing_upstreams_for_fetched_branches(self) -> None:
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source, target = root / "source", root / "target"
+                with Repo.init(source, initial_branch="main") as repo:
+                    repo.index.commit("initial", skip_hooks=True)
+                    repo.create_head("feature/topic")
+                    repo.create_head("dev")
+
+                def sync(
+                    branches: list[str] | None, *, worktrees: bool = False
+                ) -> None:
+                    ok, reason = clone_or_update_repo(
+                        str(source), target, branches, [], True, worktrees, False
+                    )
+                    self.assertTrue(ok, reason)
+
+                sync(None)
+                self.assertFalse((target / "trunk").exists())
+                with Repo(source) as repo:
+                    repo.create_head("develop")
+                with Repo(target / BARE_REPO_DIR) as repo:
+                    git = repo.git
+                    git.branch("--unset-upstream", "feature/topic")
+                    git.branch("--set-upstream-to=origin/main", "dev")
+                    git.branch("--no-track", "local-only", "main")
+                    git.config("branch.autoSetupMerge", "false")
+                    sync(["main"])
+                    self.assertIsNone(repo.heads["feature/topic"].tracking_branch())
+                    sync(None, worktrees=True)
+                    self.assertEqual(
+                        git.rev_parse("--symbolic-full-name", "feature/topic@{u}"),
+                        "refs/remotes/origin/feature/topic",
+                    )
+                    self.assertEqual(
+                        git.rev_parse("--symbolic-full-name", "dev@{u}"),
+                        "refs/remotes/origin/main",
+                    )
+                    self.assertEqual(
+                        git.rev_parse("--symbolic-full-name", "develop@{u}"),
+                        "refs/remotes/origin/develop",
+                    )
+                    self.assertIsNone(repo.heads["local-only"].tracking_branch())
+                self.assertFalse((target / "feature-topic").exists())
 
         def test_fsmonitor_restores_state_after_success_error_and_interrupt(
             self,
