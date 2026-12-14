@@ -6790,13 +6790,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 123,
+      "lines": 124,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_agent-skills.nix",
-      "sha256": "e1e01ac4bb78cc65488da73a99e400b4b1f2423e4b8df21ec16d695de7510c98",
+      "sha256": "ca7c534966241557b38a345921ee7606ec1b3ead666e52c2e570c0077aaaae35",
       "status": "used"
     },
     {
@@ -8724,7 +8724,7 @@
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/certs/default.nix",
-      "sha256": "70e839f596f4fef66a4e203c5e59fdc73d004e1c10c8f4d673deede006dfe35f",
+      "sha256": "165c07ed6037982de19a30e03d9d754f39b492503541964dfe8cc87d7724291e",
       "status": "used"
     },
     {
@@ -8978,11 +8978,11 @@
         "NixOS:proxy"
       ],
       "kind": "host",
-      "lines": 489,
+      "lines": 501,
       "merge_into": null,
       "parents": [],
       "path": "hosts/virtual/proxy/default.nix",
-      "sha256": "91d542fa19600500aa3ce8bf7f3b3057782ee3fc99d292d4a749b0af351c455f",
+      "sha256": "c4d72f96dab5e086b15f8e1abff4e4d73849d9dea1c7b704578cd4f8371d95d8",
       "status": "used"
     },
     {

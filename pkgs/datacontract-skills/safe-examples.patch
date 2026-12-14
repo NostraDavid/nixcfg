@@ -1,0 +1,128 @@
+diff --git a/skills/contract-ci/SKILL.md b/skills/contract-ci/SKILL.md
+--- a/skills/contract-ci/SKILL.md
++++ b/skills/contract-ci/SKILL.md
+@@ -21,5 +21,7 @@
+ ## Step 1: Pull request checks
+
+-GitHub Actions example. Adapt the paths and the extra to the project:
++GitHub Actions example. Adapt the paths and the extra to the project.
++Replace each action and version placeholder with a reviewed commit or CLI
++release. Keep the pull request job secret-free:
+
+ ```yaml
+@@ -32,23 +34,42 @@
+   contracts:
+     runs-on: ubuntu-latest
++    permissions:
++      contents: read
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@<reviewed-checkout-sha>
+         with:
+           fetch-depth: 0
+-      - uses: astral-sh/setup-uv@v6
+-      - run: uv tool install --python 3.11 'datacontract-cli[snowflake]'
++          persist-credentials: false
++      - uses: astral-sh/setup-uv@<reviewed-setup-uv-sha>
++      - run: uv tool install --python 3.11 'datacontract-cli[snowflake]==<reviewed-version>'
+       - name: Lint
++        shell: bash
+         run: |
+           for f in contracts/*.odcs.yaml; do datacontract lint "$f" --all-errors; done
+       - name: Breaking changes
++        shell: bash
++        env:
++          BASE_REF: ${{ github.base_ref }}
+         run: |
++          set -euo pipefail
++          git check-ref-format "refs/heads/$BASE_REF"
++          base=$(git rev-parse --verify "refs/remotes/origin/$BASE_REF^{commit}")
++          scratch=$(mktemp -d)
++          trap 'rm -rf -- "$scratch"' EXIT
++          git diff -z --name-status --no-renames --diff-filter=MD "$base"...HEAD -- 'contracts/*.odcs.yaml' > "$scratch/changed"
+           status=0
+-          for f in $(git diff --name-only --diff-filter=M origin/${{ github.base_ref }}...HEAD -- 'contracts/*.odcs.yaml'); do
+-            git show "origin/${{ github.base_ref }}:$f" > /tmp/before.yaml
+-            datacontract breaking /tmp/before.yaml "$f" || status=1
+-          done
++          while IFS= read -r -d '' change && IFS= read -r -d '' f; do
++            if [[ "$change" == D ]]; then
++              printf 'Contract removed or moved: %q\n' "$f" >&2
++              status=1
++              continue
++            fi
++            git show "$base:$f" > "$scratch/before.yaml"
++            datacontract breaking "$scratch/before.yaml" "$f" || status=1
++          done < "$scratch/changed"
+           exit $status
+       - name: Plan tests
++        shell: bash
+         run: |
+           for f in contracts/*.odcs.yaml; do datacontract test "$f" --dry-run; done
+ ```
+@@ -70,9 +91,13 @@
+   test:
+     runs-on: ubuntu-latest
++    permissions:
++      contents: read
+     steps:
+-      - uses: actions/checkout@v4
+-      - uses: astral-sh/setup-uv@v6
+-      - run: uv tool install --python 3.11 'datacontract-cli[snowflake]'
++      - uses: actions/checkout@<reviewed-checkout-sha>
++        with:
++          persist-credentials: false
++      - uses: astral-sh/setup-uv@<reviewed-setup-uv-sha>
++      - run: uv tool install --python 3.11 'datacontract-cli[snowflake]==<reviewed-version>'
+       - run: datacontract ci contracts/*.odcs.yaml --server production
+         env:
+           DATACONTRACT_SNOWFLAKE_USERNAME: ${{ secrets.DATACONTRACT_SNOWFLAKE_USERNAME }}
+@@ -86,7 +111,7 @@
+ The ready-made [datacontract-action](https://github.com/datacontract/datacontract-action) runs `datacontract test` for one contract and writes a JUnit report:
+
+ ```yaml
+-      - uses: datacontract/datacontract-action@main
++      - uses: datacontract/datacontract-action@<reviewed-commit-sha>
+         with:
+           location: contracts/orders.odcs.yaml
+           server: production
+diff --git a/skills/datacontract-editor/SKILL.md b/skills/datacontract-editor/SKILL.md
+--- a/skills/datacontract-editor/SKILL.md
++++ b/skills/datacontract-editor/SKILL.md
+@@ -48,26 +48,20 @@
+ ## Step 2b: The hosted editor and share links
+
+-[editor.datacontract.com](https://editor.datacontract.com) runs in the browser and keeps the contract in the browser session. Features such as the AI assistant send the contract to their backend. The user can paste YAML or open a file there.
+-
+-A link can pre-load a contract: `https://editor.datacontract.com/?data=<base64 of the UTF-8 YAML, URL-encoded>`.
+-
+-```bash
+-python3 -c 'import base64,sys,urllib.parse; print("https://editor.datacontract.com/?data=" + urllib.parse.quote(base64.b64encode(open(sys.argv[1],"rb").read()).decode(), safe=""))' contracts/orders.odcs.yaml
+-```
+-
+-Before creating a share link, warn the user: the whole contract is inside the URL, so it ends up in browser history, chat logs, and anywhere the link is pasted. Do not create one for contracts with confidential content (internal hostnames, real example data, sensitive business rules) unless the user explicitly accepts that. Very large contracts may exceed URL length limits.
++Use the hosted editor only with approved public or synthetic contracts. A
++share link embeds the whole contract in its URL, including in browser history
++and logs. Keep private contracts local. Hosted AI sends contract data to its
++backend.
+
+ ## Step 2c: Run the editor for a team (Docker)
+
+ ```bash
+-docker run -d -p 4173:4173 datacontract/editor
++docker run -d -p 127.0.0.1:4173:4173 datacontract/editor
+ ```
+
+-Then open `http://localhost:4173`. Optional settings as environment variables:
+-
+-- AI assistant: `AI_ENABLED=true`, `AI_ENDPOINT` (OpenAI-compatible chat completions URL), `AI_API_KEY`, `AI_MODEL`, `AI_AUTH_HEADER` (`bearer` or `api-key`). The key is used by the browser, so only use a key scoped for this purpose.
+-- Customization: mount a `customization.yaml` and set `CUSTOMIZATION_CONFIG` to its path.
+-
+-For `datacontract edit`, the AI assistant uses `DATACONTRACT_EDITOR_AI_ENDPOINT`, `DATACONTRACT_EDITOR_AI_API_KEY`, `DATACONTRACT_EDITOR_AI_MODEL`, `DATACONTRACT_EDITOR_AI_PROVIDER` (`openai` or `anthropic`), and `DATACONTRACT_EDITOR_AI_AUTH_HEADER`, see [Edit your Contract](https://cli.datacontract.com/editor).
++Then open `http://localhost:4173`. For team access, agree on the network scope
++and authenticated ingress before exposing the service. To customize the editor,
++mount a `customization.yaml` and set `CUSTOMIZATION_CONFIG` to its path.
++Keep the AI assistant off unless the user approves the destination and data
++sharing. Use server-side credentials; do not pass an API key to the browser.
+
+ ## Step 4: Customize the editor for an organization (optional)

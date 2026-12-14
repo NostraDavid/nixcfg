@@ -156,6 +156,45 @@ class AgentInstructions(unittest.TestCase):
         self.assertIs(ui["policy"]["allow_implicit_invocation"], False)
         self.assertTrue((root / "data/LICENSE-APACHE-2.0.txt").is_file())
 
+    def test_datacontract_imports_ship_only_opt_in_documents(self) -> None:
+        for name in (
+            "breaking-change-check",
+            "contract-ci",
+            "create-data-contract",
+            "datacontract-cli",
+            "datacontract-editor",
+            "export-data-contract",
+            "quality-rules",
+            "test-data-contract",
+        ):
+            with self.subTest(skill=name):
+                root = Path(self.links[f".codex/skills/{name}"])
+                self.assertEqual(
+                    {
+                        p.relative_to(root).as_posix()
+                        for p in root.rglob("*")
+                        if p.is_file()
+                    },
+                    {"SKILL.md", "LICENSE.txt", "agents/openai.yaml"},
+                )
+                text = (root / "SKILL.md").read_text()
+                metadata = yaml.safe_load(text.split("---", 2)[1])
+                self.assertEqual(
+                    set(metadata), {"name", "description", "disable-model-invocation"}
+                )
+                self.assertIs(metadata["disable-model-invocation"], True)
+                self.assertIn("ctb-data-contracts", metadata["description"])
+                ui = yaml.safe_load((root / "agents/openai.yaml").read_text())
+                self.assertIs(ui["policy"]["allow_implicit_invocation"], False)
+                self.assertIn("Entropy Data", (root / "LICENSE.txt").read_text())
+                if name == "contract-ci":
+                    self.assertIn("BASE_REF: ${{ github.base_ref }}", text)
+                    self.assertEqual(text.count("${{ github.base_ref }}"), 1)
+                    self.assertNotIn("datacontract-action@main", text)
+                elif name == "datacontract-editor":
+                    self.assertIn("-p 127.0.0.1:4173:4173", text)
+                    self.assertNotIn("editor.datacontract.com/?data=", text)
+
     def test_aliases_are_short_unique_and_installed(self) -> None:
         aliases = self.catalog["aliases"]
         self.assertEqual(len(aliases), len(set(aliases.values())))
