@@ -171,7 +171,7 @@ filter_bulk_packages() {
     local package
     while IFS= read -r package; do
         case "$package" in
-        *-image | proxmox-lab | headlamp-identity | paperclip) continue ;;
+        *-image | paperclip) continue ;;
         esac
         printf '%s\n' "$package"
     done

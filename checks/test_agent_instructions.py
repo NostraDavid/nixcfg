@@ -246,7 +246,7 @@ class AgentInstructions(unittest.TestCase):
                     )
 
     def test_instruction_and_workflow_references(self) -> None:
-        documents = list((self.source / "instructions").glob("*.md"))
+        documents = list((self.source / "instructions").rglob("*.md"))
         for name in self.catalog["workflow"]:
             documents.extend((self.source / ".agents" / name).rglob("*.md"))
         for document in documents:

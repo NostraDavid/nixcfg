@@ -1,5 +1,6 @@
 {pkgs, ...}: let
-  settings = import ../../../infra/proxmox-lab/settings.nix;
+  # Wodan supplies the bridge consumed by proxmox-infra's local lab.
+  bridge = "br-lab";
 in {
   boot.extraModprobeConfig = "options kvm_amd nested=1";
   virtualisation.libvirtd = {
@@ -25,7 +26,7 @@ in {
       connection = {
         id = "lab-bridge";
         type = "bridge";
-        interface-name = settings.bridge;
+        interface-name = bridge;
         autoconnect = true;
         autoconnect-priority = 100;
       };
@@ -44,8 +45,8 @@ in {
       connection = {
         id = "lab-uplink";
         type = "ethernet";
-        interface-name = settings.interface;
-        master = settings.bridge;
+        interface-name = "enp7s0";
+        master = bridge;
         slave-type = "bridge";
         autoconnect = true;
         autoconnect-priority = 100;

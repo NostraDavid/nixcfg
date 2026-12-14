@@ -2,7 +2,7 @@
 
 ## Common rules
 
-Read and follow every instruction file below.
+Read and follow every instruction file in this section.
 
 ### Tool calls and shell commands
 
@@ -66,6 +66,26 @@ preserve existing changes and branches.
 
 `~/.agents/instructions/eu-ai-act.md` to identify AI uses that need a risk
 check, human oversight, or approval before sharing sensitive data.
+
+## Repository classification and context isolation
+
+Before loading environment-specific documents or project memory, check the
+repository instructions and all fetch and push remotes, not just `origin`. Match
+the actual host and owner, resolving known SSH aliases. The machine running the
+agent does not determine repository ownership.
+
+- Personal: the personal Forgejo host `forgejo.powerlan.empire` (all owners) or
+  `NostraDavid/*` on GitHub.
+- Work: explicitly identified employer projects or employer organizations.
+- Without remotes, inherit only an unambiguous parent project context.
+
+If evidence conflicts or classification remains unclear, ask before loading
+environment-specific context. Keep work and personal infrastructure separate in
+both directions, including lookups, examples and generated configuration. For
+work, use the employer's instructions only for that environment.
+
+Only for personal application setup, deployment, hosting, networking, identity
+or storage tasks, read `~/.agents/instructions/personal/infrastructure.md`.
 
 ## Conditional skills
 

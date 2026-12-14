@@ -12,7 +12,7 @@ cd "${repo_root}"
 # shellcheck source=scripts/local-package-maint.sh
 source <(sed '$d' scripts/local-package-maint.sh)
 
-selection=$'codex\nforgejo-lab-image\nopencode-v2\npaperclip\nheadlamp-identity'
+selection=$'codex\nfixture-image\nopencode-v2\npaperclip'
 [[ $(NIXCFG_BULK_HOST=wodan filter_bulk_packages <<<"$selection") == $'codex\nopencode-v2' ]]
 [[ $(NIXCFG_BULK_HOST=mimir2 filter_bulk_packages <<<"$selection") == "$selection" ]]
 
@@ -67,12 +67,11 @@ for package in acli mdschema uv; do
     [[ "$(skip_reason_for "$package")" == *"flake inputs"* ]]
 done
 
-# Generated outputs and input-derived packages have no independent update.
-if list_packages | rg -q '^(forgejo-lab-image|proxmox-lab)$'; then
+# Input-derived packages have no independent update.
+if list_packages | rg -q '^(acli|mdschema|uv)$'; then
     echo 'Generated and explicitly managed packages must not be included in bulk updates' >&2
     exit 1
 fi
-[[ "$(skip_reason_for forgejo-lab-image)" == *"generated flake output"* ]]
 
 if output="$(./scripts/local-package-maint.sh update nonexistent-regression-test-package 2>&1)"; then
     echo "Unknown packages must fail" >&2

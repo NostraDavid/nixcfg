@@ -41,7 +41,6 @@ test host=default_host:
 switch host=default_host noninteractive="":
   @sudo {{noninteractive}} -v; \
   time { \
-  just forgejo-support-warning; \
   opts=(); \
   if [ "{{host}}" = "frigg" ]; then opts+=(--option max-jobs 2 --option cores 4); fi; \
   sudo {{noninteractive}} nixos-rebuild switch "${opts[@]}" --flake .#"{{host}}" 2>&1 | tee /tmp/just-switch.log; \
@@ -63,7 +62,6 @@ build-vm host=default_host:
 # Safer deploy when disk pressure is high.
 [group('nixos')]
 switch-clean host=default_host days="14":
-  @just forgejo-support-warning
   @just gc-old "{{days}}"
   @just optimise-store
   @sudo nixos-rebuild test --flake .#"{{host}}"

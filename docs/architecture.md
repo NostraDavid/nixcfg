@@ -4,8 +4,8 @@ Den owns the host, user, home, and aspect composition. Each feature owns its
 native configuration and private helpers. Profiles select features; hosts select
 profiles and supplies machine-specific values.
 
-The repository retains flake-parts for package, image, development-shell, and
-check outputs. It does not retain the previous internal module registry.
+The repository retains flake-parts for package, development-shell, and check
+outputs. It does not retain the previous internal module registry.
 
 ## Axes and responsibilities
 
@@ -22,22 +22,22 @@ factories; personal identity is not added to portable homes.
 
 ## Source ownership
 
-| Path                               | Owns                                                                    | May depend on                            |
-| ---------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
-| `features/<capability>/`           | Native class modules and private helpers                                | Features, infrastructure                 |
-| `profiles/`                        | Den `includes` composition                                              | Profiles, features, infrastructure       |
-| `hosts/{physical,virtual}/<name>/` | Entities, identity, state versions, overrides, hardware and host assets | Profiles, features, infrastructure       |
-| `nix/`                             | Evaluation, package sources, public adapters, build outputs             | All layers at their explicit boundaries  |
-| `policy/`                          | Architecture and effective-configuration predicates                     | Evaluated model and native configuration |
-| `pkgs/`                            | Package recipes and release pins                                        | Package dependencies                     |
-| `dotfiles/`                        | Native application configuration                                        | Application-specific files               |
+| Path                     | Owns                                                                    | May depend on                            |
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------- |
+| `features/<capability>/` | Native class modules and private helpers                                | Features, infrastructure                 |
+| `profiles/`              | Den `includes` composition                                              | Profiles, features, infrastructure       |
+| `hosts/physical/<name>/` | Entities, identity, state versions, overrides, hardware and host assets | Profiles, features, infrastructure       |
+| `nix/`                   | Evaluation, package sources, public adapters, build outputs             | All layers at their explicit boundaries  |
+| `policy/`                | Architecture and effective-configuration predicates                     | Evaluated model and native configuration |
+| `pkgs/`                  | Package recipes and release pins                                        | Package dependencies                     |
+| `dotfiles/`              | Native application configuration                                        | Application-specific files               |
 
-Each physical or virtual machine has one directory with a `default.nix`
-entrypoint. Hardware files, certificates and private helpers stay with their
-host. `hosts/default.nix` registers these entrypoints. Physical versus virtual
-describes execution; it does not distinguish personal use, work, servers or
-desktops. Standalone Home Manager machines use the same layout. Work extensions
-keep using the existing public factories.
+Each physical machine has one directory with a `default.nix` entrypoint.
+Hardware files, certificates and private helpers stay with their host.
+`hosts/default.nix` registers these entrypoints. Guest configurations, images
+and service modules now live in `Thaumatorium/proxmox-infra`. Standalone Home
+Manager machines use the same layout. Work extensions keep using the existing
+public factories.
 
 Source ownership follows paths. Den's definition metadata identifies the owner
 of an aspect; the evaluated Nix graph identifies its implementation imports.
@@ -75,7 +75,7 @@ The public interfaces remain:
 - `lib.mkLoki { extraHomeModules; extraDarwinModules; username; homeDirectory; hostname; }`,
   with existing defaults.
 - `modules.nixos.*`, `modules.homeManager.*`, and `overlays.default`.
-- Existing configuration names, packages, images, and development shells.
+- Workstation configurations, packages and development shells.
 
 Custom factories use the same Den catalogue in an isolated evaluation with the
 requested host definitions. Public native-module exports resolve those same

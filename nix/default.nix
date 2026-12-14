@@ -32,14 +32,7 @@
     }).flake.darwinConfigurations.loki;
 in {
   imports = [
-    ./forgejo-image.nix
-    ./headlamp.nix
-    ./nextcloud-image.nix
-    ./openbao-image.nix
     ./outputs.nix
-    ./proxmox-lab.nix
-    ./proxy-image.nix
-    ./service-images.nix
     inputs.flake-parts.flakeModules.modules
   ];
   flake = {

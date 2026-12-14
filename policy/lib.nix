@@ -66,14 +66,7 @@
       id = "hosts";
       inherit path;
     }
-    else if
-      area
-      == "hosts"
-      && builtins.length parts >= 4
-      && builtins.elem name [
-        "physical"
-        "virtual"
-      ]
+    else if area == "hosts" && name == "physical" && builtins.length parts >= 4
     then {
       kind = "host";
       id = lib.concatStringsSep "/" (lib.take 3 parts);
