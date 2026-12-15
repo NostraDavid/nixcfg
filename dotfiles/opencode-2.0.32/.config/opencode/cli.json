@@ -16,7 +16,7 @@
     "markdown": "rendered",
     "grouping": "auto",
     "verbosity": "low",
-    "permissions": "autoaccept",
+    "permissions": "prompt",
     "thinking": "show",
     "image_preview": true
   },
