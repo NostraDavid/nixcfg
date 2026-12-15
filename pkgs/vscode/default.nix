@@ -9,10 +9,10 @@
   ripgrep,
   stdenvNoCC,
 }: let
-  version = "1.150.0";
+  version = "1.151.0";
   # to grab the hash, run:
   # nix store prefetch-file https://update.code.visualstudio.com/<version>/linux-x64/stable
-  srcHash = "sha256-7smy/vfyAuqWTCn0rSegkl9ZgOS5kyIHplVc2HVmEQU=";
+  srcHash = "sha256-zkYNI8HlVsnxQDDBn70FbKAiTxAowFuIM/zZkzRy6sI=";
   src = fetchurl {
     url = "https://update.code.visualstudio.com/${version}/linux-x64/stable";
     name = "vscode-${version}.tar.gz";

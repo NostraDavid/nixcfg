@@ -75,7 +75,10 @@ elif [[ "$*" == *registry.npmjs.org/@opencode%2fcli-* ]]; then
     if [[ "${TEST_OPENCODE_BAD_HASH:-0}" == 1 ]]; then hash=invalid; fi
     printf '{"name":"@opencode/cli-%s","version":"%s","dist":{"integrity":"%s"}}\n' "$target" "$version" "$hash"
 elif [[ "$*" == *pypi.org/pypi/semble/json* ]]; then
-    printf '{"info":{"version":"0.10.0"},"urls":[{"packagetype":"sdist","yanked":false,"url":"https://files.pythonhosted.org/semble-0.10.0.tar.gz"}]}\n'
+    printf '{"info":{"version":"0.10.0"},"urls":[
+        {"packagetype":"sdist","yanked":false,"url":"https://files.pythonhosted.org/semble-0.10.0.tar.gz"},
+        {"packagetype":"bdist_wheel","filename":"semble-0.10.0-py3-none-any.whl","yanked":%s,"url":"https://files.pythonhosted.org/semble-0.10.0-py3-none-any.whl"}
+    ]}\n' "${TEST_SEMBLE_YANKED:-false}"
 elif [[ "$*" == *update.code.visualstudio.com/api/releases/stable* ]]; then
     printf '["0.10.0"]\n'
 else
@@ -129,6 +132,9 @@ cat >"${test_root}/bin/nix" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$1" == store ]]; then
     [[ ${TEST_NO_PREFETCH:-0} == 0 ]] || exit 1
+    if [[ "$*" == *files.pythonhosted.org/semble-* ]]; then
+        [[ "$*" == 'store prefetch-file --json https://files.pythonhosted.org/semble-0.10.0-py3-none-any.whl' ]] || exit 1
+    fi
     hash=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     if [[ "$*" == *opencode.ai* ]]; then
         case "$*" in
@@ -336,6 +342,11 @@ aarch64-darwin M
 EOF
 rg -qxF 'build .#cv4pve-cli --no-link' "${TEST_REPO}/builds.log"
 
+if TEST_SEMBLE_YANKED=true "${TEST_REPO}/scripts/update-semble.sh" >/dev/null 2>&1; then
+    echo 'Expected Semble to reject the withdrawn wheel' >&2
+    exit 1
+fi
+cmp "${repo_root}/pkgs/semble/default.nix" "${TEST_REPO}/pkgs/semble/default.nix"
 NIXCFG_SKIP_UNCHANGED=1 "${TEST_REPO}/scripts/update-semble.sh" >/dev/null
 rg -qxF 'build .#semble --no-link' "${TEST_REPO}/builds.log"
 NIXCFG_SKIP_UNCHANGED=1 TEST_BUILD_FAILURE=1 "${TEST_REPO}/scripts/update-semble.sh" >/dev/null

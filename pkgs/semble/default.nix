@@ -128,6 +128,16 @@
     };
   });
 
+  fetchPureWheel = args:
+    fetchPypi (args
+      // {
+        format = "wheel";
+        dist = "py3";
+        python = "py3";
+        abi = "none";
+        platform = "any";
+      });
+
   # Keep Semble on its supported series until it accepts Model2Vec 0.13.
   model2vec =
     (import ../model2vec {
@@ -138,35 +148,25 @@
       pyproject = null;
       format = "wheel";
       build-system = [];
-      src = fetchPypi {
+      src = fetchPureWheel {
         inherit (old) pname;
-        inherit version format;
-        dist = "py3";
-        python = "py3";
-        abi = "none";
-        platform = "any";
+        inherit version;
         hash = "sha256-wzJ3v9Xz/x7xXKIYsMmmN0i1ar+IOydlqnXya2vkF+Q=";
       };
     });
 
   vicinity = python.buildPythonPackage rec {
     pname = "vicinity";
-    version = "0.4.4";
-    pyproject = true;
+    version = "0.5.0";
+    format = "wheel";
 
-    src = fetchPypi {
+    src = fetchPureWheel {
       inherit pname version;
-      hash = "sha256-Tg/+G7B4zkYE2nYn0vMgw52W0lKUhdDqpeLEyyuzKys=";
+      hash = "sha256-DxxNNZZwYbgW2810FhDImBuh4QKTXh/44jk3BKyC9nc=";
     };
-
-    build-system = with python; [
-      setuptools
-      setuptools-scm
-    ];
 
     dependencies = with python; [
       numpy
-      orjson
       tqdm
     ];
 
@@ -201,26 +201,22 @@
 in
   python.buildPythonApplication rec {
     pname = "semble";
-    version = "0.9.1";
-    pyproject = true;
+    version = "0.9.2";
+    format = "wheel";
 
-    src = fetchPypi {
+    src = fetchPureWheel {
       inherit pname version;
-      hash = "sha256-BTlFgKL1rF2MMTibgzlZvX96Afktmw9SZ5QyHDNsJBU=";
+      hash = "sha256-9ZFwmngzNqozE5xxFVSTZxi/K4tXfaOB2xd3SgLJdAU=";
     };
-
-    build-system = with python; [
-      setuptools
-      setuptools-scm
-    ];
 
     dependencies = with python; [
       huggingface-hub
       mcp
       model2vec
       numpy
-      orjson
       pathspec
+      pydantic
+      pydantic-core
       scipy # model2vec[sparse]
       tree-sitter
       questionary
@@ -237,15 +233,16 @@ in
     doInstallCheck = true;
     installCheckPhase = ''
       runHook preInstallCheck
+      SOURCE_DATE_EPOCH= _PYTHON_SYSCONFIGDATA_NAME= "$out/bin/semble" --version | grep -Fx '${version}'
       ${python.python.interpreter} ${./check-mcp.py} "$out/bin/semble"
       runHook postInstallCheck
     '';
 
-    # An empty _PYTHON_SYSCONFIGDATA_NAME breaks Python's sysconfig import path.
-    # This can leak in from interactive shells and causes semble to crash at startup.
+    # Interactive shells can leak empty values that break sysconfig and NumPy.
     postFixup = ''
       wrapProgram $out/bin/semble \
-        --unset _PYTHON_SYSCONFIGDATA_NAME
+        --unset _PYTHON_SYSCONFIGDATA_NAME \
+        --run 'if [[ -z "''${SOURCE_DATE_EPOCH:-}" ]]; then unset SOURCE_DATE_EPOCH; fi'
     '';
 
     meta = {

@@ -8,13 +8,13 @@
 }:
 python3Packages.buildPythonApplication rec {
   pname = "engrim";
-  version = "1.4.11";
+  version = "1.5.0";
   pyproject = true;
   src = fetchFromGitHub {
     owner = "timgordontg";
     repo = "engrim";
     tag = "v${version}";
-    hash = "sha256-I4x1JKyM4fAKhyfsjv2t5PWpfFDyQ/kwHCm9gqCNKUI=";
+    hash = "sha256-PTTONKlMTNzhwGhwdn4fXQDLAxaqluXUwxh3r8NKt/Q=";
   };
   build-system = [python3Packages.setuptools];
   dependencies = [model2vec];
