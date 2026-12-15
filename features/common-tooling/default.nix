@@ -5,11 +5,25 @@ _: {
       stable,
       lib,
       local,
+      repoRoot,
       unstable,
       ...
     }: let
       asdSte100 = stable.callPackage ../../pkgs/asd-ste100-skill {};
+      personal = (config.home.username or null) == "david";
+      # macOS already shares its launchd agent between terminals and GUI apps.
+      manageAgent = stable.stdenv.hostPlatform.isLinux && personal;
+      sshCommands = lib.genAttrs [".local/bin/ssh-unlock" ".local/bin/ssh-lock"] (_: {
+        source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/ndtk/.local/bin/ssh-key-session";
+      });
     in {
+      services.ssh-agent = lib.mkIf manageAgent {
+        enable = true;
+        defaultMaximumIdentityLifetime = 3600;
+      };
+      systemd.user.sessionVariables = lib.mkIf manageAgent {
+        SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/${config.services.ssh-agent.socket}";
+      };
       home = {
         activation = {
           linkPackageCommands = lib.hm.dag.entryAfter ["installPackages" "linkGeneration"] ''
@@ -18,13 +32,15 @@ _: {
               ${lib.escapeShellArg "${config.home.homeDirectory}/.local/bin"}
           '';
         };
-        file = lib.genAttrs [
-          ".agents/skills/asd-ste100"
-          ".claude/skills/asd-ste100"
-          ".codex/skills/asd-ste100"
-          ".config/opencode/skills/asd-ste100"
-          ".copilot/skills/asd-ste100"
-        ] (_: {source = "${asdSte100}/asd-ste100";});
+        file =
+          lib.genAttrs [
+            ".agents/skills/asd-ste100"
+            ".claude/skills/asd-ste100"
+            ".codex/skills/asd-ste100"
+            ".config/opencode/skills/asd-ste100"
+            ".copilot/skills/asd-ste100"
+          ] (_: {source = "${asdSte100}/asd-ste100";})
+          // lib.optionalAttrs personal sshCommands;
         packages =
           [
             unstable.actionlint # Check GitHub Actions workflows
@@ -63,7 +79,7 @@ _: {
             })
           ]
           # Work accounts use distinct Home Manager usernames.
-          ++ lib.optionals (config.home.username == "david") [
+          ++ lib.optionals personal [
             local.cv4pve-cli # Manage Proxmox VE without SSH
             unstable.forgejo-cli
             unstable.git-credential-oauth # Browser login for NDTK Forgejo discovery

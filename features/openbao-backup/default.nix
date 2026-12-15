@@ -27,6 +27,7 @@ _: {
     };
   in {
     home.packages = [maintenance];
+    home.file.".local/bin/openbao-maintain".source = "${maintenance}/bin/openbao-maintain";
     systemd.user.services = {
       openbao-backup = service "backup";
       openbao-tls = service "tls";

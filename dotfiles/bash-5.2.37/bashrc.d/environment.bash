@@ -69,6 +69,11 @@ path_append "$HOME/.docker/bin"
 export PATH
 
 if [[ $(uname -s) == Linux ]]; then
+    # These dotfiles also run in shells outside the systemd user environment.
+    if [[ -z ${SSH_AUTH_SOCK:-} && -n ${XDG_RUNTIME_DIR:-} && -S $XDG_RUNTIME_DIR/ssh-agent ]]; then
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
+    fi
+
     # Flatpak desktop entries and the Linux locale.
     export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
     export LANG=C.UTF-8
