@@ -2,19 +2,15 @@
   "favorites": [
     {
       "provider": "codex",
-      "model": "gpt-6.1-sol"
-    },
-    {
-      "provider": "codex",
-      "model": "gpt-6.1-terra"
+      "model": "gpt-6.3-astra"
     },
     {
       "provider": "opencode",
-      "model": "openai/gpt-6.1-terra"
+      "model": "openai/gpt-6.3-astra-fast"
     },
     {
       "provider": "opencode",
-      "model": "openai/gpt-6.1-sol"
+      "model": "openai/gpt-6.3-astra"
     }
   ],
   "defaultModelSelection": {
@@ -32,6 +28,8 @@
     ]
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
   "providerInstances": {
     "opencode": {
