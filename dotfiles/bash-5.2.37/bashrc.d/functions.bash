@@ -95,6 +95,10 @@ if [[ $OSTYPE == linux* ]]; then
     }
 
     function fix_ssh() {
+        if [[ -n ${XDG_RUNTIME_DIR:-} && -S $XDG_RUNTIME_DIR/ssh-agent ]]; then
+            export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
+            return
+        fi
         SSH_AUTH_SOCK="$(find /tmp/ssh-* -user "$(whoami)" -name 'agent*' -printf '%T@ %p\n' 2>/dev/null | sort -k 1nr | sed 's/^[^ ]* //' | head -n 1)"
         export SSH_AUTH_SOCK
         if [ -n "$SSH_AUTH_SOCK" ]; then

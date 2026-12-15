@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if (($# > 1)); then
+    echo "Usage: ${0##*/} [private-key-path]" >&2
+    exit 2
+fi
+
+if [[ -z ${SSH_AUTH_SOCK:-} && -n ${XDG_RUNTIME_DIR:-} ]]; then
+    export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
+fi
+
+key=${1:-"$HOME/.ssh/id_ed25519"}
+case ${0##*/} in
+    ssh-unlock) exec ssh-add -t 1h "$key" ;;
+    ssh-lock) exec ssh-add -d "$key.pub" ;;
+    *)
+        echo "Use ssh-unlock or ssh-lock." >&2
+        exit 2
+        ;;
+esac

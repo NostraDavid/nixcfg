@@ -5,7 +5,6 @@ import argparse
 import datetime as dt
 import json
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -20,6 +19,12 @@ SSH = [
     shutil.which("ssh") or "/usr/bin/ssh",
     "-F",
     "/dev/null",
+    "-o",
+    "IdentityAgent=none",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "IdentityFile=~/.ssh/openbao-maintenance",
     "-o",
     "BatchMode=yes",
     "-o",
@@ -66,7 +71,7 @@ def setup(directory: Path) -> None:
 
 
 def backup(directory: Path) -> None:
-    content = remote(VAULT, "sudo -n openbao-ops export")
+    content = remote(VAULT, "export")
     if not content.startswith(b"age-encryption.org/v1\n"):
         raise ValueError("Refusing an unencrypted or empty vault backup")
     backups = directory / "backups"
@@ -106,29 +111,13 @@ def backup(directory: Path) -> None:
 
 
 def tls() -> None:
-    csr = remote(VAULT, "sudo -n openbao-ops csr")
-    # Only the public CSR and certificate cross hosts; the trusted CA key stays on the certificate VM.
-    body = """set -euo pipefail
-umask 077
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-cat > "$work/request.csr"
-cat > "$work/extensions" <<EOF
-basicConstraints=critical,CA:FALSE
-keyUsage=critical,digitalSignature
-extendedKeyUsage=serverAuth
-subjectAltName=DNS:openbao.example.invalid,DNS:secrets.example.invalid,IP:192.0.2.112
-EOF
-openssl x509 -req -in "$work/request.csr" -CA /srv/certs/caddy/.local/share/caddy/pki/authorities/local/root.crt -CAkey /srv/certs/caddy/.local/share/caddy/pki/authorities/local/root.key -set_serial "0x$(openssl rand -hex 16)" -days 90 -sha256 -extfile "$work/extensions" 2>/dev/null
-"""
-    sign = "sudo -n bash -c " + shlex.quote(body)
-    certificate = remote(CERTS, sign, csr)
-    remote(VAULT, "sudo -n openbao-ops install-certificate", certificate)
+    certificate = remote(CERTS, "sign")
+    remote(VAULT, "install-certificate", certificate)
     print("Vault TLS certificate renewed using the existing trusted internal CA")
 
 
 def check(directory: Path) -> None:
-    remote(VAULT, "sudo -n openbao-ops check")
+    remote(VAULT, "check")
     backups = list((directory / "backups").glob("*.tar.age"))
     if (
         not backups
@@ -161,7 +150,7 @@ def report(directory: Path) -> None:
     payload = {"checked_at": time.time(), "last_success": last, "result": result}
     remote(
         HOMEPAGE,
-        "sudo -n homepage-monitor receive-backup",
+        "report",
         json.dumps(payload).encode(),
     )
     print("Sanitized off-host backup status published to Homepage")
