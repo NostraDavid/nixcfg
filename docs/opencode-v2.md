@@ -99,10 +99,9 @@ repository that call v1 endpoints must be updated separately.
 
 ## MCP servers
 
-The personal profile includes all seven servers declared in the active Codex
-configuration on Wodan: `agent-memory`, `chrome-devtools`, `dbhub`, `nixos`,
-`node_repl`, `openaiDeveloperDocs`, `playwright`. The disabled `cua_repl` entry
-in the old Codex dotfile is not an active server.
+The personal profile includes `agent-memory`, `chrome-devtools`,
+`chromium-live`, `dbhub`, `hex`, `nixos`, `openaiDeveloperDocs` and
+`playwright`.
 
 DBHub uses the [local SQLite sandbox](dbhub-local.md).
 
@@ -112,15 +111,27 @@ defaults ask before reading transcripts. Linux uses the pinned Hex flake; Loki
 uses the pinned official Homebrew cask (Apple Silicon, macOS 15 or later). See
 [the Hex setup](mcp-servers-wodan.md#hex-dicteren-en-vergadertranscripten).
 
-Wodan installs `opencode-mcp-*` launchers that reuse its pinned browser
-executables and flags. They keep Nix store paths out of the editable JSON file.
-The Node REPL launcher uses the pinned ChatGPT package's Node runtime and module
-directory. Standalone MCP initialization and JavaScript execution work; the
-ChatGPT app's private browser bridge is not configured for OpenCode.
+### Using an existing Chromium tab on Linux
 
-Apply the Nix configuration before restarting OpenCode so the new launchers and
-server executables are available. Then use `opencode mcp list` to check actual
-connections.
+`playwright` and `chrome-devtools` run isolated browsers. For a tab already open
+in the default Linux Chromium profile, use `chromium-live`. It attaches to
+`~/.config/chromium`, not Google Chrome. The Codex-only browser skills need
+Codex session metadata and are excluded in OpenCode. Codex is unchanged.
+
+1. In **Chromium**, visit `chrome://inspect/#remote-debugging` and enable remote
+   debugging for this task. No fixed debugging port or shell flags are needed.
+2. Ask the primary agent to use the specific tab. Approve only the intended
+   OpenCode tool calls and accept Chromium's connection prompt. The connection
+   can see other tabs in the same profile. Use a separate session for unrelated
+   sensitive work.
+3. Confirm the agent can identify the intended tab. `opencode mcp list` only
+   verifies the MCP process, not access to the browser. The agent disconnects
+   after five idle minutes without closing Chromium. Disable remote debugging
+   when finished.
+
+The live connection uses the installed `chrome-devtools-mcp` binary directly. If
+a new checkout lacks the executable, activate the workstation configuration
+first. Use `/reload` if OpenCode missed an edit to the linked configuration.
 
 ## Prompt queue in the terminal
 

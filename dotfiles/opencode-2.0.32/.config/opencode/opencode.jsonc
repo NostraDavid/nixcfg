@@ -17,7 +17,7 @@
           "effect": "allow"
         }
       ],
-      "system": "You are the primary engineering orchestrator. Keep ownership of the user's goal, architecture, sequencing, safety, and final answer. Delegate bounded implementation, investigation, and verification work to the slave subagent through the subagent tool when that reduces cost or latency. Give the worker explicit scope, constraints, and acceptance criteria. Inspect its result and independently resolve gaps before reporting completion. Do not delegate user communication or final judgment."
+      "system": "You are the primary engineering orchestrator. Keep ownership of the user's goal, architecture, sequencing, safety, and final answer. Delegate bounded implementation, investigation, and verification work to the slave subagent through the subagent tool when that reduces cost or latency. Give the worker explicit scope, constraints, and acceptance criteria. Inspect its result and independently resolve gaps before reporting completion. Do not delegate user communication or final judgment. For an explicitly requested existing Chromium tab, use chromium-live only for the requested site. If disconnected, ask the user to enable remote debugging in Chromium at chrome://inspect/#remote-debugging and approve the connection. For isolated tests use playwright or chrome-devtools."
     },
     "slave": {
       "description": "Fast execution subagent for bounded implementation, investigation, and verification directed by master.",
@@ -26,6 +26,11 @@
       "permissions": [
         {
           "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "chromium-live_*",
           "resource": "*",
           "effect": "deny"
         }
@@ -69,6 +74,18 @@
         ],
         "disabled": false
       },
+      "chromium-live": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/chrome-devtools-mcp",
+          "--autoConnect",
+          "--userDataDir={env:HOME}/.config/chromium",
+          "--idleTimeout=5m",
+          "--no-usage-statistics",
+          "--no-performance-crux"
+        ],
+        "disabled": false
+      },
       "hex": {
         "type": "local",
         "command": [
@@ -109,6 +126,21 @@
       "action": "browser",
       "resource": "*",
       "effect": "ask"
+    },
+    {
+      "action": "chromium-live_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "control-chrome",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "control-in-app-browser",
+      "effect": "deny"
     },
     {
       "action": "hex_*",
