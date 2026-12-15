@@ -92,6 +92,10 @@
   "[yaml]": {
     "editor.defaultFormatter": "dprint.dprint"
   },
+  "azureTerraform.survey": {
+    "surveyPromptDate": "2026-12-25T10:49:09.028Z",
+    "surveyPromptIgnoredCount": 0
+  },
   "basedpyright.analysis.typeCheckingMode": "standard",
   "basedpyright.analysis.useTypingExtensions": true,
   "chat.agentHost.codexAgent.enabled": true,
@@ -488,6 +492,8 @@
     "yellow": 60
   },
   "todo-tree.ripgrep.ripgrep": "~/.local/bin/rg",
+  "ty.completions.completeFunctionParentheses": true,
+  "ty.experimental.useUv": "on",
   "update.mode": "none",
   "vsicons.dontShowNewVersionMessage": true,
   "window.menuBarVisibility": "visible",
@@ -546,7 +552,5 @@
     "**/dbt_project.yaml"
   ],
   "yaml.maxItemsComputed": 10000,
-  "zig.zls.enabled": "on",
-  "ty.completions.completeFunctionParentheses": true,
-  "ty.experimental.useUv": "on"
+  "zig.zls.enabled": "on"
 }
