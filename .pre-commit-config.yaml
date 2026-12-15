@@ -117,7 +117,7 @@ repos:
         name: check agent instructions and skill links
         entry: just check-agent-instructions
         language: system
-        files: "^(dotfiles/agents/|features/dotfiles/|nix/|checks/)"
+        files: "^(\\.forgejo/|dotfiles/agents/|features/dotfiles/|nix/|checks/)"
         pass_filenames: false
 
       - id: check-gitignore-generator

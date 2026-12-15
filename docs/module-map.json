@@ -4948,13 +4948,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 124,
+      "lines": 125,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_agent-skills.nix",
-      "sha256": "ca7c534966241557b38a345921ee7606ec1b3ead666e52c2e570c0077aaaae35",
+      "sha256": "9328aa12a344478270668c2b8e7089fc1fb84497528f6b65bb362322c6bb154c",
       "status": "used"
     },
     {
@@ -4988,13 +4988,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 73,
+      "lines": 76,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_portable-dotfiles.nix",
-      "sha256": "2f31b8a0f5d836b4f1af0e03a22007a0ac4edddc7b64f719c5c6043aeea87b1b",
+      "sha256": "1b1a8b238560a9582469f70c1d9a55adc06e5a2d8a38e5c8924738bff697edc8",
       "status": "used"
     },
     {
@@ -6434,11 +6434,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 158,
+      "lines": 157,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "9c9d9b21dc92d398bc69d1c51450f58d207a8599f8aa0c6eba92278ed32205b0",
+      "sha256": "f95fc5be496e0f5b6e8de32da87bb265a5ef5211277bc1bfe6970ccc19834c7f",
       "status": "used"
     },
     {
@@ -6539,13 +6539,13 @@
         "wiring:Flake wiring"
       ],
       "kind": "infrastructure",
-      "lines": 84,
+      "lines": 86,
       "merge_into": null,
       "parents": [
         "nix/default.nix"
       ],
       "path": "nix/outputs.nix",
-      "sha256": "246c70fe1b22f81b029e06d71c85148ff90cc30c450c6c4c94eac35319c9f07b",
+      "sha256": "2b14ff7bbd88abe67f476053dff390948c28e65ab4398b6ca2de146c2ec45504",
       "status": "wiring-only"
     },
     {

@@ -4,6 +4,11 @@
   workHomeFiles,
 }: let
   catalog = builtins.fromJSON (builtins.readFile ../dotfiles/agents/skills.json);
+  # Keep the skill's relative references to the native issue templates intact.
+  sources = pkgs.lib.fileset.toSource {
+    root = ../.;
+    fileset = pkgs.lib.fileset.unions [../dotfiles/agents ../.forgejo];
+  };
   alias = name: catalog.aliases.${name} or name;
   encodingUrl = "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken";
   encodingData = pkgs.fetchurl {
@@ -38,7 +43,7 @@
 in
   pkgs.runCommand "agent-instructions-check" {
     nativeBuildInputs = [pkgs.git (pkgs.python3.withPackages (ps: [ps.pyyaml ps.tiktoken]))];
-    AGENT_SOURCE = ../dotfiles/agents;
+    AGENT_SOURCE = "${sources}/dotfiles/agents";
     DESCRIPTION_REWRITER = ../features/dotfiles/skill-descriptions.py;
     TRIGGER_CASES = ./skill-trigger-cases.json;
     AGENT_LINKS = pkgs.writeText "agent-skill-links.json" (builtins.toJSON links);

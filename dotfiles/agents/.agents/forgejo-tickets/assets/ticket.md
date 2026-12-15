@@ -1,0 +1,1 @@
+../../../../../.forgejo/ISSUE_TEMPLATE/ticket.md

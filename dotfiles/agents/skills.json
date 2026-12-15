@@ -38,6 +38,7 @@
     "mcporter",
     "cli-output",
     "commit-and-push",
+    "forgejo-tickets",
     "new-nostradavid-repo"
   ],
   "aliases": {
@@ -82,6 +83,7 @@
     "discover-customer-needs": "needs",
     "drawio-skill": "drawio-skill",
     "export-data-contract": "export-data-contract",
+    "forgejo-tickets": "forgejo-tickets",
     "gdpr-compliant": "gdpr",
     "gitignore": "gitignore",
     "git-worktrees": "wt",

@@ -7,6 +7,11 @@ hooks-run:
 check-agent-instructions:
   @{{nix_clean_env}} nix build '.#checks.x86_64-linux.agent-instructions' --no-link
 
+# Exercise ticket templates and sidebar changes against isolated Forgejo servers.
+[group('test')]
+check-forgejo-tickets:
+  @{{nix_clean_env}} nix build '.#checks.x86_64-linux.forgejo-tickets' --no-link --print-build-logs
+
 [group('lint')]
 lint-ruff:
   @git ls-files -z -- '*.py' 'dotfiles/git-2.49.0/.config/git/hooks/commit-msg' | grep -zEv '^dotfiles/agents/\.agents/' | xargs -0 --no-run-if-empty ruff check

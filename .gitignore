@@ -3,6 +3,14 @@
 
 # unignore folders (ordered by when added)
 !.github/
+!/.forgejo/
+/.forgejo/*
+!/.forgejo/README.md
+!/.forgejo/ISSUE_TEMPLATE/
+!/.forgejo/examples/
+/.forgejo/*/*
+!/.forgejo/ISSUE_TEMPLATE/*.md
+!/.forgejo/examples/*.md
 !docs/
 !dotfiles/
 !hosts/

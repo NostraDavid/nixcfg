@@ -19,6 +19,8 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v20
       - name: Check Wodan VEX conditions
         run: nix eval --impure --json --file checks/vex.nix
+      - name: Test tickets with isolated Forgejo LTS and current servers
+        run: nix shell .#legacyPackages.x86_64-linux.unstable.just --command just check-forgejo-tickets
       - name: Enforce architecture policy and verify the module map
         run: |
           nix shell --inputs-from . nixpkgs#python3 nixpkgs#graphviz nixpkgs#just \
