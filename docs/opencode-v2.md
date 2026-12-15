@@ -80,8 +80,8 @@ tool.
 The managed configuration is
 `dotfiles/opencode-2.0.32/.config/opencode/opencode.jsonc`. The root model is
 `openai/gpt-6.2-sol` without a variant. The default `master` agent uses
-`openai/gpt-6.2-sol#xhigh`, and the `slave` subagent uses
-`openai/gpt-6.2-sol#medium`.
+`openai/gpt-6.3-astra#xhigh`, and the `slave` subagent uses
+`openai/gpt-6.3-astra#medium`.
 
 Provider policies allow Tensorx and OpenAI. Authentication remains local; no
 credential is stored in the file. To connect OpenAI, use `/connect` in OpenCode

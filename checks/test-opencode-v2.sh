@@ -76,12 +76,12 @@ assert.equal(config.model.model, "gpt-6.2-sol");
 assert.ok(!("variant" in config.model), "The v2 root model does not retain a variant");
 assert.deepEqual(config.agents.master.model, {
     providerID: "openai",
-    model: "gpt-6.2-sol",
+    model: "gpt-6.3-astra",
     variant: "xhigh",
 });
 assert.deepEqual(config.agents.slave.model, {
     providerID: "openai",
-    model: "gpt-6.2-sol",
+    model: "gpt-6.3-astra",
     variant: "medium",
 });
 assert.deepEqual(config.policies.filter(rule => rule.action === "provider.use"), [
