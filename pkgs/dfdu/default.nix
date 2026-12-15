@@ -6,26 +6,26 @@
   assets = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-fOsfwbyo1Hrb0scNWaQHIrVULYYd2jAX5zPKolAW8LM=";
+      hash = "sha256-W5sIPTuxEOatUi4ywnWAP4zgd/lI64KKfGdIGJPidW0=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-qssPmY//xT4SdwqjxFJ7blisdnrjTzhK5E7eu+b8E2k=";
+      hash = "sha256-xxeJhwmyJ1CjKWq8Q/ODNg4izaTv9h1nYodEFL/qMJE=";
     };
     x86_64-darwin = {
       target = "x86_64-apple-darwin";
-      hash = "sha256-X80HZnlNS3kQX7njlvfQpFmuqQ6pYViYtrP4rIN/yvE=";
+      hash = "sha256-Pz2qiIQ1SdCr3ijcayOp5I1kZKCbiftia6T1Dfi5KzE=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-Id09BVQg/Svl6i+lJmA1ElXk7MoWKI2HTBrdXGFIZ3k=";
+      hash = "sha256-ch9edNZPzJvsdj67GiRxVJL2+fhe4fX3lSJFEnxz7nI=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system} or (throw "dfdu: unsupported platform ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "dfdu";
-    version = "0.6.1";
+    version = "0.6.3";
 
     src = fetchurl {
       url = "https://github.com/jordond/dfdu/releases/download/v${finalAttrs.version}/dfdu-${asset.target}.tar.xz";
