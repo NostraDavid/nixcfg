@@ -35,7 +35,11 @@ import tomllib
 root, tmp, wrappers, real_codex, real_opencode = map(Path, sys.argv[1:])
 source_config = (root / "dotfiles/codex-0.140.0/.codex/config.toml").read_text()
 assert "/nix/store/" not in source_config, "Keep Codex's Nix store paths in ~/.local/bin wrappers."
-hex_server = tomllib.loads(source_config)["mcp_servers"]["hex"]
+settings = tomllib.loads(source_config)
+assert settings["approval_policy"] == "on-request"
+assert settings["sandbox_mode"] == "workspace-write"
+assert settings["sandbox_workspace_write"] == {"network_access": True}
+hex_server = settings["mcp_servers"]["hex"]
 assert hex_server["enabled"] is False
 assert hex_server["default_tools_approval_mode"] == "prompt"
 assert hex_server["command"] == "/bin/sh"

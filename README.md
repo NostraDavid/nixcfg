@@ -43,6 +43,29 @@ The standard Just deployment recipes use the Git-backed flake. To include a new
 source file before committing it, run `git add -N -- <file>` for that file. Do
 not add local secrets, generated files, or deployment state.
 
+### Agent permissions
+
+Codex defaults to `workspace-write` with `on-request` approvals. Network access
+stays enabled so commands can reach the Nix daemon on Linux. This also permits
+outbound connections. Treat the live dotfiles in this checkout as writable,
+including the agent configuration and Git hooks.
+
+If Nix reports a read-only SQLite cache in the sandbox, give the command a
+temporary cache. A fresh cache can require downloading flake inputs again.
+
+```bash
+(
+  cache=$(mktemp -d) || exit 1
+  trap 'rm -rf -- "$cache"' EXIT
+  XDG_CACHE_HOME="$cache" nix eval --raw .#nixosConfigurations.wodan.config.networking.hostName
+)
+```
+
+The personal OpenCode profile allows routine project edits and selected local
+checks. It asks before other shell commands, including commits and pushes. The
+CLI prompts for approval by default. Review saved project approvals before
+relying on a prompt. Approved shell commands run with your user's permissions.
+
 ### Upgrade and review the output
 
 Run `just upgrade` to update the flake and packages, activate the host, push to

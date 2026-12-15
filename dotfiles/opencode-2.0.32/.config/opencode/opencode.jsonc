@@ -120,7 +120,72 @@
     {
       "action": "*",
       "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*",
       "effect": "allow"
+    },
+    {
+      "action": "glob",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "grep",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "question",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "execute",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "dotfiles/codex-*/.codex/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "dotfiles/opencode-*/.config/opencode/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "dotfiles/git-*/.config/git/hooks/*",
+      "effect": "ask"
     },
     {
       "action": "browser",
@@ -158,23 +223,78 @@
       "effect": "ask"
     },
     {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
       "action": "shell",
       "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pwd",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "cat *",
+      "resource": "ls *",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "fd *",
+      "resource": "git status *",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "git *",
+      "resource": "git diff",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff --stat",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff --cached",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff --check",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git log --oneline",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rtk git status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rtk git diff",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ruff check",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ruff format --check",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "alejandra --check .",
       "effect": "allow"
     },
     {
@@ -189,11 +309,6 @@
     },
     {
       "action": "shell",
-      "resource": "git cherry-pick *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
       "resource": "git clean -fd *",
       "effect": "deny"
     },
@@ -204,48 +319,8 @@
     },
     {
       "action": "shell",
-      "resource": "git commit *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "git merge *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "git push *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "git push --force *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "git push --force-with-lease *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "git rebase *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "git reset --hard *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
       "resource": "git restore --source=* *",
       "effect": "deny"
-    },
-    {
-      "action": "shell",
-      "resource": "git revert *",
-      "effect": "ask"
     },
     {
       "action": "shell",
@@ -254,42 +329,22 @@
     },
     {
       "action": "shell",
-      "resource": "git tag -d *",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "just *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "ls *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "rg *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
       "resource": "rm -rf *",
       "effect": "deny"
     },
     {
       "action": "shell",
-      "resource": "sed *",
-      "effect": "allow"
-    },
-    {
-      "action": "doom_loop",
-      "resource": "*",
+      "resource": "git commit *",
       "effect": "ask"
     },
     {
-      "action": "external_directory",
-      "resource": "*",
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
       "effect": "ask"
     }
   ],

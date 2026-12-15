@@ -18,14 +18,16 @@ cd "$tmp"
 "$opencode" --version
 # Keep every probe private rather than registering a background service.
 "$opencode" service set disabled true
-cp "$root/dotfiles/opencode-2.0.32/.config/opencode/opencode.jsonc" \
-    "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
+ln -s "$root/dotfiles/opencode-2.0.32/.config/opencode/opencode.jsonc" "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
+ln -s "$root/dotfiles/opencode-2.0.32/.config/opencode/cli.json" "$XDG_CONFIG_HOME/opencode/cli.json"
 "$opencode" debug config >"$tmp/personal.json"
 node --input-type=module - "$tmp/personal.json" <<'JS'
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const config = JSON.parse(readFileSync(process.argv[2], "utf8"))[0].info;
+const cli = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/cli.json`, "utf8"));
+assert.equal(cli.session.permissions, "prompt");
 const source = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/opencode.jsonc`, "utf8"));
 for (const key of ["agent", "autoupdate", "permission", "provider", "snapshot", "enabled_providers", "disabled_providers", "plugin"]) {
     assert.ok(!(key in source), `Deprecated v1 configuration key: ${key}`);
@@ -51,15 +53,34 @@ for (const [action, resource, effect] of [
     ["chromium-live_*", "*", "ask"],
     ["skill", "control-chrome", "deny"],
     ["skill", "control-in-app-browser", "deny"],
-    ["shell", "git push *", "allow"],
+    ["*", "*", "ask"],
+    ["edit", "*", "allow"],
+    ["edit", "dotfiles/codex-*/.codex/*", "ask"],
+    ["edit", "dotfiles/opencode-*/.config/opencode/*", "ask"],
+    ["edit", "dotfiles/git-*/.config/git/hooks/*", "ask"],
+    ["shell", "*", "ask"],
+    ["shell", "git status *", "allow"],
+    ["shell", "git diff", "allow"],
+    ["shell", "git push *", "ask"],
     ["shell", "git reset --hard *", "ask"],
     ["shell", "git commit *", "ask"],
+    ["shell", "rm -rf *", "deny"],
     ["external_directory", "*", "ask"],
     ["hex_*", "*", "ask"],
     ["opencode_list_mcp_resources", "hex", "ask"],
     ["opencode_read_mcp_resource", "hex:*", "ask"],
 ]) {
-    assert.ok(config.permissions.some(rule => rule.action === action && rule.resource === resource && rule.effect === effect));
+    const rule = config.permissions.findLast(rule =>
+        (rule.action === "*" || rule.action === action) &&
+        (rule.resource === "*" || rule.resource === resource)
+    );
+    assert.equal(rule?.effect, effect, `${action} ${resource}`);
+}
+for (const rule of config.permissions.filter(rule => rule.effect === "allow")) {
+    assert.notEqual(rule.action, "*");
+    if (rule.action === "shell") {
+        assert.ok(!["*", "git *", "git push *", "just *", "sed *", "fd *", "rg *"].includes(rule.resource));
+    }
 }
 assert.deepEqual(config.agents.master.permissions, [
     { action: "subagent", resource: "*", effect: "deny" },
@@ -119,7 +140,7 @@ assert.deepEqual(config.mcp.servers.dbhub.command, [`${process.env.HOME}/.local/
 JS
 
 # Profiles without the personal provider config get Hex and the browser rule.
-mv "$XDG_CONFIG_HOME/opencode/opencode.jsonc" "$tmp/full.jsonc"
+rm "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
 ln -s "$root/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json" \
     "$XDG_CONFIG_HOME/opencode/opencode.json"
 "$opencode" debug config >"$tmp/minimal.json"
@@ -136,7 +157,6 @@ assert.equal(minimal.permissions.length, 4);
 assert.deepEqual(minimal.providers ?? {}, {});
 JS
 rm "$XDG_CONFIG_HOME/opencode/opencode.json"
-mv "$tmp/full.jsonc" "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
 
 # Path inspection must preserve the old nixpkgs database selection without opening it.
 rm -f "$XDG_DATA_HOME/opencode/"*.db*
