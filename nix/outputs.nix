@@ -52,6 +52,8 @@ in {
           }).config.home.file;
       };
 
+      forgejo-tickets = import ../checks/forgejo-tickets.nix {pkgs = unstable;};
+
       video-explainer =
         stable.runCommand "video-explainer-check" {
           nativeBuildInputs = [

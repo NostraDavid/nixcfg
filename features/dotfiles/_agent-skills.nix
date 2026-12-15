@@ -11,7 +11,8 @@
   forceAll = builtins.mapAttrs (_: file: file // {force = true;});
   skillCatalog = builtins.fromJSON (builtins.readFile ../../dotfiles/agents/skills.json);
   skillAlias = name: skillCatalog.aliases.${name} or name;
-  workflowSkills = skillCatalog.workflow;
+  # Match the personal Forgejo CLI and OAuth client in the portable profile.
+  workflowSkills = lib.filter (name: name != "forgejo-tickets" || config.home.username == "david") skillCatalog.workflow;
   localSkills = skillCatalog.local ++ workflowSkills;
   importedSkills = [
     local.anthropic-skills

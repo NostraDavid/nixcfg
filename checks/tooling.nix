@@ -314,6 +314,7 @@ in {
   in
     assert lib.all (home: lib.hasInfix "/dotfiles/forgejo-cli-0.7.0/${clientIds}" home.home.file.${clientIds}.source.buildCommand) [wodan mimir2 loki];
     assert !(work.home.file ? ${clientIds});
+    assert !(lib.any (lib.hasSuffix "/skills/forgejo-tickets") (builtins.attrNames work.home.file));
     assert !(builtins.any (p: builtins.elem (p.pname or "") ["forgejo-cli" "git-credential-oauth"]) work.home.packages); true;
   elasticCliWorkOnly = let
     hasElastic = home: builtins.any (p: (p.pname or "") == "elastic-cli") home.home.packages;

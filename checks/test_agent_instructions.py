@@ -254,6 +254,45 @@ class AgentInstructions(unittest.TestCase):
                 with self.subTest(document=document, target=target):
                     self.assertTrue(target.is_file(), f"Missing reference: {target}")
 
+    def test_forgejo_issue_templates(self) -> None:
+        assets = self.source / ".agents/forgejo-tickets/assets"
+        root = assets / "library"
+        self.assertTrue(root.is_symlink())
+        self.assertTrue(root.samefile(self.source.parents[1] / ".forgejo"))
+        templates = root / "ISSUE_TEMPLATE"
+        examples = root / "examples"
+        guide = (root / "README.md").read_text()
+        self.assertTrue((assets / "ticket.md").samefile(templates / "ticket.md"))
+        self.assertEqual(
+            {p.name for p in templates.glob("*.md")},
+            {p.name for p in examples.glob("*.md")},
+        )
+        names = set()
+        for path in templates.glob("*.md"):
+            with self.subTest(template=path.name):
+                text = path.read_text()
+                self.assertTrue(text.startswith("---\n"))
+                front, body = text.removeprefix("---\n").split("\n---\n", 1)
+                metadata = yaml.safe_load(front)
+                for field in ("name", "about"):
+                    self.assertIsInstance(metadata[field], str)
+                    self.assertTrue(metadata[field].strip())
+                self.assertNotIn(metadata["name"], names)
+                names.add(metadata["name"])
+                visible = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+                self.assertEqual(
+                    [line for line in visible.splitlines() if line.strip()],
+                    ["## Doel", "## Acceptatiecriteria"],
+                )
+                self.assertIn(f"](ISSUE_TEMPLATE/{path.name})", guide)
+                self.assertIn(f"](examples/{path.name})", guide)
+                example = (examples / path.name).read_text()
+                self.assertRegex(example, r"^# \S")
+                self.assertNotIn("<!--", example)
+                self.assertRegex(example, r"(?m)^## Doel\n\n[^#\s]")
+                for section in ("Acceptatiecriteria", "Testen en verificatie"):
+                    self.assertRegex(example, rf"(?m)^## {section}\n\n- \[ \] \S")
+
     def test_gitignore_skill_allowlist_example(self) -> None:
         source = self.source / ".agents/gitignore/SKILL.md"
         match = re.search(r"```gitignore\n(.*?)\n```", source.read_text(), re.DOTALL)

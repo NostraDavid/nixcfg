@@ -31,6 +31,9 @@ Den composition alone, run `just architecture-structure-check`.
 
 ## Usage
 
+For Forgejo issues, see the [Dutch ticket guide](.forgejo/README.md) for
+templates, worked examples and the definitions of ready and done.
+
 ```bash
 # apply the wodan configuration
 sudo nixos-rebuild switch --flake .#wodan
