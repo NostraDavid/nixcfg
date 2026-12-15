@@ -62,6 +62,9 @@ in {
       ".gitconfig".source = mk "${dot}/git-2.49.0/.gitconfig";
       ".vimrc".source = mk "${dot}/vim-9.1.1336/.vimrc";
     })
+    // lib.optionalAttrs (config.home.username == "david") {
+      ".config/forgejo-cli/client_ids".source = mk "${dot}/forgejo-cli-0.7.0/.config/forgejo-cli/client_ids";
+    }
     // {
       ".config/herdr/config.toml".source = mk "${dot}/herdr-0.9.5/.config/herdr/config.toml";
       ".config/herdr-core/config.toml".source = mk "${dot}/herdr-core-0.1.16/.config/herdr-core/config.toml";
