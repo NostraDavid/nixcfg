@@ -310,7 +310,10 @@ in {
     builtins.length packages == 1 && !(builtins.any (p: (p.pname or "") == "mlocate") home.home.packages)) ([mimir2 loki linuxWorkstation darwinWorkstation] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg"]); true;
   forgejoCliWorkExclusion = let
     work = (flake.lib.mkLoki {username = "work";}).config.home-manager.users.work;
+    clientIds = ".config/forgejo-cli/client_ids";
   in
+    assert lib.all (home: lib.hasInfix "/dotfiles/forgejo-cli-0.7.0/${clientIds}" home.home.file.${clientIds}.source.buildCommand) [wodan mimir2 loki];
+    assert !(work.home.file ? ${clientIds});
     assert !(builtins.any (p: builtins.elem (p.pname or "") ["forgejo-cli" "git-credential-oauth"]) work.home.packages); true;
   elasticCliWorkOnly = let
     hasElastic = home: builtins.any (p: (p.pname or "") == "elastic-cli") home.home.packages;
