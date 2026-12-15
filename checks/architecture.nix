@@ -27,6 +27,15 @@
   coverageFailures = builtins.filter (entry: !entry.assertion) coverage;
   failures = lib.concatMap (config: builtins.filter (entry: !entry.assertion) config.assertions) configs;
 in {
+  nixDaemonTrust = assert lib.all (host: let
+    settings = host.config.nix.settings;
+  in
+    settings.trusted-users
+    == ["root"]
+    && settings.require-sigs
+    && lib.elem "https://thaumatorium.cachix.org?priority=1" settings.extra-substituters
+    && lib.any (lib.hasPrefix "thaumatorium.cachix.org-1:") settings.extra-trusted-public-keys)
+  (builtins.attrValues flake.nixosConfigurations); true;
   cmux = let
     installed = packages: lib.any (p: (p.pname or "") == "cmux-tui") packages;
   in
