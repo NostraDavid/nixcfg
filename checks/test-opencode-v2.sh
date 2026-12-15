@@ -48,6 +48,9 @@ assert.deepEqual(config.plugins ?? [], []);
 assert.deepEqual(config.skills, ["~/.codex/skills", "~/.codex/skills/.system", "~/.codex/plugins/cache"]);
 for (const [action, resource, effect] of [
     ["browser", "*", "ask"],
+    ["chromium-live_*", "*", "ask"],
+    ["skill", "control-chrome", "deny"],
+    ["skill", "control-in-app-browser", "deny"],
     ["shell", "git push *", "allow"],
     ["shell", "git reset --hard *", "ask"],
     ["shell", "git commit *", "ask"],
@@ -64,7 +67,20 @@ assert.deepEqual(config.agents.master.permissions, [
 ]);
 assert.deepEqual(config.agents.slave.permissions, [
     { action: "subagent", resource: "*", effect: "deny" },
+    { action: "chromium-live_*", resource: "*", effect: "deny" },
 ]);
+const servers = config.mcp.servers;
+assert.deepEqual(servers["chromium-live"].command, [
+    `${process.env.HOME}/.local/bin/chrome-devtools-mcp`,
+    "--autoConnect",
+    `--userDataDir=${process.env.HOME}/.config/chromium`,
+    "--idleTimeout=5m",
+    "--no-usage-statistics",
+    "--no-performance-crux",
+]);
+for (const name of ["chrome-devtools", "playwright"]) {
+    assert.deepEqual(servers[name].command, [`${process.env.HOME}/.local/bin/mcp-${name}`]);
+}
 const provider = "tensorx";
 assert.deepEqual(Object.keys(config.providers).sort(), ["openai", provider]);
 for (const model of ["gpt-6.2-astra", "gpt-6.2-sol"]) {
@@ -94,7 +110,7 @@ assert.deepEqual(Object.keys(config.providers.tensorx.models).sort(), [
     "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-flash-next", "z-ai/glm-5.3-flash",
 ]);
 assert.equal(config.providers.tensorx.settings.baseURL, "https://api.tensorx.ai/v1");
-const expectedServers = ["agent-memory", "chrome-devtools", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
+const expectedServers = ["agent-memory", "chrome-devtools", "chromium-live", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
 assert.deepEqual(Object.keys(config.mcp.servers).sort(), expectedServers);
 for (const server of Object.values(config.mcp.servers)) assert.equal(server.disabled, false);
 assert.deepEqual(config.mcp.servers.hex.command, [`${process.env.HOME}/.local/bin/mcp-hex`]);
