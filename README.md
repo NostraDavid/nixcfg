@@ -61,10 +61,10 @@ temporary cache. A fresh cache can require downloading flake inputs again.
 )
 ```
 
-The personal OpenCode profile allows routine project edits and selected local
-checks. It asks before other shell commands, including commits and pushes. The
-CLI prompts for approval by default. Review saved project approvals before
-relying on a prompt. Approved shell commands run with your user's permissions.
+The personal OpenCode profile allows shell commands by default. The terminal UI
+automatically accepts permission requests, including those for commits and
+access outside the project. Explicit `deny` rules still apply. Shell commands
+run with your user's permissions.
 
 ### Upgrade and review the output
 

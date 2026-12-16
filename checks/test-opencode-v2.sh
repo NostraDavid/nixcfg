@@ -27,7 +27,7 @@ import { readFileSync } from "node:fs";
 
 const config = JSON.parse(readFileSync(process.argv[2], "utf8"))[0].info;
 const cli = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/cli.json`, "utf8"));
-assert.equal(cli.session.permissions, "prompt");
+assert.equal(cli.session.permissions, "autoaccept");
 const source = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/opencode.jsonc`, "utf8"));
 for (const key of ["agent", "autoupdate", "permission", "provider", "snapshot", "enabled_providers", "disabled_providers", "plugin"]) {
     assert.ok(!(key in source), `Deprecated v1 configuration key: ${key}`);
@@ -53,15 +53,12 @@ for (const [action, resource, effect] of [
     ["chromium-live_*", "*", "ask"],
     ["skill", "control-chrome", "deny"],
     ["skill", "control-in-app-browser", "deny"],
-    ["*", "*", "ask"],
+    ["*", "*", "allow"],
     ["edit", "*", "allow"],
-    ["edit", "dotfiles/codex-*/.codex/*", "ask"],
-    ["edit", "dotfiles/opencode-*/.config/opencode/*", "ask"],
-    ["edit", "dotfiles/git-*/.config/git/hooks/*", "ask"],
-    ["shell", "*", "ask"],
-    ["shell", "git status *", "allow"],
-    ["shell", "git diff", "allow"],
-    ["shell", "git push *", "ask"],
+    ["shell", "*", "allow"],
+    ["shell", "git push *", "allow"],
+    ["shell", "git push --force *", "ask"],
+    ["shell", "git push --force-with-lease *", "ask"],
     ["shell", "git reset --hard *", "ask"],
     ["shell", "git commit *", "ask"],
     ["shell", "rm -rf *", "deny"],
@@ -75,12 +72,6 @@ for (const [action, resource, effect] of [
         (rule.resource === "*" || rule.resource === resource)
     );
     assert.equal(rule?.effect, effect, `${action} ${resource}`);
-}
-for (const rule of config.permissions.filter(rule => rule.effect === "allow")) {
-    assert.notEqual(rule.action, "*");
-    if (rule.action === "shell") {
-        assert.ok(!["*", "git *", "git push *", "just *", "sed *", "fd *", "rg *"].includes(rule.resource));
-    }
 }
 assert.deepEqual(config.agents.master.permissions, [
     { action: "subagent", resource: "*", effect: "deny" },
