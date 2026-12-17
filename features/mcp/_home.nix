@@ -12,19 +12,47 @@
   darwin = stable.stdenv.hostPlatform.isDarwin;
   hexMeetings = "${config.xdg.dataHome}/hex-mcp/meetings";
   hexConfig = "${config.xdg.configHome}/hex";
+  hexSupport =
+    if darwin
+    then "${config.home.homeDirectory}/Library/Application Support/hex"
+    else "${config.xdg.dataHome}/hex";
+  hexReady = "${hexSupport}/local-api.json";
   hex =
     if darwin
     then config.lib.file.mkOutOfStoreSymlink "/Applications/Hex.app/Contents/MacOS/hex"
     else lib.getExe config.programs.hex.package;
   hexApply = stable.writeShellScript "hex-apply-settings" ''
-    set -e
-    ${lib.optionalString (!darwin) "export HEX_APPLICATION_SUPPORT_DIR=${lib.escapeShellArg "${config.xdg.dataHome}/hex"}"}
+    set -eo pipefail
+    ${lib.optionalString (!darwin) "export HEX_APPLICATION_SUPPORT_DIR=${lib.escapeShellArg hexSupport}"}
     hex=${lib.escapeShellArg "${bin}/hex"}
     config=${lib.escapeShellArg hexConfig}
-    "$hex" settings apply "$config/hex-settings.json"
-    if [[ -f "$config/hex-settings.local.json" ]]; then
-      "$hex" settings apply "$config/hex-settings.local.json"
+    if [[ "''${1:-}" != "--vocabulary-only" ]]; then
+      "$hex" settings apply "$config/hex-settings.json"
+      if [[ -f "$config/hex-settings.local.json" ]]; then
+        "$hex" settings apply "$config/hex-settings.local.json"
+      fi
     fi
+
+    # Only the running app accepts vocabulary edits. Its add command merges
+    # spellings case-insensitively without replacing the user's own entries.
+    if "$hex" vocabulary list --json >/dev/null; then
+      ${lib.getExe unstable.jq} --slurp --raw-output0 '
+        def word: type == "string" and test("\\S") and length <= 64 and index("\u0000") == null;
+        def entry: (.term | word) and ((has("sounds_like") | not) or
+          (.sounds_like | type == "array" and length <= 16 and all(.[]; word and (contains(",") | not))));
+        if length == 1 and (.[0] | type == "array" and all(.[]; entry))
+        then .[0][] | .term, ((.sounds_like // []) | join(","))
+        else error("Invalid Hex vocabulary: expected terms and optional sounds_like arrays")
+        end
+      ' "$config/vocabulary.json" |
+        while IFS= read -r -d "" term && IFS= read -r -d "" spellings; do
+          "$hex" vocabulary add --sounds-like="$spellings" -- "$term" </dev/null >/dev/null
+        done
+    elif [[ $? != 3 ]]; then
+      echo "Could not read the Hex vocabulary" >&2
+      exit 1
+    fi
+
     if [[ "''${1:-}" == "--install-model" ]]; then
       exec "$hex" model install
     fi
@@ -103,11 +131,12 @@
       };
     };
   localServers = lib.filterAttrs (_: server: server ? command) config.nixcfg.mcp.servers;
-  wrappers = lib.mapAttrsToList (name: server:
-    stable.writeShellScriptBin "mcp-${name}" ''
-      exec ${lib.escapeShellArg server.command} ${lib.escapeShellArgs (server.args or [])} "$@"
-    '')
-  (builtins.removeAttrs localServers ["nixos"]);
+  wrappers =
+    lib.mapAttrsToList (name: server:
+      stable.writeShellScriptBin "mcp-${name}" ''
+        exec ${lib.escapeShellArg server.command} ${lib.escapeShellArgs (server.args or [])} "$@"
+      '')
+    (builtins.removeAttrs localServers ["nixos"]);
   codex = stable.writeShellScript "codex" ''
     export PATH="$HOME/.local/bin:$PATH"
     exec ${lib.getExe local.codex} \
@@ -119,6 +148,14 @@ in {
     if darwin
     then [
       {
+        launchd.agents.hex-vocabulary = {
+          enable = true;
+          config = {
+            ProgramArguments = ["${hexApply}" "--vocabulary-only"];
+            WatchPaths = [hexReady];
+            ProcessType = "Background";
+          };
+        };
         launchd.agents.hex-model = {
           enable = true;
           config = {
@@ -138,7 +175,22 @@ in {
           enable = true;
           installModel = true;
         };
-        systemd.user.services.hex-model.Service.ExecStartPre = "${hexApply}";
+        systemd.user = {
+          services.hex-model.Service.ExecStartPre = "${hexApply}";
+          # Hex publishes this file at startup, including manual GUI launches.
+          paths.hex-vocabulary = {
+            Unit.Description = "Watch for Hex startup";
+            Path.PathChanged = hexReady;
+            Install.WantedBy = ["default.target"];
+          };
+          services.hex-vocabulary = {
+            Unit.Description = "Merge shared vocabulary into Hex";
+            Service = {
+              Type = "oneshot";
+              ExecStart = "${hexApply} --vocabulary-only";
+            };
+          };
+        };
       }
     ];
 
@@ -153,11 +205,12 @@ in {
     nixcfg = {
       agentMemory.provider = lib.mkDefault "engrim";
       mcp = {
-        servers = lib.mapAttrs (_: server:
-          builtins.removeAttrs server [
-            "startup_timeout_sec"
-          ])
-        servers;
+        servers =
+          lib.mapAttrs (_: server:
+            builtins.removeAttrs server [
+              "startup_timeout_sec"
+            ])
+          servers;
       };
     };
     home = {
@@ -220,6 +273,7 @@ in {
         dsn = "sqlite://${config.xdg.dataHome}/dbhub/local.sqlite"
       '';
       "hex/hex-settings.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/hex-3.5.2/.config/hex/hex-settings.json";
+      "hex/vocabulary.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/hex-3.5.2/.config/hex/vocabulary.json";
     };
   };
 }
