@@ -6460,13 +6460,13 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 78,
+      "lines": 83,
       "merge_into": null,
       "parents": [
         "hosts/physical/wodan/default.nix"
       ],
       "path": "hosts/physical/wodan/_security-backports.nix",
-      "sha256": "44f1cfc8e7a381f2652e2791a204ecb582d4d64796c06d20a5e09d7e7bc0d42d",
+      "sha256": "cbca7b8f232025d352647786712bd5ca104fc2162d460584149d4386193f02a2",
       "status": "used"
     },
     {
