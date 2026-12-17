@@ -56,10 +56,22 @@
     (throw "Review Playwright WebKit's libjxl inputs")
     unstable.playwright-driver.components.webkit.buildInputs;
 in {
-  # 26.05 matches full store names only. Optimised GTK and GStreamer
-  # binaries also embed bare hashes, keeping unpatched libraries reachable.
-  # The pinned newer helper rewrites those when the package name is unchanged.
-  nixpkgs.overlays = [(_: _: {inherit (unstable) replaceDirectDependencies;})];
+  nixpkgs.overlays = [
+    (_: prev: {
+      # 26.05 matches full store names only. Optimised GTK and GStreamer
+      # binaries also embed bare hashes, keeping unpatched libraries reachable.
+      # The pinned newer helper rewrites those when the package name is unchanged.
+      inherit (unstable) replaceDirectDependencies;
+
+      # CVE-2026-149223: libvirt adds this package to virtchd's PATH.
+      # Prefer stable again as soon as it ships the QCOW2 fix.
+      cloud-hypervisor =
+        lib.findFirst
+        (package: lib.versionAtLeast package.version "54.2")
+        (throw "Wodan requires Cloud Hypervisor >= 54.2 for CVE-2026-149223")
+        [prev.cloud-hypervisor unstable.cloud-hypervisor];
+    })
+  ];
 
   system.replaceDependencies.replacements =
     desktop pkgs
