@@ -62,8 +62,6 @@ _: {
             stable.libva-utils
             stable.nvtopPackages.full
           ];
-          # Keep Wayland sessions hidden so SDDM only offers X11.
-          etc."xdg/wayland-sessions".source = stable.emptyDirectory;
         };
 
         hardware.nvidia = {

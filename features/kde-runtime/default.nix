@@ -11,9 +11,9 @@ _: {
         services.displayManager = {
           sddm = {
             enable = true;
+            # The greeter runs on X11 independently of the selected Plasma session.
             wayland.enable = false;
             theme = "Win11OS-dark";
-            settings.Wayland.SessionDir = "/etc/xdg/wayland-sessions";
             package = lib.mkDefault stable.kdePackages.sddm;
             extraPackages = [
               stable.qt6.qtdeclarative

@@ -93,7 +93,6 @@
           };
 
           services = {
-            displayManager.defaultSession = lib.mkForce "plasmax11";
             orca.enable = false;
             openssh.enable = lib.mkForce false;
             xserver.xkb.options = "caps:escape_shifted_compose,lv3:ralt_switch_multikey,compose:ralt,compose:rctrl,mod_led:compose";
