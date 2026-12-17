@@ -87,10 +87,14 @@ in {
     wodan = flake.nixosConfigurations.wodan.config;
     home = wodan.home-manager.users.david;
     donar = flake.nixosConfigurations.donar.config.home-manager.users.david;
+    hex = home.programs.plasma.configFile.kglobalshortcutsrc."anomaly.hex";
   in
     assert !(lib.hasInfix "grp:win_space_toggle" wodan.services.xserver.xkb.options);
     assert !(lib.hasInfix "grp:win_space_toggle" home.xdg.configFile."kxkbrc".text);
     assert home.programs.plasma.shortcuts."KDE Keyboard Layout Switcher"."Switch to Next Keyboard Layout" == ["Ctrl+Alt+Space" "Meta+Alt+K"];
+    assert lib.hasPrefix "Meta+Ctrl+Space," hex.dictation-CTRL-LOGO-space.value;
+    assert lib.hasPrefix "Ctrl+Alt+V," hex.paste-last-CTRL-ALT-v.value;
+    assert lib.hasPrefix "F9," hex.capture-F9.value;
     assert lib.hasInfix "grp:win_space_toggle" donar.xdg.configFile."kxkbrc".text; true;
   portableAgentSkills = let
     catalog = builtins.fromJSON (builtins.readFile ../dotfiles/agents/skills.json);

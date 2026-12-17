@@ -87,6 +87,15 @@ in {
       };
 
       configFile = {
+        # KDE's portal reuses saved bindings, including empty ones. Preserve
+        # the default keys and action labels shown in System Settings too.
+        kglobalshortcutsrc."anomaly.hex" = {
+          _k_friendly_name = "Hex";
+          dictation-CTRL-LOGO-space = "Meta+Ctrl+Space,Meta+Ctrl+Space,Dictation";
+          paste-last-CTRL-ALT-v = "Ctrl+Alt+V,Ctrl+Alt+V,Paste last dictation";
+          capture-F9 = "F9,F9,Annotate";
+        };
+
         kcminputrc = {
           "Libinput/1133/49970/Logitech Gaming Mouse G502".PointerAccelerationProfile = 1;
           Mouse = {
