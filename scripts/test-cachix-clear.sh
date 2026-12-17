@@ -12,6 +12,8 @@ export PATH="$test_root/bin:$PATH"
 cat >"$test_root/bin/curl" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
+[[ -z ${CACHIX_AUTH_TOKEN+x} && -z ${CACHIX_SIGNING_KEY+x} ]] || exit 3
+[[ $* != *test-token* && $1 == -q && $2 == --config && $3 == - ]] || exit 3
 [[ "$(cat)" == 'header = "Authorization: Bearer test-token"' ]] || exit 2
 method=GET
 args=("$@")
@@ -31,6 +33,7 @@ case "$method $path" in
         if [[ "$(cat "$MOCK_ROOT/paths")" == 0 ]]; then echo '[]'; else echo '["one","two"]'; fi ;;
     'GET /pin')
         if [[ "$(cat "$MOCK_ROOT/pins")" == 0 ]]; then echo '[]'; else echo '[{"name":"codex"}]'; fi ;;
+    'DELETE /pin/test%20pin') ;;
     'POST /clear')
         if [[ -f "$MOCK_ROOT/fail-clear" ]]; then echo 'mock clear failure' >&2; exit 22; fi
         echo 0 > "$MOCK_ROOT/paths"
@@ -58,6 +61,17 @@ no_post() {
 }
 
 reset_mock
+export CACHIX_SIGNING_KEY=unused-fixture
+just cachix-pins >"$test_root/output"
+rg -q '^codex' "$test_root/output"
+just cachix-unpin 'test pin' >>"$test_root/output"
+[[ "$(cat "$test_root/calls")" == $'GET /pin\nDELETE /pin/test%20pin' ]]
+if rg -q test-token "$test_root/output"; then exit 1; fi
+reset_mock
+if CACHIX_AUTH_TOKEN=$'bad\nheader' just cachix-pins >"$test_root/output" 2>&1; then exit 1; fi
+if just cachix-unpin test '../other' >>"$test_root/output" 2>&1; then exit 1; fi
+[[ ! -s "$test_root/calls" ]]
+
 if just cachix-clear </dev/null >"$test_root/output" 2>&1; then
     echo 'Expected TTY guard' >&2
     exit 1
@@ -108,10 +122,13 @@ echo 0 >"$test_root/paths"
 echo 0 >"$test_root/pins"
 : >"$test_root/calls"
 mkdir -p "$test_root/config/cachix"
-printf '"test-token"\n' >"$test_root/config/cachix/cachix.dhall"
+printf '{ authToken =\n  "test-token"\n, signingKey = "other"\n}\n' >"$test_root/config/cachix/cachix.dhall"
 export XDG_CONFIG_HOME="$test_root/config"
 unset CACHIX_AUTH_TOKEN
 just cachix-clear </dev/null >"$test_root/output" 2>&1
 no_post
 
-echo 'Cachix clear mock checks passed.'
+printf '{ signingKey = "test-token" }\n' >"$test_root/config/cachix/cachix.dhall"
+if just cachix-pins >"$test_root/output" 2>&1; then exit 1; fi
+rg -q 'auth token ontbreekt' "$test_root/output"
+echo 'Cachix API mock checks passed.'

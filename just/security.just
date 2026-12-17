@@ -1,4 +1,21 @@
 [group('security')]
+secrets-check:
+  @nix shell .#legacyPackages.x86_64-linux.unstable.sops .#legacyPackages.x86_64-linux.age .#legacyPackages.x86_64-linux.openssh --command bash checks/test-wodan-secrets.sh
+
+# Activate only after the Wodan Home Manager unit is installed.
+[group('security')]
+secrets-enroll-openbao recovery:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  [[ $(hostname -s) == wodan ]]
+  systemctl --user is-enabled --quiet sops-nix.service
+  bash scripts/enroll-openbao-maintenance.sh {{quote(recovery)}}
+  systemctl --user restart sops-nix.service
+  key="$HOME/.ssh/openbao-maintenance"
+  [[ -L $key && $(realpath "$key") == "$XDG_RUNTIME_DIR/"* && $(stat -Lc '%a' "$key") == 400 ]]
+  ssh-keygen -y -P '' -f "$key" | cut -d ' ' -f1-2 | cmp -s - <(cut -d ' ' -f1-2 "$key.pub")
+
+[group('security')]
 security-vex host=default_host out_dir="reports/security":
   @./scripts/security-report.sh vex "{{host}}" "{{out_dir}}"
 

@@ -14,6 +14,14 @@ MOCK = r"""#!/usr/bin/env python3
 import json, os, pathlib, sys
 tool = pathlib.Path(sys.argv[0]).name
 args = sys.argv[1:]
+if tool != "git":
+    assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+    config = os.environ.get("NIX_CONFIG", "")
+    assert "fixture-token" not in config and "fixture-token" not in str(args)
+    if args[:2] == ["flake", "archive"]:
+        assert pathlib.Path(config.split("include ")[-1]).read_text() == "extra-access-tokens = github.com=fixture-token\n"
+    else:
+        assert "include /dev/fd/" not in config
 with open(os.environ["TEST_CALLS"], "a") as log:
     log.write(json.dumps({"tool": tool, "args": args,
         "grype_env": {k: v for k, v in os.environ.items() if k.startswith("GRYPE_")}}) + "\n")
@@ -142,6 +150,7 @@ class SecurityReportTests(unittest.TestCase):
             "TEST_VEX": str(vex),
             "TEST_CALLS": str(self.root / "calls.jsonl"),
             "GITHUB_TOKEN": "fixture-token",
+            "GH_TOKEN": "",
             "_PYTHON_SYSCONFIGDATA_NAME": "",
             "GRYPE_VEX_DOCUMENTS": "must-not-leak.json",
             "GRYPE_ONLY_FIXED": "true",

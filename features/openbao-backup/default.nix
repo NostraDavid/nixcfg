@@ -1,5 +1,9 @@
 _: {
-  den.aspects.openbao-backup.homeManager = {pkgs, ...}: let
+  den.aspects.openbao-backup.homeManager = {
+    lib,
+    pkgs,
+    ...
+  }: let
     maintenance = pkgs.writeShellApplication {
       name = "openbao-maintain";
       runtimeInputs = [pkgs.python3 pkgs.age pkgs.openssh];
@@ -10,6 +14,8 @@ _: {
         Description = "OpenBao ${command}";
         OnFailure = ["openbao-alert.service"];
         ConditionPathExists = "%h/.local/state/nixcfg/openbao/enabled";
+        Requires = ["sops-nix.service"];
+        After = ["sops-nix.service"];
       };
       Service = {
         Type = "oneshot";
@@ -26,21 +32,19 @@ _: {
       };
     };
   in {
+    imports = [./_secrets.nix];
     home.packages = [maintenance];
     home.file.".local/bin/openbao-maintain".source = "${maintenance}/bin/openbao-maintain";
     systemd.user.services = {
       openbao-backup = service "backup";
       openbao-tls = service "tls";
       openbao-watch = service "check";
-      homepage-backup-report =
-        (service "report")
-        // {
-          Unit = {
-            Description = "Publish the off-host backup status to Homepage";
-            OnFailure = ["homepage-report-alert.service"];
-            ConditionPathExists = "%h/.local/state/nixcfg/openbao/enabled";
-          };
+      homepage-backup-report = lib.recursiveUpdate (service "report") {
+        Unit = {
+          Description = "Publish the off-host backup status to Homepage";
+          OnFailure = ["homepage-report-alert.service"];
         };
+      };
       homepage-report-alert = {
         Unit.Description = "Report a stale Homepage backup status";
         Service = {

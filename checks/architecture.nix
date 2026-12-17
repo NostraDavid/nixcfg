@@ -104,6 +104,19 @@ in {
       && home.home.file ? ".local/bin/generate_gitignore"
       && lib.hasInfix "/dotfiles/agents/.agents/gitignore/scripts/generate_gitignore.py" (home.home.file.".local/bin/generate_gitignore".source.buildCommand or ""))
     homes; true;
+  wodanSecrets = let
+    home = flake.nixosConfigurations.wodan.config.home-manager.users.david;
+    services = home.systemd.user.services;
+    secret = home.sops.secrets.openbao-maintenance;
+    ordered = name: let
+      inherit (services.${name}) Unit;
+    in
+      lib.elem "sops-nix.service" Unit.Requires && lib.elem "sops-nix.service" Unit.After;
+  in
+    assert lib.count (h: h.systemd.user.services ? sops-nix) homes == 1;
+    assert services.sops-nix.Unit.ConditionPathExists == secret.sopsFile;
+    assert secret.mode == "0400" && secret.path == "${home.home.homeDirectory}/.ssh/openbao-maintenance";
+    assert lib.all ordered ["openbao-watch" "openbao-backup" "openbao-tls" "homepage-backup-report"]; true;
   wodanPiholeTls = let
     wodan = flake.nixosConfigurations.wodan.config;
   in

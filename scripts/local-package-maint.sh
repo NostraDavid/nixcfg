@@ -5,9 +5,6 @@ set -euo pipefail
 repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 cd "${repo_root}"
 
-# shellcheck source=scripts/github-auth.sh
-source "${repo_root}/scripts/github-auth.sh"
-
 system="${NIX_SYSTEM:-$(nix eval --impure --raw --expr 'builtins.currentSystem')}"
 flake_packages=".#packages.${system}"
 export NIX_CONFIG=$'warn-dirty = false\n'"${NIX_CONFIG:-}"

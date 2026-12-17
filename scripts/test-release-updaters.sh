@@ -27,6 +27,7 @@ cp -P "${repo_root}/scripts/update-cv4pve-cli.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}/scripts/update-codex.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}/pkgs/codex/default.nix" "${TEST_REPO}/pkgs/codex/"
 cp "${repo_root}"/scripts/update-{semble,github-unstable,flake-package}.sh "${TEST_REPO}/scripts/"
+cp "${repo_root}/scripts/github-auth.sh" "${TEST_REPO}/scripts/"
 cp "${repo_root}"/scripts/update-{ponytail-skills,ponytail-codex}.sh "${TEST_REPO}/scripts/"
 for package in ponytail-skills ponytail-codex; do
     cp "${repo_root}/pkgs/${package}/default.nix" "${TEST_REPO}/pkgs/${package}/"
@@ -87,7 +88,7 @@ fi
 EOF
 cat >"${test_root}/bin/gh" <<'EOF'
 #!/usr/bin/env bash
-[[ "$1" == api ]]
+[[ "$1" == api ]] || exit 1
 if [[ "$2" == repos/avivsinai/bitbucket-cli/releases/latest ]]; then
     printf '{"tag_name":"v0.14.0","assets":['
     printf '{"name":"bkt_0.14.0_linux_x86_64.tar.gz","digest":"sha256:%064d"},' 0
