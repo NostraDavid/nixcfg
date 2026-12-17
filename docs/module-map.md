@@ -30,7 +30,7 @@ A failed evaluation stops generation; partial results never replace the snapshot
 | bragi | NixOS | 30 |
 | donar | NixOS | 69 |
 | frigg | NixOS | 60 |
-| wodan | NixOS | 74 |
+| wodan | NixOS | 75 |
 | loki | Darwin | 28 |
 | mimir2 | Home Manager | 25 |
 | mimir2 + workstation | optional | 44 |
@@ -111,16 +111,16 @@ flowchart LR
   c1 --> m109["hosts/physical/frigg/default.nix"]
   c1 --> m111["hosts/physical/loki/default.nix"]
   c1 --> m112["hosts/physical/mimir2/default.nix"]
-  c1 --> m115["hosts/physical/wodan/default.nix"]
-  c1 --> m131["profiles/desktop-base.nix"]
-  c1 --> m132["profiles/desktop.nix"]
-  c1 --> m133["profiles/full-workstation.nix"]
-  c1 --> m134["profiles/i3-workstation.nix"]
-  c1 --> m135["profiles/interactive.nix"]
-  c1 --> m136["profiles/kde-workstation.nix"]
-  c1 --> m137["profiles/portable-home.nix"]
-  c1 --> m138["profiles/workstation-base.nix"]
-  c1 --> m139["profiles/workstation.nix"]
+  c1 --> m116["hosts/physical/wodan/default.nix"]
+  c1 --> m132["profiles/desktop-base.nix"]
+  c1 --> m133["profiles/desktop.nix"]
+  c1 --> m134["profiles/full-workstation.nix"]
+  c1 --> m135["profiles/i3-workstation.nix"]
+  c1 --> m136["profiles/interactive.nix"]
+  c1 --> m137["profiles/kde-workstation.nix"]
+  c1 --> m138["profiles/portable-home.nix"]
+  c1 --> m139["profiles/workstation-base.nix"]
+  c1 --> m140["profiles/workstation.nix"]
   c2["bragi"]
   c2 --> m0["features/annotation/default.nix"]
   c2 --> m1["features/boot/default.nix"]
@@ -246,7 +246,7 @@ flowchart LR
   c5 --> m83["features/whatpulse/default.nix"]
   c5 --> m85["features/wireguard-gui/default.nix"]
   c5 --> m102["features/workstation-runtime/default.nix"]
-  c5 --> m115["hosts/physical/wodan/default.nix"]
+  c5 --> m116["hosts/physical/wodan/default.nix"]
   c6["loki"]
   c6 --> m0["features/annotation/default.nix"]
   c6 --> m5["features/code-navigation/default.nix"]
@@ -491,6 +491,7 @@ S = system import; H = Home Manager import; I = flake wiring import; A = selecte
 | [hosts/physical/mimir2/default.nix](../hosts/physical/mimir2/default.nix) | · | I | · | · | · | · | · | A/H | H | · |
 | [hosts/physical/wodan/_home.nix](../hosts/physical/wodan/_home.nix) | · | · | · | · | · | · | · | · | · | · |
 | [hosts/physical/wodan/_proxmox-lab-host.nix](../hosts/physical/wodan/_proxmox-lab-host.nix) | · | · | · | · | · | · | · | · | · | · |
+| [hosts/physical/wodan/_security-backports.nix](../hosts/physical/wodan/_security-backports.nix) | · | · | · | · | · | S | · | · | · | · |
 | [hosts/physical/wodan/default.nix](../hosts/physical/wodan/default.nix) | · | I | · | · | · | A/H/S | · | · | · | · |
 | [hosts/physical/wodan/hardware-configuration.nix](../hosts/physical/wodan/hardware-configuration.nix) | · | · | · | · | · | S | · | · | · | · |
 | [nix/acli.nix](../nix/acli.nix) | · | · | · | · | · | · | · | · | · | · |

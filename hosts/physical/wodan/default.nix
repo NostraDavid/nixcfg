@@ -41,6 +41,7 @@
         }: {
           imports = [
             ./hardware-configuration.nix
+            ./_security-backports.nix
             ({
               config,
               lib,

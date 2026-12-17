@@ -2913,6 +2913,10 @@
         ],
         [
           "hosts/physical/wodan/default.nix",
+          "hosts/physical/wodan/_security-backports.nix"
+        ],
+        [
+          "hosts/physical/wodan/default.nix",
           "hosts/physical/wodan/hardware-configuration.nix"
         ]
       ],
@@ -3045,6 +3049,7 @@
           "features/whatpulse/default.nix",
           "features/wireguard-gui/default.nix",
           "features/workstation-runtime/default.nix",
+          "hosts/physical/wodan/_security-backports.nix",
           "hosts/physical/wodan/default.nix",
           "hosts/physical/wodan/hardware-configuration.nix"
         ]
@@ -3122,6 +3127,7 @@
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
         "features/workstation-runtime/default.nix",
+        "hosts/physical/wodan/_security-backports.nix",
         "hosts/physical/wodan/default.nix",
         "hosts/physical/wodan/hardware-configuration.nix"
       ],
@@ -6449,7 +6455,23 @@
       "status": "unobserved"
     },
     {
+      "children": [],
+      "contexts": [
+        "NixOS:wodan"
+      ],
+      "kind": "host",
+      "lines": 78,
+      "merge_into": null,
+      "parents": [
+        "hosts/physical/wodan/default.nix"
+      ],
+      "path": "hosts/physical/wodan/_security-backports.nix",
+      "sha256": "44f1cfc8e7a381f2652e2791a204ecb582d4d64796c06d20a5e09d7e7bc0d42d",
+      "status": "used"
+    },
+    {
       "children": [
+        "hosts/physical/wodan/_security-backports.nix",
         "hosts/physical/wodan/hardware-configuration.nix"
       ],
       "contexts": [
@@ -6457,11 +6479,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 156,
+      "lines": 157,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "35942e61b6e1de4b73b40b414ad4e98c05286482b5e6a7a45d98205364c965b8",
+      "sha256": "eee9e8b3799f4900ea9add73f158ec2bab47ab374a36f79a8658f8543fe0d726",
       "status": "used"
     },
     {
@@ -6575,11 +6597,11 @@
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 213,
+      "lines": 241,
       "merge_into": null,
       "parents": [],
       "path": "nix/packages.nix",
-      "sha256": "e4d210c1dd4c53cb4a6761610ceadc2659f7795e2b38b0184b31be235744b7c0",
+      "sha256": "56c66a8e029329b8bab9c6b448e9bbf999ba9c756868aa56333ab57cd5163c24",
       "status": "unobserved"
     },
     {
@@ -8005,7 +8027,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.58"
+          "version": "159.0.8154.107"
         },
         {
           "name": "cloc",
@@ -11021,7 +11043,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.58"
+          "version": "159.0.8154.107"
         },
         {
           "name": "cloc",
@@ -11506,7 +11528,7 @@
         {
           "name": "google-chrome",
           "origin": "home:david",
-          "version": "159.0.8154.58"
+          "version": "159.0.8154.107"
         },
         {
           "name": "gparted",
@@ -15354,7 +15376,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.58"
+          "version": "159.0.8154.107"
         },
         {
           "name": "cloc",
@@ -15894,7 +15916,7 @@
         {
           "name": "google-chrome",
           "origin": "home:david",
-          "version": "159.0.8154.58"
+          "version": "159.0.8154.107"
         },
         {
           "name": "gparted",
