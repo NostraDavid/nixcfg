@@ -1,18 +1,4 @@
 {
-  "favorites": [
-    {
-      "provider": "codex",
-      "model": "gpt-6.3-astra"
-    },
-    {
-      "provider": "opencode",
-      "model": "openai/gpt-6.3-astra-fast"
-    },
-    {
-      "provider": "opencode",
-      "model": "openai/gpt-6.3-astra"
-    }
-  ],
   "defaultModelSelection": {
     "instanceId": "codex",
     "model": "gpt-6.3-astra",
@@ -27,6 +13,45 @@
       }
     ]
   },
+  "favorites": [
+    {
+      "model": "gpt-6.3-astra",
+      "provider": "codex"
+    },
+    {
+      "model": "openai/gpt-6.3-astra-fast",
+      "provider": "opencode"
+    },
+    {
+      "model": "openai/gpt-6.3-astra",
+      "provider": "opencode"
+    }
+  ],
+  "githubStarPromptDismissed": true,
+  "idleCompaction": "onReturn",
+  "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "providerInstances": {
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "usageAccess": "allowed"
+    },
+    "codex": {
+      "driver": "codex",
+      "usageAccess": "allowed"
+    },
+    "opencode": {
+      "config": {
+        "binaryPath": "opencode",
+        "customModels": [],
+        "serverPassword": "",
+        "serverUrl": ""
+      },
+      "driver": "opencode",
+      "enabled": true,
+      "usageAccess": "allowed"
+    }
+  },
   "textGenerationModelSelection": {
     "instanceId": "codex",
     "model": "gpt-6.3-astra",
@@ -36,21 +61,5 @@
         "value": "low"
       }
     ]
-  },
-  "projectSettingsFolded": true,
-  "providerDisplayNamesMigrated": true,
-  "githubStarPromptDismissed": true,
-  "idleCompaction": "onReturn",
-  "providerInstances": {
-    "opencode": {
-      "driver": "opencode",
-      "enabled": true,
-      "config": {
-        "binaryPath": "opencode",
-        "serverUrl": "",
-        "serverPassword": "",
-        "customModels": []
-      }
-    }
   }
 }
