@@ -56,6 +56,11 @@
     (throw "Review Playwright WebKit's libjxl inputs")
     unstable.playwright-driver.components.webkit.buildInputs;
 in {
+  # 26.05 matches full store names only. Optimised GTK and GStreamer
+  # binaries also embed bare hashes, keeping unpatched libraries reachable.
+  # The pinned newer helper rewrites those when the package name is unchanged.
+  nixpkgs.overlays = [(_: _: {inherit (unstable) replaceDirectDependencies;})];
+
   system.replaceDependencies.replacements =
     desktop pkgs
     ++ desktop pkgs.pkgsi686Linux
