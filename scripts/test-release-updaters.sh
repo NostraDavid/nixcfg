@@ -160,6 +160,7 @@ elif [[ "$1" == hash ]]; then
         printf 'sha256-TESTHASH\n'
     fi
 elif [[ "$1" == flake ]]; then
+    printf '%s\n' "$*" >>"${TEST_REPO}/builds.log"
     echo 'updated input' >>"${TEST_REPO}/flake.lock"
     exit "${TEST_FLAKE_FAILURE:-0}"
 elif [[ "$1" == eval && "$*" == *opencode-v2-desktop* ]]; then
@@ -401,6 +402,7 @@ fi
 cmp "${test_root}/flake.lock.before" "${TEST_REPO}/flake.lock"
 export TEST_FLAKE_FAILURE=0
 bash "${TEST_REPO}/scripts/update-databricks-agent-skills.sh" >/dev/null
+rg -qxF 'flake update --no-warn-dirty databricks-agent-skills' "${TEST_REPO}/builds.log"
 rg -q '^updated input$' "${TEST_REPO}/flake.lock"
 rg -q '^build .#databricks-agent-skills --no-link$' "${TEST_REPO}/builds.log"
 

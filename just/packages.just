@@ -5,11 +5,11 @@
 [positional-arguments]
 update follow="":
     source ./scripts/github-auth.sh
-    github_nix flake update --option http-connections 1
+    github_nix flake update --no-warn-dirty
     nested_inputs="$(jq -r 'def paths($node; $prefix; $seen): . as $lock | ($lock.nodes[$node].inputs // {} | to_entries[]) as $input | select($input.value | type == "string") | ($prefix + [$input.key]) as $path | (if ($path | length) > 1 then ($path | join("/")) else empty end), (if ($seen | index($input.value)) == null then paths($input.value; $path; $seen + [$input.value]) else empty end); paths("root"; []; ["root"])' flake.lock | sort -u)"
     if [[ -n "$nested_inputs" ]]; then
         mapfile -t nested_input_paths <<< "$nested_inputs"
-        github_nix flake update --option http-connections 1 "${nested_input_paths[@]}"
+        github_nix flake update --no-warn-dirty "${nested_input_paths[@]}"
     fi
 
 # Update nixpkgs and home-manager flake inputs in flake.lock.
@@ -17,7 +17,7 @@ update follow="":
 update-nix:
   @source ./scripts/github-auth.sh; \
   for input in nixpkgs home-manager; do \
-    github_nix flake update --option http-connections 1 "$input"; \
+    github_nix flake update --no-warn-dirty "$input"; \
     if [ "$input" = nixpkgs ]; then sleep "{{flake_update_delay_seconds}}"; fi; \
   done
 
