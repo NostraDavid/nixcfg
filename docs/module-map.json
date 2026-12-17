@@ -5250,11 +5250,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 36,
+      "lines": 73,
       "merge_into": null,
       "parents": [],
       "path": "features/kde-runtime/default.nix",
-      "sha256": "35e7137ce4f3433db2b2d1cd9d91a87443b1c2b6d218881538369fc8eb3858aa",
+      "sha256": "602e17e06bd3e503f98c3555ec53bf80f29fdf3a58db499330200c96e04bb1fb",
       "status": "used"
     },
     {
