@@ -6,16 +6,16 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "elastic-cli";
-  version = "0.8.0";
+  version = "0.9.0";
 
   src = fetchFromGitHub {
     owner = "elastic";
     repo = "cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-IaNJOFKi/Z11ew0RWAd0n6d7J1BHf/gWSsDKZnZX9LI=";
+    hash = "sha256-ZTGW7qNGAtkiTqBO97nSrxewcgSVHfEMokGiJ6qN+vI=";
   };
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-DxqJgVkqvGCmPADUssbmncrhLSscquvV3yj+xMdTuvQ=";
+  npmDepsHash = "sha256-K8+y3W9LsUY0sfmFkD3VRZEUjG/4MPgV1jrFsRpnknw=";
   postInstall = ''
     cp -r packages "$out/lib/node_modules/@elastic/cli/packages"
   '';

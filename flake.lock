@@ -3,11 +3,11 @@
     "acli-formula": {
       "flake": false,
       "locked": {
-        "lastModified": 1796195829,
-        "narHash": "sha256-PfX1HqG0d0Ju7cg2zev/QFTD1rPUdemHNuEtMuES82g=",
+        "lastModified": 1797480632,
+        "narHash": "sha256-iFk78kfTOj2zQ5UVy4dUiIA5nB48+A8NCdjCawNfAPA=",
         "owner": "atlassian",
         "repo": "homebrew-acli",
-        "rev": "1a5bc6c0f9171cee6da92825913ba3968c2af23d",
+        "rev": "78c0a23266bfb4ade80a31d39039f8f1e85cb590",
         "type": "github"
       },
       "original": {
@@ -19,11 +19,11 @@
     "asd-ste100-skill": {
       "flake": false,
       "locked": {
-        "lastModified": 1796354662,
-        "narHash": "sha256-nwIil7/7KejZFNrdsTQwsIMINzglWielqBdRaSBbFAM=",
+        "lastModified": 1797467020,
+        "narHash": "sha256-xUohwk+tf5jZzgi6RKG8/NhC5aKJn3EEqAnHSO9wYAk=",
         "owner": "danyuchn",
         "repo": "asd-ste100-skill",
-        "rev": "c5026c9e262e62bf8c500a46a195a92b2469765f",
+        "rev": "3ff5599c02129656008d3775dbbb53dba60873f8",
         "type": "github"
       },
       "original": {
@@ -35,11 +35,11 @@
     "awesome-copilot-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797308358,
-        "narHash": "sha256-dUeT+JqZ0S8/TWTtH0vVEjqvbFxBVjhFnqQGDgWAcl0=",
+        "lastModified": 1797487756,
+        "narHash": "sha256-RUvxEDpP6xNAGKKopdCM5eLfmCZvi7E+ZLQtADQUuhs=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "ecb02268b515947916b88e818aa253de7cab48e0",
+        "rev": "66ba5f9707b703ba5e699f5361e29ec86040b580",
         "type": "github"
       },
       "original": {
@@ -73,11 +73,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797329101,
-        "narHash": "sha256-SQeNInEhQ0iM+bzHwGRGxistmPKhdYmpGNdCR1DMaRs=",
+        "lastModified": 1797427240,
+        "narHash": "sha256-uTFtDA2i9HyvOrM8Qd5mbp5QCTME3w+2WZcMDhcAE0Y=",
         "owner": "ilysenko",
         "repo": "codex-desktop-linux",
-        "rev": "93d0eba3f0d212af44c0f7334d092b4125a2d870",
+        "rev": "56873488f5331746af0e61d102dcd7a79fdcfacc",
         "type": "github"
       },
       "original": {
@@ -89,11 +89,11 @@
     "databricks-agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797323275,
-        "narHash": "sha256-Z7Sr60WcOxcG93BqBt7D8GBv1AlfGvDXLk8ufyN35ro=",
+        "lastModified": 1797499008,
+        "narHash": "sha256-V5tVe9MdmhAsM8G2tdz4mGMFT0l+6t7/PdxLT1mV4iQ=",
         "owner": "databricks",
         "repo": "databricks-agent-skills",
-        "rev": "598036518125ba1472f375ec439fc526e61f8a68",
+        "rev": "a68c22ea3c83fa3e2dfe8fdd95ea8d70214dd1af",
         "type": "github"
       },
       "original": {
@@ -223,11 +223,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797319809,
-        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -379,11 +379,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797189117,
-        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       },
       "original": {
@@ -453,11 +453,11 @@
     "pstack-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797362011,
-        "narHash": "sha256-9acikJVkFsLuJeFHhOSesy/6rMP0vt06KQ7/vyM6oKU=",
+        "lastModified": 1797464919,
+        "narHash": "sha256-l+9Ry36iEKFUydYfnSyCBfmAtDnfS8GSLvw8qjOaNY8=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "8589c81eea7cf4457011a0013f5fa17e5dd1ddde",
+        "rev": "21fd23b108e61ccfbc99f48a07a3168dbec8e052",
         "type": "github"
       },
       "original": {
