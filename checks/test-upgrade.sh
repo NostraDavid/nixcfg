@@ -25,7 +25,9 @@ for recipe in test switch boot build-vm; do
     fi
 done
 cp "$repo/scripts/update-review.py" scripts/
-touch scripts/github-auth.sh
+cp "$repo/scripts/github-auth.sh" scripts/
+export GITHUB_TOKEN=fixture-token
+unset GH_TOKEN
 echo '{"root":"root","nodes":{"root":{"inputs":{}}}}' >flake.lock
 cat >"$tmp/bin/sudo" <<'EOF'
 #!/usr/bin/env bash

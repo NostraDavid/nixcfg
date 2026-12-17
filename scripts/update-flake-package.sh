@@ -15,13 +15,13 @@ cd "${repo_root}"
 
 lock_backup="$(mktemp)"
 cp -p flake.lock "${lock_backup}"
-trap 'rm -f "${lock_backup}"' EXIT
-trap 'cp -p "${lock_backup}" flake.lock' ERR
+trap 'if (( $? != 0 )); then cp -p "${lock_backup}" flake.lock; fi; rm -f "${lock_backup}"' EXIT
 
 printf 'Updating flake input: %s\n' "${input}"
-nix flake update --option http-connections 1 "${input}"
+# shellcheck source=scripts/github-auth.sh
+source scripts/github-auth.sh
+github_nix flake update --option http-connections 1 "${input}"
 
 echo 'Verifying nix build...'
 nix build ".#${package}" --no-link
-trap - ERR
 printf '%s update complete.\n' "${package}"

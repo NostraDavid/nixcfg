@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
-# Source before GitHub API requests, including Nix flake operations.
+# Only flake network operations need the GitHub credential. A fresh pipe per
+# invocation keeps the value out of argv, NIX_CONFIG and unrelated processes.
+export -n GITHUB_TOKEN GH_TOKEN
 
-if [[ -z "${GITHUB_TOKEN:-}" ]] && command -v gh >/dev/null 2>&1 && github_token="$(gh auth token 2>/dev/null)"; then
-    export GITHUB_TOKEN="${github_token}"
-fi
-unset github_token
-if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-    export NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"extra-access-tokens = github.com=${GITHUB_TOKEN}"
-fi
+github_nix() (
+    set +x
+    local token fd
+    token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    unset GITHUB_TOKEN GH_TOKEN LD_LIBRARY_PATH NIX_LD_LIBRARY_PATH LD_PRELOAD
+    if [[ -z "$token" ]]; then
+        token="$(gh auth token --hostname github.com 2>/dev/null)" || token=''
+    fi
+    if [[ -n "$token" ]]; then
+        [[ "$token" =~ ^[a-zA-Z0-9._~+/=-]+$ ]] || {
+            echo 'Invalid GitHub token' >&2
+            exit 1
+        }
+        exec {fd}< <(printf 'extra-access-tokens = github.com=%s\n' "$token")
+        export NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"include /dev/fd/$fd"
+    fi
+    unset token
+    exec nix "$@"
+)

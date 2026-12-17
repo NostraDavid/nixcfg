@@ -65,6 +65,8 @@ jobs:
               result // { checks = builtins.removeAttrs result.checks [ "architecture" ]; }'
       - name: Check tooling package sources
         run: nix eval --impure --json --file checks/tooling.nix
+      - name: Test Wodan secret installation and recovery with disposable keys
+        run: nix shell .#legacyPackages.x86_64-linux.unstable.just --command just secrets-check
       - name: Test advisory security reporting
         run: |
           nix shell \

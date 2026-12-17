@@ -7,9 +7,9 @@ if [[ $# -ne 3 || ! "$1" =~ ^(vex|report)$ || ! "$2" =~ ^[a-zA-Z0-9][a-zA-Z0-9._
 fi
 mode="$1"
 host="$2"
-repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 # shellcheck source=scripts/github-auth.sh
-source "${repo_root}/scripts/github-auth.sh"
+source "$(dirname "$0")/github-auth.sh"
+repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 # An empty Nix shell override makes sbomnix's Python try to import module "".
 if [[ -z "${_PYTHON_SYSCONFIGDATA_NAME:-}" ]]; then unset _PYTHON_SYSCONFIGDATA_NAME; fi
 
@@ -45,9 +45,9 @@ run_step() {
     "$@" >"$report_dir/$output" 2>"$report_dir/$name.stderr.log" || status=$?
     update_manifest --arg name "$name" --arg output "$output" --argjson status "$status" \
         '.steps[$name] = {exit_status: $status, output: $output, stderr: ($name + ".stderr.log")}' || {
-        failed=1
-        return 1
-    }
+            failed=1
+            return 1
+        }
     if [[ "$status" -ne 0 ]]; then
         failed=1
         printf '%s exited with %s; see %s\n' "$name" "$status" "$report_dir/$name.stderr.log" >&2
@@ -59,7 +59,7 @@ validate_json() {
     run_step "validate-$1" "$1.validation.log" jq -e "$3" "$report_dir/$2"
 }
 
-run_step snapshot snapshot.json nix flake archive --json --no-update-lock-file --no-write-lock-file "$repo_root" || exit 1
+run_step snapshot snapshot.json github_nix flake archive --json --no-update-lock-file --no-write-lock-file "$repo_root" || exit 1
 snapshot="$(jq -er '.path | select(startswith("/"))' "$report_dir/snapshot.json")"
 upstream_revision="$(jq -er '.nodes[.nodes.root.inputs["nixos-vex"]].locked.rev' "$snapshot/flake.lock")"
 flake="path:$snapshot"

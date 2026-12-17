@@ -41,7 +41,9 @@ sudo nixos-rebuild switch --flake .#wodan
 
 The standard Just deployment recipes use the Git-backed flake. To include a new
 source file before committing it, run `git add -N -- <file>` for that file. Do
-not add local secrets, generated files, or deployment state.
+not add local secrets, generated files, or deployment state. See
+[workstation secrets](docs/workstation-secrets.md) for the Wodan pilot, recovery
+and the authentication boundaries of the update recipes.
 
 ### Agent permissions
 

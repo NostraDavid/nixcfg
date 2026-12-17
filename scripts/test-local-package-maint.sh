@@ -4,6 +4,7 @@ set -euo pipefail
 
 # Recipe regression tests must never start an OpenCode review.
 export NIXCFG_OPENCODE_REVIEW=0
+unset GH_TOKEN GITHUB_TOKEN
 
 repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
 cd "${repo_root}"
@@ -152,14 +153,13 @@ if output="$(probe broken bitbucket-cli fixture)"; then exit 1; fi
 # Temporary HTTP failures retry, but stop after three attempts.
 cat >"${test_root}/bin/gh" <<'EOF'
 #!/usr/bin/env bash
-[[ "$*" == 'auth token' ]]
+[[ "$*" == 'auth token --hostname github.com' ]] || exit 1
 printf 'fixture-github-token\n'
 EOF
 chmod +x "${test_root}/bin/gh"
 cat >"${test_root}/scripts/update-fixture.sh" <<'EOF'
 #!/usr/bin/env bash
-[[ "${GITHUB_TOKEN:-}" == fixture-github-token ]] || exit 20
-[[ "${NIX_CONFIG:-}" == *'extra-access-tokens = github.com=fixture-github-token'* ]] || exit 20
+[[ -z "${GITHUB_TOKEN:-}" && "${NIX_CONFIG:-}" != *fixture-github-token* ]] || exit 20
 attempts="$(dirname "$0")/attempts"
 echo attempt >>"${attempts}"
 if [[ "${FIXTURE_ALWAYS_FAIL:-0}" == 1 || "$(wc -l <"${attempts}")" -lt 3 ]]; then
@@ -168,13 +168,13 @@ if [[ "${FIXTURE_ALWAYS_FAIL:-0}" == 1 || "$(wc -l <"${attempts}")" -lt 3 ]]; th
 fi
 echo 'fixture update complete.'
 EOF
-output="$(PATH="${test_root}/bin:${PATH}" GITHUB_TOKEN= NIX_SYSTEM="${system}" bash "${test_root}/scripts/local-package-maint.sh" update fixture 2>&1)"
+output="$(PATH="${test_root}/bin:${PATH}" NIX_SYSTEM="${system}" bash "${test_root}/scripts/local-package-maint.sh" update fixture 2>&1)"
 [[ "$(wc -l <"${test_root}/scripts/attempts")" -eq 3 ]]
 [[ "${output}" == *"fixture update complete."* ]]
 [[ "${output}" != *fixture-github-token* ]]
 rm "${test_root}/scripts/attempts"
 status=0
-output="$(PATH="${test_root}/bin:${PATH}" GITHUB_TOKEN= FIXTURE_ALWAYS_FAIL=1 NIX_SYSTEM="${system}" bash "${test_root}/scripts/local-package-maint.sh" update fixture 2>&1)" || status=$?
+output="$(PATH="${test_root}/bin:${PATH}" FIXTURE_ALWAYS_FAIL=1 NIX_SYSTEM="${system}" bash "${test_root}/scripts/local-package-maint.sh" update fixture 2>&1)" || status=$?
 [[ "${status}" -eq 19 ]]
 [[ "$(wc -l <"${test_root}/scripts/attempts")" -eq 3 ]]
 
@@ -246,8 +246,9 @@ done
 printf '{"nodes":{"root":{"inputs":{"nixpkgs":"nixpkgs"}}}}\n' >"${test_root}/flake.lock"
 cat >"${test_root}/bin/nix" <<'EOF'
 #!/usr/bin/env bash
-[[ "${GITHUB_TOKEN:-}" == fixture-github-token ]] || exit 20
-[[ "${NIX_CONFIG:-}" == *'extra-access-tokens = github.com=fixture-github-token'* ]] || exit 20
+[[ -z "${GITHUB_TOKEN+x}" && -z "${GH_TOKEN+x}" ]] || exit 20
+[[ "$* $NIX_CONFIG" != *fixture-github-token* && $NIX_CONFIG == *"include /dev/fd/"* ]] || exit 21
+[[ "$(cat "${NIX_CONFIG##*include }")" == 'extra-access-tokens = github.com=fixture-github-token' ]] || exit 22
 if [[ "$*" == *'flake metadata'* ]]; then
     printf '{"locks":{"nodes":{"root":{"inputs":{"nixpkgs":"nixpkgs"}}}}}\n'
 else
@@ -256,7 +257,7 @@ fi
 EOF
 chmod +x "${test_root}/bin/nix"
 for recipe in update update-nix; do
-    output="$(PATH="${test_root}/bin:${PATH}" GITHUB_TOKEN= FLAKE_UPDATE_LOG="${test_root}/flake-updates.log" \
+    output="$(PATH="${test_root}/bin:${PATH}" FLAKE_UPDATE_LOG="${test_root}/flake-updates.log" \
         "${just_bin}" --justfile "${repo_root}/Justfile" --working-directory "${test_root}" "${recipe}")"
     if [[ "${recipe}" == update ]]; then
         log_dir="$(sed -n 's/^Logs: //p' <<<"${output}")"
@@ -265,5 +266,12 @@ for recipe in update update-nix; do
     fi
 done
 [[ "$(cat "${test_root}/flake-updates.log")" == $'flake update --option http-connections 1\nflake update --option http-connections 1 nixpkgs\nflake update --option http-connections 1 home-manager' ]]
+
+if PATH="$test_root/bin:$PATH" GITHUB_TOKEN=$'fixture-github-token\nextra-setting = injection' \
+    "$just_bin" --justfile "$repo_root/Justfile" --working-directory "$test_root" update-nix >"$test_root/error" 2>&1; then
+    exit 1
+fi
+rg -q 'Invalid GitHub token' "$test_root/error"
+if rg -q 'fixture-github-token' "$test_root/error"; then exit 1; fi
 
 printf 'Package maintenance regression checks passed.\n'
