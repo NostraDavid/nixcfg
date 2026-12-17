@@ -87,7 +87,7 @@ in {
               then linux
               else macos
             ).".local/bin/${name}".source;
-        }) (["codex" "hex-apply-settings"] ++ map (name: "mcp-${name}") names)) ["linux" "macos"]
+        }) (["codex" "hex-apply-settings"] ++ lib.optional (platform == "linux") "mcp-wayland" ++ map (name: "mcp-${name}") names)) ["linux" "macos"]
     );
   python = pkgs.python3;
   servers = lib.getAttrs names home.nixcfg.mcp.servers;
@@ -99,7 +99,7 @@ in {
   wodanLaunchers = pkgs.linkFarm "wodan-mcp-launchers" (map (name: {
     inherit name;
     path = wodan.home.file.".local/bin/${name}".source;
-  }) ["codex-mcp-node-repl" "mcp-node-repl" "opencode-mcp-chrome-devtools" "opencode-mcp-nixos" "opencode-mcp-playwright"]);
+  }) ["codex-mcp-node-repl" "mcp-node-repl" "opencode-mcp-chrome-devtools" "opencode-mcp-nixos" "opencode-mcp-playwright" "wayland-mcp"]);
   checks = {
     remoteServers = assert lib.all (profile:
       profile.nixcfg.mcp.servers.exa.url
@@ -201,6 +201,17 @@ in {
     in
       assert nix-homebrew.taps."anomalyco/homebrew-tap" == flake.inputs.hex-tap;
       assert lib.any (cask: cask.name == "anomalyco/tap/hex" && cask.trusted) homebrew.casks; true;
+    waylandLinux = assert lib.all (profile:
+      profile.nixcfg.mcp.servers.wayland.args
+      == ["--portal"]
+      && profile.home.file.".local/bin/wayland-mcp".source == lib.getExe pkgs.wayland-mcp
+      && profile.home.file ? ".local/bin/mcp-wayland")
+    linuxProfiles; true;
+    waylandDarwin = assert lib.all (profile:
+      !(profile.nixcfg.mcp.servers ? wayland)
+      && !(profile.home.file ? ".local/bin/wayland-mcp")
+      && !(profile.home.file ? ".local/bin/mcp-wayland"))
+    [home work]; true;
     sharedNoNodeRepl = assert lib.all (profile: !(profile.nixcfg.mcp.servers ? node_repl)) allProfiles; true;
     lokiNoNodeRepl = assert lib.all (profile: !(profile.nixcfg.mcp.servers ? node_repl) && !(profile.home.file ? ".local/bin/mcp-node-repl") && !(builtins.any (p: (p.name or "") == "mcp-node-repl") profile.home.packages)) [home work]; true;
     packages = assert lib.all (profile: lib.all (name: builtins.any (p: (p.pname or "") == name) profile.home.packages) packages) allProfiles; true;

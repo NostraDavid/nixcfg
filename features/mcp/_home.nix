@@ -103,6 +103,12 @@
 
   servers =
     browserServers
+    // lib.optionalAttrs (!darwin) {
+      wayland = {
+        command = "${bin}/wayland-mcp";
+        args = ["--portal"];
+      };
+    }
     // {
       exa = {
         url = "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa";
@@ -140,7 +146,7 @@
   codex = stable.writeShellScript "codex" ''
     export PATH="$HOME/.local/bin:$PATH"
     exec ${lib.getExe local.codex} \
-      ${lib.optionalString darwin "--config mcp_servers.node_repl.enabled=false"} \
+      ${lib.optionalString darwin "--config mcp_servers.node_repl.enabled=false --config mcp_servers.wayland.enabled=false"} \
       "$@"
   '';
 in {
@@ -241,6 +247,7 @@ in {
         // lib.optionalAttrs (!darwin) {
           ".local/bin/chromium".source = lib.getExe stable.chromium;
           ".local/bin/mcp-node-repl".source = lib.getExe nodeRepl;
+          ".local/bin/wayland-mcp".source = lib.getExe local.wayland-mcp;
         }
         // builtins.listToAttrs (map (package: lib.nameValuePair ".local/bin/${lib.getName package}" {source = lib.getExe package;}) wrappers)
         # Work repositories also use the existing browser launcher names.
