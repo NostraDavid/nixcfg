@@ -5254,7 +5254,7 @@
       "merge_into": null,
       "parents": [],
       "path": "features/kde-runtime/default.nix",
-      "sha256": "1f75e181a3fe79777dcd02d3788fda7c27bab7e92dede0cf8894a156ec0d0b8b",
+      "sha256": "35e7137ce4f3433db2b2d1cd9d91a87443b1c2b6d218881538369fc8eb3858aa",
       "status": "used"
     },
     {
@@ -5572,11 +5572,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 82,
+      "lines": 80,
       "merge_into": null,
       "parents": [],
       "path": "features/nvidia-workstation/default.nix",
-      "sha256": "344d331446f349eff3327753d2813a90603829874562abd36b0957112446542f",
+      "sha256": "eb8b183423f0e0a0843f77a44198fc385f90aada56c42f7dc1bef0e8010e48b0",
       "status": "used"
     },
     {
@@ -6343,11 +6343,11 @@
         "NixOS:donar"
       ],
       "kind": "host",
-      "lines": 153,
+      "lines": 156,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/donar/default.nix",
-      "sha256": "4bd36071c0134a2411f45cab7ab550e04f7b4e49afddc165a16840558514925c",
+      "sha256": "b38b4809255446c301d6f5a69533d26e42e6ab5abebe68f47903bf4f6af766a7",
       "status": "used"
     },
     {
@@ -6374,11 +6374,11 @@
         "NixOS:frigg"
       ],
       "kind": "host",
-      "lines": 87,
+      "lines": 90,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/frigg/default.nix",
-      "sha256": "3809d2b6cfab1991764b3aa0fe4d5d26d091d31aa14e99d55e821c354cab157b",
+      "sha256": "49167aa19b0560c267b0bd32ac98f090c60638004036fae16ad12d42bb623313",
       "status": "used"
     },
     {
@@ -6457,11 +6457,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 157,
+      "lines": 156,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "f95fc5be496e0f5b6e8de32da87bb265a5ef5211277bc1bfe6970ccc19834c7f",
+      "sha256": "35942e61b6e1de4b73b40b414ad4e98c05286482b5e6a7a45d98205364c965b8",
       "status": "used"
     },
     {
@@ -6799,6 +6799,7 @@
       "structure": true,
       "wodanKeyboard": true,
       "wodanPiholeTls": true,
+      "wodanPlasma": true,
       "wodanSecrets": true
     },
     "report": [],

@@ -73,6 +73,16 @@ in {
     assert donar.home-manager.users.david.programs.plasma.configFile.bluedevilglobalrc.Adapters."F4:B3:01:11:B5:B5_powered".value;
     assert lib.hasInfix "Hidden=true" (builtins.readFile donar.home-manager.users.david.xdg.configFile."autostart/org.kde.discover.notifier.desktop".source);
     assert lib.all localeAvailable (builtins.attrValues flake.nixosConfigurations); true;
+  wodanPlasma = let
+    wodan = flake.nixosConfigurations.wodan.config;
+    dm = wodan.services.displayManager;
+  in
+    assert dm.sddm.enable && dm.defaultSession == "plasma";
+    assert dm.autoLogin.enable && dm.sessionData.autologinSession == dm.defaultSession;
+    assert lib.all (name: lib.elem name dm.sessionData.sessionNames) ["plasma" "plasmax11"];
+    # A SessionDir override can hide a registered session from SDDM.
+    assert !(dm.sddm.settings ? Wayland.SessionDir || dm.sddm.settings ? X11.SessionDir);
+    assert wodan.services.xserver.enable && wodan.programs.xwayland.enable; true;
   wodanKeyboard = let
     wodan = flake.nixosConfigurations.wodan.config;
     home = wodan.home-manager.users.david;
