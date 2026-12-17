@@ -20,7 +20,7 @@ trap 'if (( $? != 0 )); then cp -p "${lock_backup}" flake.lock; fi; rm -f "${loc
 printf 'Updating flake input: %s\n' "${input}"
 # shellcheck source=scripts/github-auth.sh
 source scripts/github-auth.sh
-github_nix flake update --option http-connections 1 "${input}"
+github_nix flake update --no-warn-dirty "${input}"
 
 echo 'Verifying nix build...'
 nix build ".#${package}" --no-link

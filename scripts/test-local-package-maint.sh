@@ -242,8 +242,8 @@ for scenario in failure success discovery-failure; do
     fi
 done
 
-# Both flake-update recipes must authenticate before any Nix request.
-printf '{"nodes":{"root":{"inputs":{"nixpkgs":"nixpkgs"}}}}\n' >"${test_root}/flake.lock"
+# Exercise both top-level and nested updates with the GitHub credential pipe.
+printf '{"nodes":{"root":{"inputs":{"parent":"parent"}},"parent":{"inputs":{"child":"child"}},"child":{}}}\n' >"${test_root}/flake.lock"
 cat >"${test_root}/bin/nix" <<'EOF'
 #!/usr/bin/env bash
 [[ -z "${GITHUB_TOKEN+x}" && -z "${GH_TOKEN+x}" ]] || exit 20
@@ -265,7 +265,12 @@ for recipe in update update-nix; do
         bulk_log_dirs+=("${log_dir}")
     fi
 done
-[[ "$(cat "${test_root}/flake-updates.log")" == $'flake update --option http-connections 1\nflake update --option http-connections 1 nixpkgs\nflake update --option http-connections 1 home-manager' ]]
+diff -u - "${test_root}/flake-updates.log" <<'EOF'
+flake update --no-warn-dirty
+flake update --no-warn-dirty parent/child
+flake update --no-warn-dirty nixpkgs
+flake update --no-warn-dirty home-manager
+EOF
 
 if PATH="$test_root/bin:$PATH" GITHUB_TOKEN=$'fixture-github-token\nextra-setting = injection' \
     "$just_bin" --justfile "$repo_root/Justfile" --working-directory "$test_root" update-nix >"$test_root/error" 2>&1; then
