@@ -20,6 +20,14 @@ preserving errors and essential output.
 When choosing a CLI for code, data, Nix packages, logs, or verification, consult
 [cli-tools.md](cli-tools.md) for available tools and profile coverage.
 
+### Python
+
+Use `uv run` instead of invoking system `python` or `python3` directly, even for
+one-liners and heredocs. For standalone snippets, use
+`uv run --no-project --isolated --managed-python python` with `-c` or `-`. For
+project scripts and tests, use `uv run` in the project or its documented task
+runner. If `uv` is unavailable, ask before falling back to system Python.
+
 ### Tabular data in shell commands
 
 For one-off CSV or TSV filtering, field selection, aggregation, and format
