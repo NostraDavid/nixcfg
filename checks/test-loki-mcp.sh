@@ -12,6 +12,12 @@ wrappers=$(nix build --impure --file "$root/checks/loki-mcp.nix" clientWrappers 
 real_codex=$(nix build --impure --file "$root/checks/loki-mcp.nix" realCodex --no-link --print-out-paths)
 real_opencode="$(nix build --impure --file "$root/checks/loki-mcp.nix" realOpenCode --no-link --print-out-paths)/bin/opencode"
 native_launchers=$(nix build --impure --file "$root/checks/loki-mcp.nix" wodanLaunchers --no-link --print-out-paths)
+# Keep Sway's Unix socket path short and test the packaged commands in isolation.
+mkdir -m 700 "$tmp/runtime"
+env -i HOME="$tmp" XDG_DATA_HOME="$tmp" XDG_RUNTIME_DIR="$tmp/runtime" PATH=/nonexistent \
+    "$native_launchers/wayland-mcp" --portal call sandbox_start >"$tmp/sandbox.json"
+jq -e '.kind == "sandbox" and .compositor.headless' "$tmp/sandbox.json" >/dev/null
+
 # Exercise the actual launcher exports without starting the browser runtime.
 grep -q '^exec ' "$native_launchers/codex-mcp-node-repl"
 sed '/^exec /,$d' "$native_launchers/codex-mcp-node-repl" >"$tmp/node-repl-env"
@@ -44,6 +50,11 @@ assert hex_server["enabled"] is False
 assert hex_server["default_tools_approval_mode"] == "prompt"
 assert hex_server["command"] == "/bin/sh"
 assert hex_server["args"] == ["-c", 'exec "$HOME/.local/bin/mcp-hex" "$@"', "hex"]
+wayland = settings["mcp_servers"]["wayland"]
+assert wayland.get("enabled", True)
+assert wayland["default_tools_approval_mode"] == "prompt"
+assert wayland["tool_timeout_sec"] > 150  # Allow the portal consent dialog to time out.
+assert {"WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"} <= set(wayland["env_vars"])
 servers = json.loads((tmp / "servers.json").read_text())
 fixture_servers = json.loads((tmp / "fixture-servers.json").read_text())
 home = tmp / "user home"
@@ -103,7 +114,10 @@ for platform in ("linux", "macos"):
     assert result["args"][-2:] == ["mcp", "list"]
     assert result["path"].split(os.pathsep)[0] == str(home / ".local/bin")
     if platform == "macos":
-        assert result["args"][:2] == ["--config", "mcp_servers.node_repl.enabled=false"]
+        assert result["args"][:-2] == [
+            "--config", "mcp_servers.node_repl.enabled=false",
+            "--config", "mcp_servers.wayland.enabled=false",
+        ]
     else:
         assert result["args"] == ["mcp", "list"]
     for name, server in fixture_servers[platform].items():
@@ -131,6 +145,9 @@ for platform in ("linux", "macos"):
 # Native JSON clients use portable shell launchers without PATH lookup.
 bin_dir = home / ".local/bin"
 bin_dir.mkdir(parents=True)
+(bin_dir / "mcp-wayland").symlink_to(wrappers / "linux-mcp-wayland")
+subprocess.run([wayland["command"], *wayland["args"], "doctor"], env=env, check=True)
+assert json.loads(capture.read_text())["args"] == ["--portal", "doctor"]
 
 # Exercise the exact apply wrappers without talking to a real Hex instance.
 hex_dir = home / ".config/hex"

@@ -5370,13 +5370,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 279,
+      "lines": 286,
       "merge_into": null,
       "parents": [
         "features/mcp/default.nix"
       ],
       "path": "features/mcp/_home.nix",
-      "sha256": "052f50b8356e45bb39cfbfd77561db00c31e04afbf56f3db39a8bb49a37eb58b",
+      "sha256": "2ee9aef79511a8c15b8e1bc7c6c09a5e14e52de4884aaa050a2fd5e8f7fd47b5",
       "status": "used"
     },
     {
@@ -7325,6 +7325,11 @@
         },
         {
           "name": "mcp-playwright",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-wayland",
           "origin": "home:david",
           "version": ""
         },
@@ -9336,6 +9341,11 @@
         },
         {
           "name": "mcp-playwright",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-wayland",
           "origin": "home:david",
           "version": ""
         },
@@ -12251,6 +12261,11 @@
           "version": ""
         },
         {
+          "name": "mcp-wayland",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
           "name": "mcporter",
           "origin": "home:david",
           "version": "0.15.0"
@@ -14858,6 +14873,11 @@
           "version": ""
         },
         {
+          "name": "mcp-wayland",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
           "name": "mcporter",
           "origin": "home:david",
           "version": "0.15.0"
@@ -16685,6 +16705,11 @@
         },
         {
           "name": "mcp-playwright",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-wayland",
           "origin": "home:david",
           "version": ""
         },

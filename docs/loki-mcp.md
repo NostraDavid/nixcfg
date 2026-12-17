@@ -40,6 +40,28 @@ DBHub uses `~/.config/dbhub/local.toml` and a separate SQLite sandbox at
 `~/.local/share/dbhub/local.sqlite`. It does not connect to Wodan's database or
 other databases. The sandbox directory has mode 700.
 
+## Wayland desktop access in Codex
+
+On Linux, Home Manager installs `wayland-mcp` and the `mcp-wayland` launcher.
+The launcher passes `--portal`. The Codex CLI wrapper disables this server on
+macOS. After activation, restart Codex from the Wayland session and check the
+configuration and available capabilities without capturing the screen.
+
+```bash
+codex mcp get wayland
+~/.local/bin/mcp-wayland doctor
+```
+
+Codex asks for approval for each tool call. On KDE, the first capture or input
+request also opens a desktop portal dialog. Share only the intended screen or
+window. Screenshots sent to Codex can contain private information.
+
+For GUI tests, ask Codex to start a private desktop with `sandbox_start`, select
+the returned target with `target_select`, and launch the test app there. The
+package supplies headless Sway. This separates desktop input and display.
+Applications still have access to your files and network. Use `sandbox_stop`
+when done.
+
 ## Activation
 
 Apply each machine's existing NixOS, Home Manager or nix-darwin configuration.
