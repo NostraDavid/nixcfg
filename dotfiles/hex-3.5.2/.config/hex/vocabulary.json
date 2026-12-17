@@ -1,0 +1,22 @@
+[
+  {
+    "term": "NixOS",
+    "sounds_like": [
+      "nixos",
+      "niks os"
+    ]
+  },
+  {
+    "term": "Forgejo",
+    "sounds_like": [
+      "forgejo",
+      "forgeo"
+    ]
+  },
+  {
+    "term": "OpenTofu",
+    "sounds_like": [
+      "open tofu"
+    ]
+  }
+]

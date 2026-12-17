@@ -5364,13 +5364,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 225,
+      "lines": 279,
       "merge_into": null,
       "parents": [
         "features/mcp/default.nix"
       ],
       "path": "features/mcp/_home.nix",
-      "sha256": "54836e088be18f10254986a93454bf3e101539edd0ba96a7eeec1c595660a58e",
+      "sha256": "052f50b8356e45bb39cfbfd77561db00c31e04afbf56f3db39a8bb49a37eb58b",
       "status": "used"
     },
     {

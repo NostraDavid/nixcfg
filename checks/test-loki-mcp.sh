@@ -131,6 +131,57 @@ for platform in ("linux", "macos"):
 # Native JSON clients use portable shell launchers without PATH lookup.
 bin_dir = home / ".local/bin"
 bin_dir.mkdir(parents=True)
+
+# Exercise the exact apply wrappers without talking to a real Hex instance.
+hex_dir = home / ".config/hex"
+hex_dir.mkdir(parents=True)
+vocabulary = hex_dir / "vocabulary.json"
+vocabulary.symlink_to(root / "dotfiles/hex-3.5.2/.config/hex/vocabulary.json")
+local = hex_dir / "hex-settings.local.json"
+local.touch()
+fake_hex = bin_dir / "hex"
+fake_hex.write_text("""#!/bin/sh
+printf '%s\\n' "$@" >> "$MCP_CAPTURE"
+case "$1 $2" in
+    'vocabulary list') exit "${HEX_LIST_STATUS:-0}" ;;
+    'vocabulary add') exit "${HEX_ADD_STATUS:-0}" ;;
+esac
+""")
+fake_hex.chmod(0o755)
+settings_calls = ["settings", "apply", "./user home/.config/hex/hex-settings.json",
+                  "settings", "apply", "./user home/.config/hex/hex-settings.local.json"]
+probe = ["vocabulary", "list", "--json"]
+additions = []
+for entry in json.loads(vocabulary.read_text()):
+    aliases = ",".join(entry.get("sounds_like", []))
+    additions.extend(["vocabulary", "add", f"--sounds-like={aliases}", "--", entry["term"]])
+
+for platform in ("linux", "macos"):
+    apply = wrappers / (platform + "-hex-apply-settings")
+    for args, variables, expected_calls in (
+        ([], {}, settings_calls + probe + additions),
+        (["--vocabulary-only"], {}, probe + additions),
+        (["--install-model"], {"HEX_LIST_STATUS": "3"}, settings_calls + probe + ["model", "install"]),
+    ):
+        capture.write_text("")
+        subprocess.run([apply, *args], env=env | variables, cwd=tmp, check=True)
+        assert capture.read_text().splitlines() == expected_calls, platform
+
+vocabulary.unlink()
+vocabulary.write_text('[{"term":"--example name"}]')
+capture.write_text("")
+subprocess.run([apply, "--vocabulary-only"], env=env, cwd=tmp, check=True)
+assert capture.read_text().splitlines() == probe + [
+    "vocabulary", "add", "--sounds-like=", "--", "--example name"
+]
+for failure in ("HEX_LIST_STATUS", "HEX_ADD_STATUS"):
+    result = subprocess.run([apply, "--vocabulary-only"], cwd=tmp, env=env | {failure: "1"}, capture_output=True)
+    assert result.returncode != 0, failure
+vocabulary.write_text('[{"term":"Valid"},{"term":"Bad","sounds_like":"not an array"}]')
+capture.write_text("")
+result = subprocess.run([apply, "--vocabulary-only"], cwd=tmp, env=env, capture_output=True)
+assert result.returncode != 0 and capture.read_text().splitlines() == probe
+
 commands = {name: "mcp-" + name for name in servers}
 expected = dict.fromkeys(servers, [])
 for name in commands.values():

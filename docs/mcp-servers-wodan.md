@@ -65,6 +65,20 @@ Home Manager koppelt `~/.config/hex/hex-settings.json` en op Wodan ook
 wijzigingen opnieuw toe met `hex-apply-settings`; daarvoor is geen `just switch`
 nodig. Hex bewaart zijn eigen, beschrijfbare instellingen apart.
 
+Het gedeelde [woordenboek](../dotfiles/hex-3.5.2/.config/hex/vocabulary.json) is
+gekoppeld aan `~/.config/hex/vocabulary.json`. Geef per woord de gewenste
+spelling op in `term`. Zet verkeerd herkende vormen in de optionele lijst
+`sounds_like`, bijvoorbeeld `open tofu` voor `OpenTofu`. Gebruik geen komma
+binnen een variant. Zet privéwoorden alleen in Hex zelf.
+
+Na de eerste activatie volstaat `hex-apply-settings --vocabulary-only` voor
+wijzigingen aan het woordenboek. Als Hex niet draait, voegt een gebruikersdienst
+de woorden bij de volgende start van Hex toe. De dienst start Hex niet zelf.
+Controleer het resultaat via **Settings → General → Vocabulary** of
+`hex vocabulary list`. Hex negeert verschillen in hoofdletters bij het
+samenvoegen. Lokale woorden en varianten blijven behouden. Verwijder je een
+woord uit het bestand, dan blijft het lokaal staan tot je het ook in Hex wist.
+
 Op Wodan gebruik je `Ctrl+Win+Spatie` voor Hex en `Ctrl+Alt+Spatie` voor de
 volgende toetsenbordindeling. Na een wijziging aan de XKB-configuratie kan een
 bestaande X11-sessie de oude binding vasthouden, ook na `just switch`.

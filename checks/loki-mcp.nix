@@ -49,9 +49,14 @@ in {
     launchers = profile: darwin: let
       module = import ../features/mcp/_home.nix {
         config = lib.recursiveUpdate profile {
-          nixcfg.mcp.servers = lib.mapAttrs (name: server:
-            lib.optionalAttrs (server ? command) {command = lib.getExe (stub name);})
-          profile.nixcfg.mcp.servers;
+          # Keep settings commands inside the test's disposable working directory.
+          home.homeDirectory = "./user home";
+          xdg.configHome = "./user home/.config";
+          xdg.dataHome = "./user home/.local/share";
+          nixcfg.mcp.servers =
+            lib.mapAttrs (name: server:
+              lib.optionalAttrs (server ? command) {command = lib.getExe (stub name);})
+            profile.nixcfg.mcp.servers;
         };
         inherit lib;
         inherit (flake) inputs;
@@ -82,7 +87,7 @@ in {
               then linux
               else macos
             ).".local/bin/${name}".source;
-        }) (["codex"] ++ map (name: "mcp-${name}") names)) ["linux" "macos"]
+        }) (["codex" "hex-apply-settings"] ++ map (name: "mcp-${name}") names)) ["linux" "macos"]
     );
   python = pkgs.python3;
   servers = lib.getAttrs names home.nixcfg.mcp.servers;
@@ -142,22 +147,44 @@ in {
         transcription_device = "cpu";
       };
       assert hexSettingsLink wodan "hex-settings.local.json" "wodan/";
-      assert lib.all (profile: hexSettingsLink profile "hex-settings.json" "" && profile.home.activation ? hexDotfiles) allProfiles; true;
-    hexModelJob = assert lib.all (profile:
-      profile.programs.hex.enable
-      && !profile.programs.hex.autostart
-      && profile.programs.hex.installModel
-      && !(profile.home.activation ? hexSettings)
-      && profile.systemd.user.services.hex-model.Service.ExecStartPre == toString profile.home.file.".local/bin/hex-apply-settings".source
-      && profile.systemd.user.services.hex-model.Install.WantedBy == ["default.target"])
-    linuxProfiles;
-    assert lib.all (profile: let
-      job = profile.launchd.agents.hex-model;
-    in
-      job.enable
-      && job.config.RunAtLoad
-      && job.config.ProgramArguments == [(toString profile.home.file.".local/bin/hex-apply-settings".source) "--install-model"])
-    [home work]; true;
+      assert lib.all (profile:
+        hexSettingsLink profile "hex-settings.json" ""
+        && hexSettingsLink profile "vocabulary.json" ""
+        && profile.home.activation ? hexDotfiles)
+      allProfiles; true;
+    hexVocabulary =
+      assert lib.all (profile: let
+        watch = profile.systemd.user.paths.hex-vocabulary;
+        apply = profile.home.file.".local/bin/hex-apply-settings".source;
+      in
+        watch.Path.PathChanged
+        == "${profile.xdg.dataHome}/hex/local-api.json"
+        && watch.Install.WantedBy == ["default.target"]
+        && profile.systemd.user.services.hex-vocabulary.Service.ExecStart == ["${apply} --vocabulary-only"])
+      linuxProfiles;
+      assert lib.all (profile: let
+        job = profile.launchd.agents.hex-vocabulary;
+      in
+        job.enable
+        && job.config.WatchPaths == ["${profile.home.homeDirectory}/Library/Application Support/hex/local-api.json"]
+        && job.config.ProgramArguments == [(toString profile.home.file.".local/bin/hex-apply-settings".source) "--vocabulary-only"])
+      [home work]; true;
+    hexModelJob =
+      assert lib.all (profile:
+        profile.programs.hex.enable
+        && !profile.programs.hex.autostart
+        && profile.programs.hex.installModel
+        && !(profile.home.activation ? hexSettings)
+        && profile.systemd.user.services.hex-model.Service.ExecStartPre == toString profile.home.file.".local/bin/hex-apply-settings".source
+        && profile.systemd.user.services.hex-model.Install.WantedBy == ["default.target"])
+      linuxProfiles;
+      assert lib.all (profile: let
+        job = profile.launchd.agents.hex-model;
+      in
+        job.enable
+        && job.config.RunAtLoad
+        && job.config.ProgramArguments == [(toString profile.home.file.".local/bin/hex-apply-settings".source) "--install-model"])
+      [home work]; true;
     hexAcrossProfiles = assert lib.all (profile: let
       full = profile.home.file.".config/opencode/opencode.jsonc".enable or false;
       minimal = profile.home.file.".config/opencode/opencode.json".enable or false;
