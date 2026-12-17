@@ -11,26 +11,26 @@
   assets = {
     x86_64-linux = {
       target = "linux-x64-baseline";
-      hash = "sha512-JxxfupVb7E9XwWRkvL8XMy918o0NuBDyoZnEgaBbpjrNiOG6rx4+QNyyNb+iQbFRwuNIGNLCDVzrT6sVQ68Cvg==";
+      hash = "sha512-rL2Rgxc6TAYVs6ls+fQXhxvSXxeodYg57Pw7x84j9Nt1epaoA6rrwXqzSNJe4igofrJlEd7+kPY3waTwjfDy9Q==";
     };
     aarch64-linux = {
       target = "linux-arm64";
-      hash = "sha512-2CZ0V0Fd5be4B1K+eh9B8UISg+LxifXlwsiOMGCCgZswYeqVrPLu7XbXA0+WYk/sAAC6sydUer8YJxoEJJwMpA==";
+      hash = "sha512-CIiXhj682HG0V97CNPtYCZclNOrl2xcx0xoNQLq/OmLwXvRQvlpys2O/ZsxJy1Xt3TLYrocTDuuHZWQXS70hQg==";
     };
     aarch64-darwin = {
       target = "darwin-arm64";
-      hash = "sha512-MrYv7MmRl4WB5o2Vo/B4JrfRMR1pvb7ModuSb0uWBngZ8nS0ZxNKMsrTgKv/mcZEtIwAOXzNq6amQILneAsxVQ==";
+      hash = "sha512-U9hnDXtOTCYrWQU9MB+YkgLIuu5nj2WXSN9wNPEG1R5h9OOGfU0UWnkT1PRFsJ90dfg3PXzPfAgBA7wkZshAkQ==";
     };
     x86_64-darwin = {
       target = "darwin-x64-baseline";
-      hash = "sha512-lgAkKIW4Mxo9zoLNflwA443XHI7E9/lGQ6DQa4fbPg0NwG+fwtK//3Ydl5V0bgCB/zf593Fq9r54jZDKbsn30A==";
+      hash = "sha512-mOQxdwDzhSFNMsZRlbPOphu5i9eq8paXYR/b83huKKn+vISi3DR18wm91w8muzPqNMWTco55IzWruZDOgQa4KQ==";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system} or (throw "Unsupported OpenCode v2 platform: ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "opencode-v2";
-    version = "2.5.1";
+    version = "2.6.0";
     src = fetchurl {
       url = "https://registry.npmjs.org/@opencode/cli-${asset.target}/-/cli-${asset.target}-${finalAttrs.version}.tgz";
       inherit (asset) hash;

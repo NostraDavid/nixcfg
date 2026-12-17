@@ -1,20 +1,25 @@
 {
+  _7zz,
   appimageTools,
   fetchurl,
   lib,
+  python3,
+  stdenv,
   stdenvNoCC,
   undmg,
 }: let
   pname = "opencode-desktop";
-  version = "2.5.1";
+  version = "2.6.0";
+  # 2.6 replaced Electron with Rune. Explicit older pins still use Electron.
+  rune = lib.versionAtLeast version "2.6.0";
   assets = {
     x86_64-linux = {
       file = "opencode-desktop-linux-x86_64.AppImage";
-      hash = "sha256-0ZTNazbMRf2BZ+AAr45EYqOnzjeT47M/2A8VSdwwL8Q=";
+      hash = "sha256-sYj/X5fkUtOJu7nt/V1+RCC1SoMaUMwEoFaiDRJLLi0=";
     };
     aarch64-darwin = {
       file = "opencode-desktop-mac-arm64.dmg";
-      hash = "sha256-oMW3mBobAm2Ci6CWfhavYt94MRxMsc4gzVIG7olyY2w=";
+      hash = "sha256-TLoc6EZB4RnT7BbEThVBLK8KhtZTDKEok6vF6vbfaPk=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
@@ -23,20 +28,41 @@
     url = "https://opencode.ai/files/bin/${version}/${asset.file}";
     inherit (asset) hash;
   };
+  resources =
+    if rune
+    then "usr/share/opencode"
+    else "resources";
+  desktopCommand =
+    if rune
+    then "opencode"
+    else "AppRun --no-sandbox";
   contents = appimageTools.extractType2 {
     inherit pname version src;
-    postExtract = ''
-      test -s "$out/resources/app.asar"
-      test -x "$out/resources/opencode-cli"
-      grep -Fx '${version}' "$out/resources/opencode-cli.version"
+    postExtract =
+      ''
+        test -x "$out/${resources}/opencode-cli"
+        grep -Fx '${version}' "$out/${resources}/opencode-cli.version"
+      ''
+      + (
+        if rune
+        then ''
+          test -x "$out/AppRun"
+          test "$out/AppRun" -ef "$out/usr/bin/opencode"
+          ${lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
+            # The AppImage uses the FHS loader, which is not in the build sandbox.
+            export HOME="$TMPDIR" OPENCODE_DISABLE_AUTOUPDATE=true
+            ${stdenv.cc.bintools.dynamicLinker} "$out/AppRun" --version | grep -Fx 'opencode-rune ${version} (stable)'
+          ''}
+        ''
+        else ''
+          test -s "$out/resources/app.asar"
+          rm "$out/resources/app-update.yml"
 
-      # The desktop updater is enabled by the presence of this file.
-      rm "$out/resources/app-update.yml"
-
-      # Keep the Chromium sandbox even if the AppImage's namespace probe fails.
-      substituteInPlace "$out/AppRun" \
-        --replace-fail 'NO_SANDBOX=(--no-sandbox)' 'NO_SANDBOX=()'
-    '';
+          # Keep the Chromium sandbox even if the AppImage's namespace probe fails.
+          substituteInPlace "$out/AppRun" \
+            --replace-fail 'NO_SANDBOX=(--no-sandbox)' 'NO_SANDBOX=()'
+        ''
+      );
   };
   meta = {
     description = "OpenCode v2 desktop client";
@@ -50,7 +76,12 @@ in
   then
     stdenvNoCC.mkDerivation {
       inherit pname version src meta;
-      nativeBuildInputs = [undmg];
+      # The Rune DMG contains APFS; undmg only supports HFS.
+      nativeBuildInputs =
+        if rune
+        then [_7zz python3]
+        else [undmg];
+      unpackCmd = lib.optionalString rune ''7zz x -bd "$curSrc" OpenCode.app'';
       sourceRoot = ".";
       dontBuild = true;
       # The updater configuration and executables are sealed by the app's signature.
@@ -59,7 +90,16 @@ in
         runHook preInstall
         test -x OpenCode.app/Contents/MacOS/OpenCode
         test -s OpenCode.app/Contents/_CodeSignature/CodeResources
-        test -s OpenCode.app/Contents/Resources/app.asar
+        ${
+          if rune
+          then ''
+            python3 -c 'import plistlib, sys; print(plistlib.load(sys.stdin.buffer)["CFBundleShortVersionString"])' \
+              < OpenCode.app/Contents/Info.plist | grep -Fx '${version}'
+          ''
+          else ''
+            test -s OpenCode.app/Contents/Resources/app.asar
+          ''
+        }
         test -x OpenCode.app/Contents/Resources/opencode-cli
         grep -Fx '${version}' OpenCode.app/Contents/Resources/opencode-cli.version
         mkdir -p "$out/Applications"
@@ -87,10 +127,11 @@ in
         fi
       '';
       extraInstallCommands = ''
-        install -Dm644 ${contents}/ai.opencode.desktop.desktop \
-          "$out/share/applications/ai.opencode.desktop.desktop"
-        substituteInPlace "$out/share/applications/ai.opencode.desktop.desktop" \
-          --replace-fail 'Exec=AppRun --no-sandbox' 'Exec=opencode-desktop'
+        entry="$out/share/applications/ai.opencode.desktop.desktop"
+        install -Dm644 ${contents}/ai.opencode.desktop.desktop "$entry"
+        # Route opencode:// links to the desktop wrapper, not the terminal CLI.
+        substituteInPlace "$entry" --replace-fail 'Exec=${desktopCommand} ' 'Exec=opencode-desktop '
+        grep -Ex 'Exec=opencode-desktop %[uU]' "$entry"
         cp -r ${contents}/usr/share/icons "$out/share/icons"
       '';
     }
