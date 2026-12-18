@@ -26,6 +26,7 @@
       kde-workstation
       laptop
       wireguard-gui
+      wispr-flow
     ];
     nixos = {
       inputs,

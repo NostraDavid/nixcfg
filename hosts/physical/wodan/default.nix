@@ -30,6 +30,7 @@
           openbao-backup
           pihole-tls
           wireguard-gui
+          wispr-flow
           wodan
         ];
         nixos = {
