@@ -6,6 +6,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from repo_timestamps import allow_tracked_dprint_link
 from structlog.stdlib import get_logger
 
 logger = get_logger()
@@ -113,6 +114,7 @@ class Trunk:
     branch: str | None
     origin_branch: str | None
     checkouts: dict[str, Path]
+    remote: str = "origin"
 
 
 def _branch_paths(bare: Path) -> dict[str, Path]:
@@ -129,7 +131,9 @@ def _branch_paths(bare: Path) -> dict[str, Path]:
     return checkouts
 
 
-def read_trunk(root: Path, remote_heads: set[str] | None = None) -> Trunk | None:
+def read_trunk(
+    root: Path, remote_heads: set[str] | None = None, *, remote: str = "origin"
+) -> Trunk | None:
     """Find the checkout by its registered path, including a detached HEAD."""
     path = (root / "trunk").resolve()
     if not (path / ".git").is_file():
@@ -141,25 +145,25 @@ def read_trunk(root: Path, remote_heads: set[str] | None = None) -> Trunk | None
     )
     origin = current
     if current and current not in {"main", "master"}:
-        remote = _run_git(
+        configured = _run_git(
             path, ["config", "--get", f"branch.{current}.remote"], capture=True
         )
-        if remote.stdout.strip() == "origin":
+        if configured.stdout.strip() == remote:
             merge = _run_git(
                 path, ["config", "--get", f"branch.{current}.merge"], capture=True
             )
             origin = merge.stdout.strip().removeprefix("refs/heads/") or current
         # branch.autoSetupMerge=always can point a new topic at the local master.
-        elif remote.returncode == 0 and remote.stdout.strip() != ".":
+        elif configured.returncode == 0 and configured.stdout.strip() != ".":
             origin = None
     if remote_heads is not None and origin not in remote_heads:
         origin = None
-    return Trunk(path, current, origin, checkouts)
+    return Trunk(path, current, origin, checkouts, remote)
 
 
 def _advance_branch(trunk: Trunk, branch: str, *, dry_run: bool) -> bool:
     """Fast-forward an idle branch without moving HEAD or touching the index."""
-    upstream = f"refs/remotes/origin/{branch}"
+    upstream = f"refs/remotes/{trunk.remote}/{branch}"
     local = f"refs/heads/{branch}"
     if dry_run:
         logger.info("branch_update", branch=branch, upstream=upstream, dry_run=True)
@@ -212,7 +216,7 @@ def sync_switched_trunk(
             ok = update_checkout(
                 other,
                 dry_run=dry_run,
-                upstream=f"refs/remotes/origin/{primary}",
+                upstream=f"refs/remotes/{trunk.remote}/{primary}",
                 expected_branch=primary,
             )
         else:
@@ -220,7 +224,7 @@ def sync_switched_trunk(
 
     if not trunk.origin_branch:
         return handled, paths, ok
-    ref = f"refs/remotes/origin/{trunk.origin_branch}"
+    ref = f"refs/remotes/{trunk.remote}/{trunk.origin_branch}"
     if _run_git(trunk.path, ["show-ref", "--verify", "--quiet", ref]).returncode == 0:
         ok = (
             update_checkout(
@@ -229,6 +233,24 @@ def sync_switched_trunk(
             and ok
         )
     return handled, paths, ok
+
+
+def _can_fast_forward(repo_path: Path, upstream: str) -> bool:
+    """Check before stashing changes so divergent worktrees stay untouched."""
+    advance = _run_git(
+        repo_path, ["merge-base", "--is-ancestor", "HEAD", upstream], capture=True
+    )
+    if advance.returncode == 0:
+        return True
+    logger.warning(
+        "checkout_update_failed",
+        worktree=str(repo_path),
+        upstream=upstream,
+        reason="branches diverged, cannot fast-forward"
+        if advance.returncode == 1
+        else advance.stdout.strip(),
+    )
+    return False
 
 
 def update_checkout(  # noqa: C901, PLR0911, PLR0912 - keep the existing safety and error-handling flow intact
@@ -306,6 +328,9 @@ def update_checkout(  # noqa: C901, PLR0911, PLR0912 - keep the existing safety 
     ):
         return True
 
+    if not _can_fast_forward(repo_path, upstream):
+        return False
+
     stash = None
     if status.stdout.strip():
         previous = _run_git(
@@ -344,11 +369,18 @@ def update_checkout(  # noqa: C901, PLR0911, PLR0912 - keep the existing safety 
 
     restored = True
     try:
-        merged = _run_git(
-            repo_path,
-            ["merge", "--ff-only", "--no-autostash", "--no-overwrite-ignore", upstream],
-            capture=True,
-        )
+        with allow_tracked_dprint_link(repo_path, upstream):
+            merged = _run_git(
+                repo_path,
+                [
+                    "merge",
+                    "--ff-only",
+                    "--no-autostash",
+                    "--no-overwrite-ignore",
+                    upstream,
+                ],
+                capture=True,
+            )
         if merged.returncode != 0:
             logger.warning(
                 "checkout_update_failed", worktree=str(repo_path), output=merged.stdout

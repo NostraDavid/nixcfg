@@ -13,6 +13,7 @@ import concurrent.futures
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,6 @@ from repo_timestamps import (
     refresh_repository_tree,
 )
 
-ALL_BRANCH_REFSPEC = "+refs/heads/*:refs/remotes/origin/*"
 ALL_TAG_REFSPEC = "+refs/tags/*:refs/tags/*"
 DEFAULT_BRANCHES = ("master",)
 DEFAULT_INITIAL_BRANCH = "master"
@@ -298,8 +298,8 @@ def cleanup_partial(repo_path: Path, trace: RepoTrace | None = None) -> None:
             trace.add_warning(message)
 
 
-def branch_fetch_refspec(branch: str) -> str:
-    return f"+refs/heads/{branch}:refs/remotes/origin/{branch}"
+def branch_fetch_refspec(branch: str, remote: str) -> str:
+    return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
 
 
 def tag_fetch_refspec(tag: str) -> str:
@@ -437,20 +437,49 @@ def resolve_selected_tags(repo_url: str, tags: list[str], all_tags: bool) -> lis
 
 def ensure_fetch_refspecs(
     bare_dir: Path,
+    remote: str,
     branch_refspecs: list[str],
-    include_all_tags: bool,
     tag_refspecs: list[str],
 ) -> None:
-    run_git(["config", "--unset-all", "remote.origin.fetch"], bare_dir)
+    key = f"remote.{remote}.fetch"
+    # Keep an existing provider remote's mappings, including wildcard branches.
+    if (
+        remote != "origin"
+        and run_git(["config", "--get-all", key], bare_dir, capture=True).returncode
+        == 0
+    ):
+        return
+    run_git(["config", "--unset-all", key], bare_dir)
+    for refspec in (*branch_refspecs, *tag_refspecs):
+        run_git(["config", "--add", key, refspec], bare_dir)
 
-    for refspec in branch_refspecs:
-        run_git(["config", "--add", "remote.origin.fetch", refspec], bare_dir)
 
-    if include_all_tags:
-        run_git(["config", "--add", "remote.origin.fetch", ALL_TAG_REFSPEC], bare_dir)
+def clear_stale_origin_fetch(bare_dir: Path, trace: RepoTrace) -> None:
+    """Only undo the fetch-only origin left by a previous default sync."""
+    config = run_git(
+        ["config", "--local", "--get-regexp", r"^remote\.origin\."],
+        bare_dir,
+        capture=True,
+    )
+    entries = config.stdout.splitlines()
+    if (
+        len(entries) != 2
+        or not re.fullmatch(
+            r"remote\.origin\.fetch \+refs/heads/(\S+):refs/remotes/origin/\1",
+            entries[0],
+        )
+        or entries[1] != f"remote.origin.fetch {ALL_TAG_REFSPEC}"
+    ):
+        return
+    removed = run_git(
+        ["config", "--local", "--unset-all", "remote.origin.fetch"],
+        bare_dir,
+        capture=True,
+    )
+    if removed.returncode:
+        trace.add_warning(f"could not clean up origin: {removed.stderr.strip()}")
     else:
-        for refspec in tag_refspecs:
-            run_git(["config", "--add", "remote.origin.fetch", refspec], bare_dir)
+        trace.add_action("removed stale origin fetch settings")
 
 
 def list_worktree_paths(bare_dir: Path) -> set[Path]:
@@ -471,29 +500,21 @@ def local_branch_exists(bare_dir: Path, branch: str) -> bool:
     return proc.returncode == 0
 
 
-def remote_branch_exists(bare_dir: Path, branch: str) -> bool:
-    proc = run_git_with_git_dir(
-        ["show-ref", "--verify", "--quiet", f"refs/remotes/origin/{branch}"],
-        bare_dir,
-    )
-    return proc.returncode == 0
-
-
-def ensure_local_branch_from_origin(
-    bare_dir: Path, branch: str, trace: RepoTrace
+def ensure_local_branch(
+    bare_dir: Path, remote: str, branch: str, trace: RepoTrace
 ) -> tuple[bool, str]:
     if local_branch_exists(bare_dir, branch):
         return True, "branch exists"
 
-    if not remote_branch_exists(bare_dir, branch):
-        return False, f"origin/{branch} does not exist"
+    upstream = f"refs/remotes/{remote}/{branch}"
+    exists = run_git_with_git_dir(
+        ["show-ref", "--verify", "--quiet", upstream], bare_dir
+    )
+    if exists.returncode:
+        return False, f"{remote}/{branch} does not exist"
 
     create_proc = run_git_with_git_dir(
-        [
-            "update-ref",
-            f"refs/heads/{branch}",
-            f"refs/remotes/origin/{branch}",
-        ],
+        ["update-ref", f"refs/heads/{branch}", upstream],
         bare_dir,
         capture=True,
     )
@@ -503,7 +524,7 @@ def ensure_local_branch_from_origin(
         ).strip()
         return False, reason
 
-    trace.add_action(f"local branch created from origin: {branch}")
+    trace.add_action(f"local branch created from {remote}: {branch}")
     return True, "branch created"
 
 
@@ -515,7 +536,7 @@ def bare_head_target(bare_dir: Path) -> str | None:
 
 
 def ensure_bare_head(
-    bare_dir: Path, preferred_branch: str | None, trace: RepoTrace
+    bare_dir: Path, remote: str, preferred_branch: str | None, trace: RepoTrace
 ) -> tuple[bool, str]:
     current_head = bare_head_target(bare_dir)
     if current_head:
@@ -531,7 +552,7 @@ def ensure_bare_head(
             candidates.append(fallback)
 
     for branch in candidates:
-        ok, reason = ensure_local_branch_from_origin(bare_dir, branch, trace)
+        ok, reason = ensure_local_branch(bare_dir, remote, branch, trace)
         if not ok:
             continue
         set_head_proc = run_git_with_git_dir(
@@ -549,7 +570,7 @@ def ensure_bare_head(
         trace.add_action(f"bare HEAD repaired: {branch}")
         return True, "head repaired"
 
-    return False, "unable to repair bare HEAD from fetched origin branches"
+    return False, f"unable to repair bare HEAD from fetched {remote} branches"
 
 
 def worktree_is_dirty(repo_path: Path) -> bool:
@@ -561,11 +582,13 @@ def worktree_is_dirty(repo_path: Path) -> bool:
 
 def ensure_branch_worktrees(
     bare_dir: Path,
-    repo_root: Path,
     branches: list[str],
     trace: RepoTrace,
-    trunk: Trunk | None = None,
+    trunk: Trunk | None,
+    *,
+    remote: str,
 ) -> tuple[bool, str, set[Path]]:
+    repo_root = bare_dir.parent
     handled, expected, updates_ok = sync_switched_trunk(trunk, branches)
 
     for branch in (name for name in branches if name not in handled):
@@ -587,7 +610,7 @@ def ensure_branch_worktrees(
             )
 
         if not target.exists():
-            ok, reason = ensure_local_branch_from_origin(bare_dir, branch, trace)
+            ok, reason = ensure_local_branch(bare_dir, remote, branch, trace)
             if not ok:
                 return False, f"branch setup {branch}: {reason}", expected
 
@@ -601,11 +624,19 @@ def ensure_branch_worktrees(
                 return False, f"branch worktree add {branch}: {reason}", expected
             trace.add_action(f"branch worktree added: {branch}")
 
+        if not update_checkout(
+            target, upstream=f"refs/remotes/{remote}/{branch}", expected_branch=branch
+        ):
+            updates_ok = False
+            trace.add_warning(
+                f"branch update failed: {branch}: {target}; see checkout warnings for recovery"
+            )
+            continue
         if ensure_dprint_config_link(target):
             trace.add_action(f"dprint config linked: {branch}")
 
         set_upstream = run_git(
-            ["branch", "--set-upstream-to", f"origin/{branch}", branch],
+            ["branch", "--set-upstream-to", f"{remote}/{branch}", branch],
             repo_path=target,
             capture=True,
         )
@@ -614,20 +645,12 @@ def ensure_branch_worktrees(
                 f"branch upstream set failed: {branch}: {(set_upstream.stderr or set_upstream.stdout).strip()}"
             )
 
-        if not update_checkout(
-            target, upstream=f"origin/{branch}", expected_branch=branch
-        ):
-            updates_ok = False
-            trace.add_warning(
-                f"branch update failed: {branch}: {target}; see checkout warnings for recovery"
-            )
-            continue
         trace.add_action(f"branch worktree updated: {branch}")
 
     reason = (
         "branch worktrees synced"
         if updates_ok
-        else "branch checkout update failed; see warnings for worktree and saved stash"
+        else "branch checkout update failed; see checkout warnings"
     )
     return updates_ok, reason, expected
 
@@ -704,6 +727,48 @@ def urls_equivalent(a: str, b: str) -> bool:
     )
 
 
+def select_remote(bare_dir: Path, repo_url: str, *, dry_run: bool) -> tuple[str, bool]:
+    """Return the matching remote and whether it is a fetch-only second provider."""
+    origin = run_git(["remote", "get-url", "origin"], bare_dir, capture=True)
+    origin_url = origin.stdout.strip()
+    # Git reports the literal name for an origin with fetch rules but no URL.
+    if (
+        origin_url == "origin"
+        and run_git(
+            ["config", "--get", "remote.origin.url"], bare_dir, capture=True
+        ).returncode
+        == 1
+    ):
+        origin_url = ""
+    if origin_url and urls_equivalent(origin_url, repo_url):
+        return "origin", False
+
+    host = url_host(repo_url)
+    providers = {"github.com": "github", "forgejo.powerlan.empire": "forgejo"}
+    if origin_url and (
+        {url_host(origin_url), host} != providers.keys()
+        or repo_path_part(origin_url).casefold() != repo_path_part(repo_url).casefold()
+    ):
+        raise ValueError(f"origin url mismatch ({origin_url} != {repo_url})")
+
+    remote = providers.get(host)
+    if not remote:
+        raise ValueError("no origin URL configured")
+    existing = run_git(["remote", "get-url", remote], bare_dir, capture=True)
+    if existing.returncode == 0:
+        if not urls_equivalent(existing.stdout.strip(), repo_url):
+            raise ValueError(
+                f"{remote} url mismatch ({existing.stdout.strip()} != {repo_url})"
+            )
+    elif not origin_url:
+        raise ValueError(f"no origin URL or matching {remote} remote configured")
+    elif not dry_run:
+        added = run_git(["remote", "add", remote, repo_url], bare_dir, capture=True)
+        if added.returncode:
+            raise ValueError(added.stderr.strip())
+    return remote, bool(origin_url)
+
+
 def existing_repo_path(target_dir: Path, name: str) -> Path:
     path = target_dir
     for part in name.split("/"):
@@ -744,16 +809,28 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         )
         repo_root = existing_repo_path(target_dir, org_and_repo)
         bare_dir = repo_root / BARE_REPO_DIR
-        if dry_run:
-            ok, reason = prepare_bare_layout(repo_root, dry_run=True)
+        ok, reason = prepare_bare_layout(repo_root, dry_run=dry_run)
+        if not ok:
+            return fail_repo_trace(trace_ctx, reason)
+        if not dry_run:
+            ok, reason = maybe_migrate_legacy_bare_repo(repo_root, trace_ctx)
             if not ok:
                 return fail_repo_trace(trace_ctx, reason)
-            if not bare_dir.exists() and (repo_root / "worktree.git").exists():
-                bare_dir = repo_root / "worktree.git"
-            if bare_dir.exists() and not is_managed_repo(bare_dir):
+        elif not bare_dir.exists() and (repo_root / "worktree.git").exists():
+            bare_dir = repo_root / "worktree.git"
+
+        remote, fetch_only = "origin", False
+        if bare_dir.exists():
+            if not is_managed_repo(bare_dir):
                 return fail_repo_trace(
                     trace_ctx, f"{bare_dir} exists but is not a bare git repo"
                 )
+            try:
+                remote, fetch_only = select_remote(bare_dir, repo_url, dry_run=dry_run)
+            except ValueError as exc:
+                return fail_repo_trace(trace_ctx, str(exc))
+
+        if dry_run:
             remote_heads = list_remote_heads(repo_url)
             if remote_heads is None:
                 return fail_repo_trace(trace_ctx, "unable to list remote branches")
@@ -764,64 +841,21 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             trace_ctx.branches_selected = selected_branches
             trace_ctx.tags_selected = selected_tags
             action = "update" if bare_dir.exists() else "clone"
-            trace_ctx.add_action(f"would {action} {bare_dir}")
+            trace_ctx.add_action(f"would {action} {bare_dir} via {remote}")
             return succeed_repo_trace(trace_ctx, f"dry-run: would {action}")
 
-        ok, reason = prepare_bare_layout(repo_root)
-        if not ok:
-            return fail_repo_trace(trace_ctx, reason)
-        ok, reason = maybe_migrate_legacy_bare_repo(repo_root, trace_ctx)
-        if not ok:
-            return fail_repo_trace(trace_ctx, reason)
-
-        if bare_dir.exists():
-            if not is_managed_repo(bare_dir):
-                reason = f"{bare_dir} exists but is not a bare git repo"
-                return fail_repo_trace(trace_ctx, reason)
-
-            origin_proc = run_git(
-                ["remote", "get-url", "origin"], bare_dir, capture=True
+        if fetch_only:
+            fetched = run_git(
+                ["fetch", remote], bare_dir, capture=True, timeout=fetch_timeout
             )
-            origin_url = (
-                origin_proc.stdout.strip() if origin_proc.returncode == 0 else ""
+            if fetched.returncode != 0:
+                return fail_repo_trace(
+                    trace_ctx, (fetched.stderr or fetched.stdout).strip()
+                )
+            return succeed_repo_trace(
+                trace_ctx, f"{remote} fetched; worktrees follow origin"
             )
-            if origin_url and not urls_equivalent(origin_url, repo_url):
-                hosts = {url_host(origin_url), url_host(repo_url)}
-                if (
-                    hosts != {"github.com", "forgejo.powerlan.empire"}
-                    or repo_path_part(origin_url).casefold() != org_and_repo.casefold()
-                ):
-                    return fail_repo_trace(
-                        trace_ctx, f"origin url mismatch ({origin_url} != {repo_url})"
-                    )
-                remote = "github" if url_host(repo_url) == "github.com" else "forgejo"
-                existing = run_git(
-                    ["remote", "get-url", remote], bare_dir, capture=True
-                )
-                if existing.returncode == 0 and not urls_equivalent(
-                    existing.stdout.strip(), repo_url
-                ):
-                    return fail_repo_trace(
-                        trace_ctx,
-                        f"{remote} url mismatch ({existing.stdout.strip()} != {repo_url})",
-                    )
-                if existing.returncode != 0:
-                    added = run_git(
-                        ["remote", "add", remote, repo_url], bare_dir, capture=True
-                    )
-                    if added.returncode != 0:
-                        return fail_repo_trace(trace_ctx, added.stderr.strip())
-                fetched = run_git(
-                    ["fetch", remote], bare_dir, capture=True, timeout=fetch_timeout
-                )
-                if fetched.returncode != 0:
-                    return fail_repo_trace(
-                        trace_ctx, (fetched.stderr or fetched.stdout).strip()
-                    )
-                return succeed_repo_trace(
-                    trace_ctx, f"{remote} fetched; worktrees follow origin"
-                )
-        else:
+        if not bare_dir.exists():
             bare_dir.parent.mkdir(parents=True, exist_ok=True)
             clone_proc = run_git(
                 ["clone", "--bare", repo_url, str(bare_dir)], capture=True
@@ -857,30 +891,38 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         trace_ctx.branches_selected = selected_branches
         trace_ctx.tags_selected = selected_tags
 
-        trunk = read_trunk(repo_root, remote_heads) if sync_worktrees else None
-        branch_refspecs = [branch_fetch_refspec(branch) for branch in selected_branches]
+        trunk = (
+            read_trunk(repo_root, remote_heads, remote=remote)
+            if sync_worktrees
+            else None
+        )
+        fetched_branches = selected_branches.copy()
         if requested_branches is None:
-            branch_refspecs = [ALL_BRANCH_REFSPEC]
+            fetched_branches = ["*"]
         elif (
             trunk
             and trunk.origin_branch
-            and trunk.origin_branch not in selected_branches
+            and trunk.origin_branch not in fetched_branches
         ):
-            branch_refspecs.append(branch_fetch_refspec(trunk.origin_branch))
-
-        tag_refspecs = [tag_fetch_refspec(tag) for tag in selected_tags]
-        ensure_fetch_refspecs(
-            bare_dir,
-            branch_refspecs,
-            include_all_tags=all_tags,
-            tag_refspecs=tag_refspecs,
+            fetched_branches.append(trunk.origin_branch)
+        branch_refspecs = [
+            branch_fetch_refspec(branch, remote) for branch in fetched_branches
+        ]
+        tag_refspecs = (
+            [ALL_TAG_REFSPEC]
+            if all_tags
+            else [tag_fetch_refspec(tag) for tag in selected_tags]
         )
+        ensure_fetch_refspecs(bare_dir, remote, branch_refspecs, tag_refspecs)
 
-        fetch_args = ["fetch", "--prune", "--prune-tags", "origin", *branch_refspecs]
-        if all_tags:
-            fetch_args.append(ALL_TAG_REFSPEC)
-        else:
-            fetch_args.extend(tag_refspecs)
+        fetch_args = [
+            "fetch",
+            "--prune",
+            "--prune-tags",
+            remote,
+            *branch_refspecs,
+            *tag_refspecs,
+        ]
 
         try:
             fetch_proc = run_git(
@@ -896,11 +938,13 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             ).strip()
             return fail_repo_trace(trace_ctx, reason)
 
-        trace_ctx.add_action(f"{BARE_REPO_DIR} fetched")
+        trace_ctx.add_action(f"{BARE_REPO_DIR} fetched from {remote}")
+        if remote != "origin":
+            clear_stale_origin_fetch(bare_dir, trace_ctx)
 
         preferred_head_branch = selected_branches[0] if selected_branches else None
         head_ok, head_reason = ensure_bare_head(
-            bare_dir, preferred_head_branch, trace_ctx
+            bare_dir, remote, preferred_head_branch, trace_ctx
         )
         if not head_ok:
             return fail_repo_trace(trace_ctx, head_reason)
@@ -913,10 +957,10 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
 
         branches_ok, branches_reason, branch_paths = ensure_branch_worktrees(
             bare_dir,
-            repo_root,
             selected_branches,
             trace_ctx,
             trunk,
+            remote=remote,
         )
         expected_paths.update(branch_paths)
         if not branches_ok:
