@@ -7,6 +7,8 @@ import os
 import subprocess
 import sys
 from argparse import ArgumentParser
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,11 +17,15 @@ GIT_METADATA_NAMES = {".git", WORKTREE_GIT_DIR_NAME}
 DPRINT_CONFIG_NAME = "dprint.jsonc"
 
 
-def ensure_dprint_config_link(repo_path: Path) -> bool:
+def _dprint_source() -> Path:
     config_dir = Path(
         os.environ.get("DPRINT_CONFIG_DIR", str(Path.home() / ".config" / "dprint"))
     )
-    source = config_dir / DPRINT_CONFIG_NAME
+    return config_dir / DPRINT_CONFIG_NAME
+
+
+def ensure_dprint_config_link(repo_path: Path) -> bool:
+    source = _dprint_source()
     destination = repo_path / DPRINT_CONFIG_NAME
     if not source.is_file() or destination.exists() or destination.is_symlink():
         return False
@@ -30,6 +36,36 @@ def ensure_dprint_config_link(repo_path: Path) -> bool:
     except OSError:
         return False
     return True
+
+
+@contextmanager
+def allow_tracked_dprint_link(repo_path: Path, upstream: str) -> Iterator[None]:
+    """Let Git install an identical tracked link without overwriting ignored files."""
+    link = repo_path / DPRINT_CONFIG_NAME
+    source = _dprint_source()
+    if (
+        not link.is_symlink()
+        or link.readlink() != source
+        or _run_git(repo_path, ["check-ignore", "-q", link.name]).returncode
+        or not _run_git(
+            repo_path, ["ls-tree", upstream, "--", link.name]
+        ).stdout.startswith("120000 blob ")
+        or _run_git(repo_path, ["cat-file", "blob", f"{upstream}:{link.name}"]).stdout
+        != str(source)
+    ):
+        yield
+        return
+    try:
+        link.unlink()
+    except OSError:
+        # Git will report the obstruction and protect the local file.
+        yield
+        return
+    try:
+        yield
+    finally:
+        if not link.is_symlink() and not link.exists():
+            link.symlink_to(source)
 
 
 @dataclass(frozen=True, slots=True)

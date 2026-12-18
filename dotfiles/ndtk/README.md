@@ -59,6 +59,12 @@ it does not change existing push URLs or update worktrees from that remote.
 Check that matching names refer to the same project before syncing both
 providers.
 
+If an existing repository has no URL for `origin`, the sync uses its `forgejo`
+or `github` remote when the host, owner and repository name match the requested
+provider and project. Worktrees then follow that remote. After a successful
+fetch, the sync removes the leftover branch and tag fetch rules from a failed
+default sync only if they are the entire local `origin` configuration.
+
 The Bash shortcut `forgejo auth login` passes the personal Forgejo host to `fj`.
 Browser login still requires a registered OAuth client for that host. `fj`
 stores login credentials in a plaintext JSON file, not in KWallet.
@@ -90,11 +96,12 @@ preserved.
 
 When `trunk/` is on a feature branch, `repos azure clone`, `repos github clone`,
 `repos forgejo clone` and `repos local update` keep it checked out. They
-fast-forward the feature branch from its configured origin branch or its
-same-named branch on origin, even when the worktree filter excludes it. A
-local-only branch stays untouched. The usual trunk branch (`master`, otherwise
-`main`) advances independently, in its own worktree if it has one. A detached
-HEAD stays fixed. Diverged branches require manual resolution.
+fast-forward the feature branch from its configured branch on the selected
+remote or its same-named branch there, even when the worktree filter excludes
+it. A local-only branch stays untouched. The usual trunk branch (`master`,
+otherwise `main`) advances independently, in its own worktree if it has one. A
+detached HEAD stays fixed. Diverged branches require manual resolution. The
+updater checks for divergence before stashing local changes.
 
 Azure Git operations do not prompt for credentials or SSH host verification. Set
 up SSH host trust and a usable key before running the command, or use `--http`

@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -132,7 +133,6 @@ def repository_urls(token: str) -> list[str]:
 def run_tests(verbose: bool) -> int:
     import contextlib  # noqa: PLC0415 - used only by test
     import io  # noqa: PLC0415 - used only by test
-    import unittest  # noqa: PLC0415 - used only by test
     from unittest import mock  # noqa: PLC0415 - used only by test
     from urllib.request import HTTPSHandler  # noqa: PLC0415 - used only by test
 
@@ -333,10 +333,182 @@ def run_tests(verbose: bool) -> int:
                 self.assertEqual(repository_urls("test"), [record["ssh_url"]])
                 self.assertEqual(request.call_count, 2)
 
-    result = unittest.TextTestRunner(verbosity=2 if verbose else 1).run(
-        unittest.defaultTestLoader.loadTestsFromTestCase(Tests)
-    )
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(Tests)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(ForgejoRemoteTests))
+    result = unittest.TextTestRunner(verbosity=2 if verbose else 1).run(suite)
     return 0 if result.wasSuccessful() else 1
+
+
+class ForgejoRemoteTests(unittest.TestCase):
+    url = f"ssh://forgejo@{HOST}:2222/owner/repo.git"
+
+    def setUp(self) -> None:
+        from unittest import mock  # noqa: PLC0415 - used only by test
+
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.source = self.root / "source"
+        self.bare = self.root / "owner/repo/.git"
+        self.trunk = self.bare.parent / "trunk"
+        # Use real Git against a local upload-pack, without SSH or user config.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_AUTHOR_NAME="Test",
+            GIT_AUTHOR_EMAIL="test@example.invalid",
+            GIT_COMMITTER_NAME="Test",
+            GIT_COMMITTER_EMAIL="test@example.invalid",
+            DPRINT_CONFIG_DIR=str(self.root / "dprint"),
+            GIT_SSH_VARIANT="ssh",
+            GIT_SSH_COMMAND="sh -c 'exec git upload-pack \"$TEST_SOURCE\"'",
+            TEST_SOURCE=str(self.source),
+        )
+        self.enterContext(mock.patch.dict(os.environ, env, clear=True))
+        self.enterContext(mock.patch.object(repos, "logger"))
+        self.checkout_logger = self.enterContext(mock.patch("_repo_checkouts.logger"))
+        self.git(self.root, "init", "-qb", "master", str(self.source))
+        self.git(self.source, "commit", "--allow-empty", "-qm", "initial")
+        self.git(self.root, "init", "-q", "--bare", str(self.bare))
+        self.git(self.bare, "remote", "add", "forgejo", self.url)
+
+    def git(self, path: Path, *args: str) -> str:
+        result = repos.run_git(list(args), path, capture=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def sync(self, *, dry_run: bool = False) -> tuple[bool, str]:
+        _, ok, reason = repos.clone_or_update_repo(
+            self.url, self.root, ["master"], [], True, True, False, 30, dry_run
+        )
+        return ok, reason
+
+    def test_named_remote_and_retry_after_failed_origin_fetch(self) -> None:
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(self.git(self.bare, "remote"), "forgejo")
+        self.assertEqual(
+            self.git(self.trunk, "rev-parse", "--abbrev-ref", "@{u}"),
+            "forgejo/master",
+        )
+        self.git(self.source, "commit", "--allow-empty", "-qm", "next")
+        for spec in (
+            "+refs/heads/master:refs/remotes/origin/master",
+            repos.ALL_TAG_REFSPEC,
+        ):
+            self.git(self.bare, "config", "--add", "remote.origin.fetch", spec)
+        before = (self.bare / "config").read_bytes()
+        ok, reason = self.sync(dry_run=True)
+        self.assertTrue(ok, reason)
+        self.assertEqual((self.bare / "config").read_bytes(), before)
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(self.git(self.bare, "remote"), "forgejo")
+        self.assertEqual(
+            self.git(self.bare, "config", "--get-all", "remote.forgejo.fetch"),
+            "+refs/heads/*:refs/remotes/forgejo/*",
+        )
+        self.assertEqual(
+            self.git(self.trunk, "rev-parse", "HEAD"),
+            self.git(self.source, "rev-parse", "HEAD"),
+        )
+
+    def test_wrong_named_remote_is_never_used(self) -> None:
+        self.git(
+            self.bare,
+            "remote",
+            "set-url",
+            "forgejo",
+            self.url.replace("owner", "other"),
+        )
+        before = (self.bare / "config").read_bytes()
+        for dry_run in (True, False):
+            ok, reason = self.sync(dry_run=dry_run)
+            self.assertFalse(ok)
+            self.assertIn("forgejo url mismatch", reason)
+            self.assertEqual((self.bare / "config").read_bytes(), before)
+
+    def test_switched_trunk_follows_its_forgejo_branch(self) -> None:
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.git(self.trunk, "switch", "-qc", "local")
+        self.git(self.trunk, "config", "branch.local.remote", "forgejo")
+        self.git(self.trunk, "config", "branch.local.merge", "refs/heads/topic")
+        self.git(self.source, "switch", "-qc", "topic")
+        self.git(self.source, "commit", "--allow-empty", "-qm", "topic")
+        self.git(self.source, "switch", "-q", "master")
+        self.git(self.source, "commit", "--allow-empty", "-qm", "next")
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(self.git(self.trunk, "branch", "--show-current"), "local")
+        self.assertEqual(
+            self.git(self.trunk, "rev-parse", "HEAD", "master"),
+            self.git(self.source, "rev-parse", "topic", "master"),
+        )
+
+    def test_dev_default_preserves_unrelated_origin_configuration(self) -> None:
+        self.git(self.source, "branch", "-m", "dev")
+        self.git(
+            self.bare,
+            "config",
+            "remote.origin.fetch",
+            "+refs/heads/*:refs/remotes/backup/*",
+        )
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(
+            self.git(self.bare.parent / "dev", "rev-parse", "--abbrev-ref", "@{u}"),
+            "forgejo/dev",
+        )
+        self.assertEqual(
+            self.git(self.bare, "config", "--get-all", "remote.origin.fetch"),
+            "+refs/heads/*:refs/remotes/backup/*",
+        )
+
+    def test_identical_dprint_link_can_become_tracked(self) -> None:
+        config = self.root / "dprint/dprint.jsonc"
+        config.parent.mkdir()
+        config.write_text("{}")
+        (self.source / ".gitignore").write_text("dprint.jsonc\nother\n")
+        self.git(self.source, "add", ".gitignore")
+        self.git(self.source, "commit", "-qm", "ignore local files")
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        link = self.trunk / "dprint.jsonc"
+        self.assertEqual(link.readlink(), config)
+
+        (self.source / link.name).symlink_to(config)
+        (self.source / "other").write_text("incoming")
+        self.git(self.source, "add", "-f", link.name, "other")
+        self.git(self.source, "commit", "-qm", "track files")
+        other = self.trunk / "other"
+        other.write_text("local")
+        ok, _ = self.sync()
+        self.assertFalse(ok)
+        self.assertEqual(link.readlink(), config)
+        self.assertEqual(other.read_text(), "local")
+        other.unlink()
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(link.readlink(), config)
+        self.assertEqual(self.git(self.trunk, "ls-files", link.name), link.name)
+
+    def test_divergence_does_not_stash_or_change_upstream(self) -> None:
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.git(self.trunk, "branch", "--unset-upstream")
+        self.git(self.trunk, "commit", "--allow-empty", "-qm", "local")
+        self.git(self.source, "commit", "--allow-empty", "-qm", "remote")
+        scratch = self.trunk / "untracked"
+        scratch.write_text("keep")
+        before = (self.bare / "config").read_bytes()
+        ok, _ = self.sync()
+        self.assertFalse(ok)
+        self.assertIn(
+            "diverged", self.checkout_logger.warning.call_args.kwargs["reason"]
+        )
+        self.assertEqual((self.bare / "config").read_bytes(), before)
+        self.assertEqual(scratch.read_text(), "keep")
+        self.assertFalse((self.bare / "logs/refs/stash").exists())
 
 
 def main() -> int:
