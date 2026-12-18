@@ -274,6 +274,7 @@
           "features/whatpulse/_home.nix",
           "features/whatpulse/default.nix",
           "features/wireguard-gui/default.nix",
+          "features/wispr-flow/default.nix",
           "features/workstation-extra/_default.nix",
           "features/workstation-extra/_media-tools.nix",
           "features/workstation-extra/default.nix",
@@ -374,6 +375,7 @@
         "features/whatpulse/_home.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-extra/_default.nix",
         "features/workstation-extra/_media-tools.nix",
         "features/workstation-extra/default.nix",
@@ -436,6 +438,7 @@
         "features/terminal/default.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-extra/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/bragi/default.nix",
@@ -477,6 +480,10 @@
           [
             "host-bragi",
             "wireguard-gui"
+          ],
+          [
+            "host-bragi",
+            "wispr-flow"
           ],
           [
             "desktop-base",
@@ -655,6 +662,10 @@
             "id": "wireguard-gui"
           },
           {
+            "file": "features/wispr-flow/default.nix",
+            "id": "wispr-flow"
+          },
+          {
             "file": "features/dotfiles/default.nix",
             "id": "worktrunk"
           }
@@ -721,6 +732,7 @@
           "features/storage-optimization/default.nix",
           "features/terminal/default.nix",
           "features/wireguard-gui/default.nix",
+          "features/wispr-flow/default.nix",
           "hosts/physical/bragi/default.nix",
           "profiles/desktop-base.nix",
           "profiles/interactive.nix"
@@ -745,6 +757,7 @@
           "features/opencode-desktop/default.nix",
           "features/terminal/_locate.nix",
           "features/terminal/default.nix",
+          "features/wispr-flow/default.nix",
           "hosts/physical/bragi/default.nix"
         ],
         "system": [
@@ -793,6 +806,7 @@
         "features/terminal/_locate.nix",
         "features/terminal/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "hosts/physical/bragi/default.nix",
         "hosts/physical/bragi/hardware-configuration.nix"
       ],
@@ -818,6 +832,7 @@
         "features/storage-optimization/default.nix",
         "features/terminal/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "hosts/physical/bragi/default.nix"
       ]
     },
@@ -835,6 +850,10 @@
           [
             "host-donar",
             "wireguard-gui"
+          ],
+          [
+            "host-donar",
+            "wispr-flow"
           ],
           [
             "desktop-base",
@@ -1225,6 +1244,10 @@
             "id": "wireguard-gui"
           },
           {
+            "file": "features/wispr-flow/default.nix",
+            "id": "wispr-flow"
+          },
+          {
             "file": "features/communication/default.nix",
             "id": "work-communication"
           },
@@ -1425,6 +1448,7 @@
           "features/terminal/default.nix",
           "features/whatpulse/default.nix",
           "features/wireguard-gui/default.nix",
+          "features/wispr-flow/default.nix",
           "features/workstation-runtime/default.nix",
           "hosts/physical/donar/default.nix",
           "profiles/desktop-base.nix",
@@ -1490,6 +1514,7 @@
           "features/terminal/default.nix",
           "features/whatpulse/_home.nix",
           "features/whatpulse/default.nix",
+          "features/wispr-flow/default.nix",
           "hosts/physical/donar/default.nix"
         ],
         "system": [
@@ -1581,6 +1606,7 @@
         "features/whatpulse/_home.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/donar/default.nix",
         "hosts/physical/donar/hardware-configuration.nix"
@@ -1617,6 +1643,7 @@
         "features/terminal/default.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/donar/default.nix"
       ]
@@ -1639,6 +1666,10 @@
           [
             "host-frigg",
             "wireguard-gui"
+          ],
+          [
+            "host-frigg",
+            "wispr-flow"
           ],
           [
             "desktop-base",
@@ -1973,6 +2004,10 @@
             "id": "wireguard-gui"
           },
           {
+            "file": "features/wispr-flow/default.nix",
+            "id": "wispr-flow"
+          },
+          {
             "file": "profiles/workstation-base.nix",
             "id": "workstation-base"
           },
@@ -2139,6 +2174,7 @@
           "features/storage-optimization/default.nix",
           "features/terminal/default.nix",
           "features/wireguard-gui/default.nix",
+          "features/wispr-flow/default.nix",
           "features/workstation-runtime/default.nix",
           "hosts/physical/frigg/default.nix",
           "profiles/desktop-base.nix",
@@ -2194,6 +2230,7 @@
           "features/terminal/_shell.nix",
           "features/terminal/_system.nix",
           "features/terminal/default.nix",
+          "features/wispr-flow/default.nix",
           "hosts/physical/frigg/default.nix"
         ],
         "system": [
@@ -2274,6 +2311,7 @@
         "features/terminal/_system.nix",
         "features/terminal/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/frigg/default.nix",
         "hosts/physical/frigg/hardware-configuration.nix"
@@ -2308,6 +2346,7 @@
         "features/storage-optimization/default.nix",
         "features/terminal/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/frigg/default.nix"
       ]
@@ -2338,6 +2377,10 @@
           [
             "host-wodan",
             "wireguard-gui"
+          ],
+          [
+            "host-wodan",
+            "wispr-flow"
           ],
           [
             "desktop-base",
@@ -2744,6 +2787,10 @@
             "id": "wireguard-gui"
           },
           {
+            "file": "features/wispr-flow/default.nix",
+            "id": "wispr-flow"
+          },
+          {
             "file": "features/communication/default.nix",
             "id": "work-communication"
           },
@@ -2959,6 +3006,7 @@
           "features/terminal/default.nix",
           "features/whatpulse/default.nix",
           "features/wireguard-gui/default.nix",
+          "features/wispr-flow/default.nix",
           "features/workstation-runtime/default.nix",
           "hosts/physical/wodan/default.nix",
           "profiles/desktop-base.nix",
@@ -3029,6 +3077,7 @@
           "features/terminal/default.nix",
           "features/whatpulse/_home.nix",
           "features/whatpulse/default.nix",
+          "features/wispr-flow/default.nix",
           "hosts/physical/wodan/default.nix"
         ],
         "system": [
@@ -3126,6 +3175,7 @@
         "features/whatpulse/_home.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/wodan/_security-backports.nix",
         "hosts/physical/wodan/default.nix",
@@ -3166,6 +3216,7 @@
         "features/terminal/default.nix",
         "features/whatpulse/default.nix",
         "features/wireguard-gui/default.nix",
+        "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
         "hosts/physical/wodan/default.nix"
       ]
@@ -5984,6 +6035,23 @@
       "status": "used"
     },
     {
+      "children": [],
+      "contexts": [
+        "wiring:Registered Den aspects",
+        "NixOS:bragi",
+        "NixOS:donar",
+        "NixOS:frigg",
+        "NixOS:wodan"
+      ],
+      "kind": "feature",
+      "lines": 14,
+      "merge_into": null,
+      "parents": [],
+      "path": "features/wispr-flow/default.nix",
+      "sha256": "2773dd819203f1af3657c431927ce5a0a962cfbb86ebe9c44cde7b611aeec84a",
+      "status": "used"
+    },
+    {
       "children": [
         "features/workstation-extra/_development-default.nix",
         "features/workstation-extra/_media-tools.nix",
@@ -6318,11 +6386,11 @@
         "NixOS:bragi"
       ],
       "kind": "host",
-      "lines": 85,
+      "lines": 86,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/bragi/default.nix",
-      "sha256": "014f3f8b9dad28e5f86915d19b6f0060f4c9d1fe14a7453c0d7742188a9441fc",
+      "sha256": "00d7122f9ec33578c7339655076c94dfc78c0c5464f4175b47854c1639d2861a",
       "status": "used"
     },
     {
@@ -6349,11 +6417,11 @@
         "NixOS:donar"
       ],
       "kind": "host",
-      "lines": 156,
+      "lines": 157,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/donar/default.nix",
-      "sha256": "b38b4809255446c301d6f5a69533d26e42e6ab5abebe68f47903bf4f6af766a7",
+      "sha256": "83fe10e1ae245a680622eefde5fc665e3783cb419a25598a63d87a937c153c4b",
       "status": "used"
     },
     {
@@ -6380,11 +6448,11 @@
         "NixOS:frigg"
       ],
       "kind": "host",
-      "lines": 90,
+      "lines": 91,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/frigg/default.nix",
-      "sha256": "49167aa19b0560c267b0bd32ac98f090c60638004036fae16ad12d42bb623313",
+      "sha256": "6bd7878de6ef0645a4ac02b84fdd5c843fe0f1957b1723ee33cac037d04027d8",
       "status": "used"
     },
     {
@@ -6479,11 +6547,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 157,
+      "lines": 158,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "eee9e8b3799f4900ea9add73f158ec2bab47ab374a36f79a8658f8543fe0d726",
+      "sha256": "21635df532f0e1a5845450c051220dcd0aea6ece406657ef027669ec9d3838af",
       "status": "used"
     },
     {
@@ -7752,6 +7820,11 @@
           "name": "wireplumber",
           "origin": "system",
           "version": "0.5.14"
+        },
+        {
+          "name": "wispr-flow",
+          "origin": "home:david",
+          "version": "1.6.1882"
         },
         {
           "name": "worktrunk",
@@ -10590,6 +10663,11 @@
           "version": "0.5.14"
         },
         {
+          "name": "wispr-flow",
+          "origin": "home:david",
+          "version": "1.6.1882"
+        },
+        {
           "name": "witr",
           "origin": "home:david",
           "version": "0.4.0"
@@ -13399,6 +13477,11 @@
           "name": "wireplumber",
           "origin": "system",
           "version": "0.5.14"
+        },
+        {
+          "name": "wispr-flow",
+          "origin": "home:david",
+          "version": "1.6.1882"
         },
         {
           "name": "witr",
@@ -17927,6 +18010,11 @@
           "name": "wireplumber",
           "origin": "system",
           "version": "0.5.14"
+        },
+        {
+          "name": "wispr-flow",
+          "origin": "home:david",
+          "version": "1.6.1882"
         },
         {
           "name": "witr",

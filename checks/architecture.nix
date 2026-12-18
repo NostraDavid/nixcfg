@@ -49,6 +49,14 @@ in {
     assert lib.all (system: installed system.config.environment.systemPackages) (builtins.attrValues flake.nixosConfigurations);
     assert installed flake.homeConfigurations.mimir2.config.home.packages;
     assert installed flake.darwinConfigurations.loki.config.home-manager.users.david.home.packages; true;
+  wisprFlow = let
+    installed = home: lib.any (p: (p.pname or null) == "wispr-flow") home.home.packages;
+    onHost = config: installed config.home-manager.users.david;
+    inherit (flake.nixosConfigurations.wodan.config.virtualisation) vmVariant vmVariantWithBootLoader;
+  in
+    assert lib.all (name: onHost flake.nixosConfigurations.${name}.config) ["bragi" "donar" "frigg" "wodan"];
+    assert !(onHost vmVariant || onHost vmVariantWithBootLoader);
+    assert !(installed flake.homeConfigurations.mimir2.config || onHost flake.darwinConfigurations.loki.config); true;
   bootConfiguration = let
     donar = flake.nixosConfigurations.donar.config;
     whatpulse = donar.systemd.services.whatpulse-pcap-service.serviceConfig;

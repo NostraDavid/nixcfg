@@ -27,6 +27,7 @@
       hyprland
       keyboard
       wireguard-gui
+      wispr-flow
     ];
     nixos = {
       lib,
