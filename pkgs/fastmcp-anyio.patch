@@ -1,4 +1,0 @@
---- a/src/fastmcp/server/providers/proxy.py
-+++ b/src/fastmcp/server/providers/proxy.py
-@@ -16,0 +17 @@
-+import anyio

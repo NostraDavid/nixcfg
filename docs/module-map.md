@@ -48,8 +48,8 @@ Dependencies, service-only packages, manual installations and external work prof
 | Machine | Unique configured package names |
 | --- | ---: |
 | bragi | 190 |
-| donar | 578 |
-| frigg | 534 |
+| donar | 586 |
+| frigg | 542 |
 | loki | 159 |
 | mimir2 | 148 |
 | wodan | 564 |
@@ -347,7 +347,7 @@ before merging. These checks do not establish semantic redundancy.
 | [features/browsers/_home.nix](../features/browsers/_home.nix) | 56 | features/browsers/default.nix |
 | [features/codex-browser/_home.nix](../features/codex-browser/_home.nix) | 53 | features/codex-browser/default.nix |
 | [features/communication/_home.nix](../features/communication/_home.nix) | 10 | features/communication/default.nix |
-| [features/containers/_home.nix](../features/containers/_home.nix) | 15 | features/containers/default.nix |
+| [features/containers/_home.nix](../features/containers/_home.nix) | 14 | features/containers/default.nix |
 | [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | 50 | features/darwin-keyboard/default.nix |
 | [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | 8 | features/darwin-keyboard/default.nix |
 | [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | 31 | features/darwin-speech/default.nix |

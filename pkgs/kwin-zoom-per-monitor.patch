@@ -1,6 +1,6 @@
 --- a/src/plugins/zoom/zoom.cpp
 +++ b/src/plugins/zoom/zoom.cpp
-@@ -30,6 +30,8 @@
+@@ -28,6 +28,8 @@
  #include <QAction>
  #include <QTimer>
  
@@ -9,34 +9,25 @@
  using namespace std::chrono_literals;
  
  static void ensureResources()
-@@ -253,11 +255,22 @@
-         }
-         m_lastPresentTime = presentTime;
+@@ -208,11 +210,14 @@
+     if (m_zoom != m_targetZoom) {
+         const int time = m_clock.tick(data.view).count();
  
 -        const float zoomDist = std::abs(m_targetZoom - m_sourceZoom);
--        if (m_targetZoom > m_zoom) {
--            m_zoom = std::min(m_zoom + ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor)))), m_targetZoom);
-+        if (m_mouseTracking == MouseTrackingProportional) {
-+            const auto animTime = animationTime(std::chrono::milliseconds(int(30 * m_zoomFactor)));
-+            const float stepDist = std::abs(m_zoom * (m_zoomFactor - 1.0));
-+
-+            if (m_targetZoom > m_zoom) {
-+                m_zoom = std::min(m_zoom + ((stepDist * time) / animTime), m_targetZoom);
-+            } else {
-+                m_zoom = std::max(m_zoom - ((stepDist * time) / animTime), m_targetZoom);
-+            }
++        const bool proportional = m_mouseTracking == MouseTrackingProportional;
++        const double distance = proportional ? std::abs(m_zoom * (m_zoomFactor - 1.0)) : std::abs(m_targetZoom - m_sourceZoom);
++        const auto duration = animationTime(std::chrono::milliseconds(int((proportional ? 30 : 150) * m_zoomFactor)));
++        const double step = distance * time / duration.count();
+         if (m_targetZoom > m_zoom) {
+-            m_zoom = std::min(m_zoom + ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor))).count()), m_targetZoom);
++            m_zoom = std::min(m_zoom + step, m_targetZoom);
          } else {
--            m_zoom = std::max(m_zoom - ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor)))), m_targetZoom);
-+            const float zoomDist = std::abs(m_targetZoom - m_sourceZoom);
-+            if (m_targetZoom > m_zoom) {
-+                m_zoom = std::min(m_zoom + ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor)))), m_targetZoom);
-+            } else {
-+                m_zoom = std::max(m_zoom - ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor)))), m_targetZoom);
-+            }
+-            m_zoom = std::max(m_zoom - ((zoomDist * time) / animationTime(std::chrono::milliseconds(int(150 * m_zoomFactor))).count()), m_targetZoom);
++            m_zoom = std::max(m_zoom - step, m_targetZoom);
          }
      }
  
-@@ -294,11 +307,25 @@
+@@ -242,11 +247,25 @@
  
      // mouse-tracking allows navigation of the zoom-area using the mouse.
      switch (m_mouseTracking) {
@@ -46,7 +37,7 @@
 +    case MouseTrackingProportional: {
          m_prevPoint = m_cursorPoint;
 +        if (LogicalOutput *activeScreen = effects->screenAt(trackPoint)) {
-+            const QRect r = activeScreen->geometry();
++            const auto r = activeScreen->geometry();
 +            const int min_tx = int((r.x() + r.width()) * (1.0 - m_zoom));
 +            const int max_tx = int(r.x() * (1.0 - m_zoom));
 +            const int ideal_tx = int(r.x() + r.width() / 2.0 - trackPoint.x() * m_zoom);
@@ -65,35 +56,31 @@
      case MouseTrackingCentered:
          m_prevPoint = m_cursorPoint;
          m_xTranslation = std::min(0, std::max(int(screenSize.width() - screenSize.width() * m_zoom), int(screenSize.width() / 2 - trackPoint.x() * m_zoom)));
-@@ -417,16 +444,22 @@
- 
-     const auto scale = viewport.scale();
- 
--    // Render transformed offscreen texture.
-+    const LogicalOutput *cursorScreen = effects->screenAt(effects->cursorPos().toPoint());
-+    const bool shouldZoom = (screen == cursorScreen);
-+    GLShader *shader = shaderForZoom(shouldZoom ? m_zoom : 1.0);
-+
-+    // Render transformed offscreen textures. Only the output containing the
-+    // cursor is magnified; the other outputs remain at their native scale.
+@@ -387,13 +406,18 @@
      glClearColor(0.0, 0.0, 0.0, 0.0);
      glClear(GL_COLOR_BUFFER_BIT);
  
 -    GLShader *shader = shaderForZoom(m_zoom);
++    // Keep other outputs at native scale, including the upscaler shader.
++    const bool magnify = screen == effects->screenAt(effects->cursorPos().toPoint());
++    const double zoom = magnify ? m_zoom : 1.0;
++    GLShader *shader = shaderForZoom(zoom);
      ShaderManager::instance()->pushShader(shader);
+-    shader->setUniform("zoomLevel", this->m_zoom);
 -    for (auto &[screen, offscreen] : m_offscreenData) {
-+    for (auto &[dataScreen, offscreen] : m_offscreenData) {
++    shader->setUniform("zoomLevel", zoom);
++    for (auto &[output, offscreen] : m_offscreenData) {
          QMatrix4x4 matrix;
 -        matrix.translate(m_xTranslation * scale, m_yTranslation * scale);
 -        matrix.scale(m_zoom, m_zoom);
-+        if (shouldZoom) {
++        if (magnify) {
 +            matrix.translate(m_xTranslation * scale, m_yTranslation * scale);
-+            matrix.scale(m_zoom, m_zoom);
++            matrix.scale(zoom, zoom);
 +        }
          matrix.translate(offscreen.viewport.x() * scale, offscreen.viewport.y() * scale);
  
          shader->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, viewport.projectionMatrix() * matrix);
-@@ -462,7 +495,17 @@
+@@ -430,7 +454,17 @@
  {
      m_sourceZoom = m_zoom;
      if (to < 0.0) {
@@ -112,7 +99,7 @@
      } else {
          setTargetZoom(to);
      }
-@@ -475,7 +518,17 @@
+@@ -443,7 +477,17 @@
  void ZoomEffect::zoomOut()
  {
      m_sourceZoom = m_zoom;

@@ -187,7 +187,7 @@ Omitting these declarations leaves the findings open for review; it does not
 assert that the host is vulnerable.
 
 The pinned [nixos-vex project](https://github.com/datosh/nixos-vex) targets an
-x86_64 `nixos-unstable` baseline. This repository uses NixOS 26.05 and custom
+x86_64 `nixos-unstable` baseline. This repository uses NixOS 26.11 and custom
 overlays. The pilot evaluates successfully, but that does not establish the
 correctness of every retained statement for this repository.
 
@@ -207,7 +207,7 @@ review.
 The source-only input is pinned explicitly to commit
 `6c6bbba6d30cf474dcf102d555ed8f8957b14c39`. Changing the revision in `flake.nix`
 requires a reviewed change. Inspect upstream module and feed changes against
-NixOS 26.05, update only the `nixos-vex` lock entry, and run:
+NixOS 26.11, update only the `nixos-vex` lock entry, and run:
 
 ```bash
 nix flake update nixos-vex

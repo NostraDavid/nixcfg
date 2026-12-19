@@ -236,7 +236,7 @@ The builders fix these values:
 | `mimir2` | `homeConfigurations."mimir2"` | `x86_64-linux`, Debian  | `25.11`            | `/home/david/nixcfg`   |
 | `loki`   | `darwinConfigurations.loki`   | `aarch64-darwin`, macOS | `25.11`            | `/Users/david/nixcfg`  |
 
-`loki` also uses nix-darwin 26.05 with `system.stateVersion = 7`. Both builders
+`loki` also uses nix-darwin 26.11 with `system.stateVersion = 7`. Both builders
 configure Home Manager for user `david` and import the shared CLI module. The
 `loki` builder configures its macOS hostname and Nix Bash login shell. The
 `mimir2` builder only configures Home Manager; it enables the generic Linux
@@ -281,11 +281,11 @@ darwin-rebuild build --flake '.#loki'
 sudo darwin-rebuild switch --flake '.#loki'
 ```
 
-For the first nix-darwin installation on `loki`, use its pinned 26.05 branch
+For the first nix-darwin installation on `loki`, use its pinned 26.11 branch
 instead of the `darwin-rebuild` command above:
 
 ```bash
-sudo nix run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake '.#loki'
+sudo nix run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake '.#loki'
 ```
 
 After switching, check that `~/.bashrc` resolves into the local `~/nixcfg`

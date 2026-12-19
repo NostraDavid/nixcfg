@@ -33,11 +33,10 @@ in {
     inherit (stdenvNoCC.hostPlatform) system;
     intelMac = system == "x86_64-darwin";
     intelVersion = "0.13.9";
-    channel =
+    upstream =
       if intelMac
-      then inputs.nixpkgs-darwin
-      else inputs.nixpkgs-unstable;
-    upstream = channel.legacyPackages.${system}.uv;
+      then prev.uv
+      else inputs.nixpkgs-unstable.legacyPackages.${system}.uv;
     canExecute = stdenvNoCC.buildPlatform.canExecute stdenvNoCC.hostPlatform;
   in
     if intelMac && lib.versionOlder upstream.version intelVersion

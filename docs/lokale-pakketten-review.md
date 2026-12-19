@@ -1,9 +1,8 @@
 # Openstaande review van lokale Nix-pakketten
 
-**19 november 2026.** Er zijn nog vijf pakketkeuzes die afhangen van het gebruik
-en één openstaande patch. Voor zes andere pakketten is besloten de huidige pin
-te behouden. De voorwaarden hieronder geven aan wanneer opnieuw beoordelen zin
-heeft.
+**19 november 2026.** Er zijn nog vijf pakketkeuzes die afhangen van het
+gebruik. Voor zes andere pakketten is besloten de huidige pin te behouden. De
+voorwaarden hieronder geven aan wanneer opnieuw beoordelen zin heeft.
 
 De tabellen vergelijken de lokale versie met de kandidaat in nixpkgs-unstable op
 [de gelockte revisie](https://github.com/NixOS/nixpkgs/tree/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55).
@@ -35,10 +34,8 @@ alternatief kan een ander commando, een andere GUI of minder functies hebben.
 | [`xdgctl`](../pkgs/xdgctl/default.nix) 1.1                       | `selectdefaultapplication` [unstable-2021-08-12](https://search.nixos.org/packages?channel=unstable&query=selectdefaultapplication&show=selectdefaultapplication); `xdg-utils` [1.2.1](https://search.nixos.org/packages?channel=unstable&query=xdg-utils&show=xdg-utils) | De drie werkstations installeren een TUI voor MIME-koppelingen. selectdefaultapplication heeft een grafisch venster en xdg-mime uit xdg-utils werkt per opdracht. Kies een andere bediening alleen als die de interactieve terminalworkflow mag vervangen. |
 | [`yafc`](../pkgs/yafc/default.nix) 1.3.7                         | `lftp` [4.9.3](https://search.nixos.org/packages?channel=unstable&query=lftp&show=lftp)                                                                                                                                                                                   | Drie werkstations installeren Yafc voor interactieve FTP/SFTP. Lftp biedt beide protocollen en bladwijzers. Test bestaande bladwijzers, aanmeldwijze en gebruikte commando’s voordat het lokale recept met readline-fix vervalt.                           |
 
-## Openstaande patch
+## FastMCP
 
-[fastmcp-anyio.patch](../pkgs/fastmcp-anyio.patch) — Het
-[recept op de systeempin](https://github.com/NixOS/nixpkgs/blob/f68407657ad294471eb4b2e65d193df26edf729f/pkgs/development/python-modules/fastmcp/default.nix#L82)
-en de Darwin-pin voegen `import anyio` al toe aan dezelfde proxymodule. Unstable
-heeft 3.4.7 en valt buiten de lokale versiewacht voor 3.2.3. Verwijder patch en
-overlaytak samen nadat de ongewijzigde stable-build en de MCP-startproef slagen.
+Bij de overstap naar 26.11 is de AnyIO-patch voor FastMCP 3.2.3 vervallen. Het
+[nixpkgs-recept voor mcp-nixos](https://github.com/NixOS/nixpkgs/blob/458eea23fac6699754aa45b16e705cbb3ce75ef3/pkgs/by-name/mc/mcp-nixos/package.nix)
+combineert FastMCP 3.4.7 met MCP SDK 1.x. De server start daarmee op Wodan.

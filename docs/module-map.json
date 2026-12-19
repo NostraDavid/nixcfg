@@ -4488,7 +4488,7 @@
         "features/browsers/default.nix"
       ],
       "path": "features/browsers/_home.nix",
-      "sha256": "013f614b8987ace4d929da9aa6fc3c0d52e23d5c24b7d0f82f51037ca1e5b167",
+      "sha256": "24a1a7f9bad2cf9000e5c5bfb76dd27500acca2995e077404196ccaa887afe15",
       "status": "used"
     },
     {
@@ -4671,13 +4671,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 15,
+      "lines": 14,
       "merge_into": "features/containers/default.nix",
       "parents": [
         "features/containers/default.nix"
       ],
       "path": "features/containers/_home.nix",
-      "sha256": "044510f389156ea6ec5810477ecc7f21e6541c44529b40e6d7608359e401dfd9",
+      "sha256": "244ece0f5c0eae68763c3a91dc289810e46f768d91134b4a60c8a01a2dc66deb",
       "status": "used"
     },
     {
@@ -5307,11 +5307,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 73,
+      "lines": 36,
       "merge_into": null,
       "parents": [],
       "path": "features/kde-runtime/default.nix",
-      "sha256": "602e17e06bd3e503f98c3555ec53bf80f29fdf3a58db499330200c96e04bb1fb",
+      "sha256": "35e7137ce4f3433db2b2d1cd9d91a87443b1c2b6d218881538369fc8eb3858aa",
       "status": "used"
     },
     {
@@ -5427,7 +5427,7 @@
         "features/mcp/default.nix"
       ],
       "path": "features/mcp/_home.nix",
-      "sha256": "2ee9aef79511a8c15b8e1bc7c6c09a5e14e52de4884aaa050a2fd5e8f7fd47b5",
+      "sha256": "820dbc4aaad2947c2245c6ed292ea361719e7d2d5cbe07b9ac73a1ad3155303a",
       "status": "used"
     },
     {
@@ -6048,7 +6048,7 @@
       "merge_into": null,
       "parents": [],
       "path": "features/wispr-flow/default.nix",
-      "sha256": "2773dd819203f1af3657c431927ce5a0a962cfbb86ebe9c44cde7b611aeec84a",
+      "sha256": "4b2c7eaa6060978e226be86b07f20927cd6f68262c3ca57ee4aa988fe0fe7f36",
       "status": "used"
     },
     {
@@ -6359,11 +6359,11 @@
         "optional:loki + workstation"
       ],
       "kind": "infrastructure",
-      "lines": 92,
+      "lines": 94,
       "merge_into": null,
       "parents": [],
       "path": "flake.nix",
-      "sha256": "a9f355abde97377bfa98168df42745e969beeee06615c4b10185c66ba0f1a7b2",
+      "sha256": "27a73d679407b05c84e0e0297ea90b14a1defa0e5d40134761c7b69c92b9c109",
       "status": "optional-only"
     },
     {
@@ -6417,11 +6417,11 @@
         "NixOS:donar"
       ],
       "kind": "host",
-      "lines": 157,
+      "lines": 153,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/donar/default.nix",
-      "sha256": "83fe10e1ae245a680622eefde5fc665e3783cb419a25598a63d87a937c153c4b",
+      "sha256": "73630e70781121d440df3a3c8cc5a57b7c6854bbe9ae49a9350a25d873260f20",
       "status": "used"
     },
     {
@@ -6448,11 +6448,11 @@
         "NixOS:frigg"
       ],
       "kind": "host",
-      "lines": 91,
+      "lines": 88,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/frigg/default.nix",
-      "sha256": "6bd7878de6ef0645a4ac02b84fdd5c843fe0f1957b1723ee33cac037d04027d8",
+      "sha256": "b728f22b65a1fb92edbd0ab369d0e5f6e6c27c06627573b4453314ef01500883",
       "status": "used"
     },
     {
@@ -6504,11 +6504,11 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 219,
+      "lines": 230,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "0cec7c4c432de2c48e7f0bec2170f9ae724384648883f988c61a94ec20b9f922",
+      "sha256": "aa556ded2553012553136a7956d1bf91140c460bfa1d7c06e6f59f911aacb168",
       "status": "unobserved"
     },
     {
@@ -6528,13 +6528,13 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 95,
+      "lines": 55,
       "merge_into": null,
       "parents": [
         "hosts/physical/wodan/default.nix"
       ],
       "path": "hosts/physical/wodan/_security-backports.nix",
-      "sha256": "f7e2f951985161f74a04f536e2f294459b4980b2f6833d41e3f55f53af8df7b4",
+      "sha256": "e71a1807c3ef8a732505d735d4c02c21ba79df0e475335b3225f76bb6b516be7",
       "status": "used"
     },
     {
@@ -6547,11 +6547,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 158,
+      "lines": 153,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "21635df532f0e1a5845450c051220dcd0aea6ece406657ef027669ec9d3838af",
+      "sha256": "5cdb8e913fbcd626d9d7b5365f7c9180c61138e709c8778327e129e1acd45baa",
       "status": "used"
     },
     {
@@ -6595,11 +6595,11 @@
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 77,
+      "lines": 76,
       "merge_into": null,
       "parents": [],
       "path": "nix/ca-security.nix",
-      "sha256": "4fc2d609e4ad984278247e5fe6ba8add5091e929fbbc05ab5b9b4829521eb598",
+      "sha256": "dab32ff5558df36eb295e1fd704ff463300407f7deb4be5df5658e2cff301315",
       "status": "unobserved"
     },
     {
@@ -6665,11 +6665,11 @@
       "children": [],
       "contexts": [],
       "kind": "infrastructure",
-      "lines": 241,
+      "lines": 188,
       "merge_into": null,
       "parents": [],
       "path": "nix/packages.nix",
-      "sha256": "56c66a8e029329b8bab9c6b448e9bbf999ba9c756868aa56333ab57cd5163c24",
+      "sha256": "6380c5e8eca28d3d865fa8c6c20ea76048661b813eca36d1fe66da0b762f1bd8",
       "status": "unobserved"
     },
     {
@@ -6885,11 +6885,12 @@
       "diskUsageTools": true,
       "effective": true,
       "nixDaemonTrust": true,
+      "plasmaSessions": true,
       "portableAgentSkills": true,
       "structure": true,
+      "wisprFlow": true,
       "wodanKeyboard": true,
       "wodanPiholeTls": true,
-      "wodanPlasma": true,
       "wodanSecrets": true
     },
     "report": [],
@@ -6919,7 +6920,7 @@
         {
           "name": "age",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -6939,7 +6940,7 @@
         {
           "name": "bash-interactive",
           "origin": "system",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "batman",
@@ -6979,7 +6980,7 @@
         {
           "name": "coreutils-full",
           "origin": "system",
-          "version": "9.11"
+          "version": "9.12"
         },
         {
           "name": "cpio",
@@ -7009,7 +7010,7 @@
         {
           "name": "dbus",
           "origin": "system",
-          "version": "1.16.2"
+          "version": "1.16.4"
         },
         {
           "name": "dbus-broker",
@@ -7019,7 +7020,7 @@
         {
           "name": "dconf",
           "origin": "system",
-          "version": "0.49.0"
+          "version": "51.0"
         },
         {
           "name": "dfdu",
@@ -7084,7 +7085,7 @@
         {
           "name": "exfatprogs",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "fast-resume",
@@ -7099,7 +7100,7 @@
         {
           "name": "findutils",
           "origin": "system",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "firefox",
@@ -7114,7 +7115,7 @@
         {
           "name": "fontconfig",
           "origin": "system",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "forgejo-cli",
@@ -7124,12 +7125,7 @@
         {
           "name": "fuse",
           "origin": "system",
-          "version": "2.9.9"
-        },
-        {
-          "name": "fuse",
-          "origin": "system",
-          "version": "3.17.4"
+          "version": "3.18.2"
         },
         {
           "name": "fzf",
@@ -7144,7 +7140,7 @@
         {
           "name": "git",
           "origin": "system",
-          "version": "2.54.0"
+          "version": "2.56.1"
         },
         {
           "name": "git-credential-oauth",
@@ -7159,12 +7155,12 @@
         {
           "name": "glibc",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glibc-locales",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "gnugrep",
@@ -7184,7 +7180,7 @@
         {
           "name": "gzip",
           "origin": "system",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "herdr",
@@ -7234,7 +7230,7 @@
         {
           "name": "hyprland",
           "origin": "system",
-          "version": "0.55.4"
+          "version": "0.57.2"
         },
         {
           "name": "ioskeley-mono-NF",
@@ -7254,12 +7250,12 @@
         {
           "name": "iperf",
           "origin": "system",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "iproute2",
           "origin": "system",
-          "version": "7.0.0"
+          "version": "7.3.0"
         },
         {
           "name": "iptables",
@@ -7308,28 +7304,28 @@
         },
         {
           "name": "less",
-          "origin": "system",
-          "version": "692"
+          "origin": "home:david",
+          "version": "710"
         },
         {
           "name": "less",
-          "origin": "home:david",
+          "origin": "system",
           "version": "710"
         },
         {
           "name": "libcap",
           "origin": "system",
-          "version": "2.77"
+          "version": "2.78"
         },
         {
           "name": "libressl",
           "origin": "system",
-          "version": "4.2.3"
+          "version": "4.4.1"
         },
         {
           "name": "linux-pam",
           "origin": "system",
-          "version": "1.7.2"
+          "version": "1.7.3"
         },
         {
           "name": "lizard",
@@ -7344,7 +7340,7 @@
         {
           "name": "lvm2",
           "origin": "system",
-          "version": "2.03.39"
+          "version": "2.03.41"
         },
         {
           "name": "man-db",
@@ -7384,7 +7380,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-node-repl",
@@ -7444,32 +7440,32 @@
         {
           "name": "neovim",
           "origin": "system",
-          "version": "0.12.4"
+          "version": "0.12.7"
         },
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "networkmanager",
           "origin": "system",
-          "version": "1.56.0"
+          "version": "1.58.1"
         },
         {
           "name": "nix",
           "origin": "system",
-          "version": "2.34.9"
+          "version": "2.35.6"
         },
         {
           "name": "nix-bash-completions",
@@ -7509,7 +7505,7 @@
         {
           "name": "nixos-firewall-tool",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-generate-config",
@@ -7539,12 +7535,12 @@
         {
           "name": "nixos-option",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-rebuild-ng",
           "origin": "system",
-          "version": "26.05"
+          "version": "26.11"
         },
         {
           "name": "nixos-version",
@@ -7552,9 +7548,9 @@
           "version": ""
         },
         {
-          "name": "ntfs3g",
+          "name": "ntfsprogs-plus",
           "origin": "system",
-          "version": "2026.9.18"
+          "version": "1.0.0"
         },
         {
           "name": "nvd",
@@ -7589,7 +7585,7 @@
         {
           "name": "openssl",
           "origin": "system",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "ov",
@@ -7599,7 +7595,7 @@
         {
           "name": "patch",
           "origin": "system",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "perl",
@@ -7609,12 +7605,12 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "pipewire",
           "origin": "system",
-          "version": "1.6.6"
+          "version": "1.6.12"
         },
         {
           "name": "playwright-mcp",
@@ -7624,7 +7620,7 @@
         {
           "name": "plocate",
           "origin": "home:david",
-          "version": "1.1.24"
+          "version": "1.1.25"
         },
         {
           "name": "plocate-user-commands",
@@ -7634,7 +7630,7 @@
         {
           "name": "polkit",
           "origin": "system",
-          "version": "127"
+          "version": "128"
         },
         {
           "name": "posting",
@@ -7649,12 +7645,12 @@
         {
           "name": "procps",
           "origin": "system",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "ripgrep",
@@ -7684,17 +7680,17 @@
         {
           "name": "shadow",
           "origin": "system",
-          "version": "4.19.4"
+          "version": "4.20.4"
         },
         {
           "name": "shared-mime-info",
           "origin": "home:david",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shared-mime-info",
           "origin": "system",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shfmt",
@@ -7714,7 +7710,7 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "sqruff",
@@ -7739,7 +7735,7 @@
         {
           "name": "systemd",
           "origin": "system",
-          "version": "260.5"
+          "version": "262.2"
         },
         {
           "name": "terminus-font-ttf",
@@ -7749,7 +7745,7 @@
         {
           "name": "texinfo-interactive",
           "origin": "system",
-          "version": "7.2"
+          "version": "7.3"
         },
         {
           "name": "time",
@@ -7804,7 +7800,7 @@
         {
           "name": "which",
           "origin": "system",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "wireguard-gui",
@@ -7819,7 +7815,7 @@
         {
           "name": "wireplumber",
           "origin": "system",
-          "version": "0.5.14"
+          "version": "0.5.19"
         },
         {
           "name": "wispr-flow",
@@ -7839,7 +7835,7 @@
         {
           "name": "xdg-desktop-portal",
           "origin": "system",
-          "version": "1.20.4"
+          "version": "1.22.1"
         },
         {
           "name": "xdg-desktop-portal-gtk",
@@ -7849,7 +7845,7 @@
         {
           "name": "xdg-desktop-portal-hyprland",
           "origin": "system",
-          "version": "1.3.12"
+          "version": "1.5.0"
         },
         {
           "name": "xdg-utils",
@@ -7879,7 +7875,7 @@
         {
           "name": "zstd",
           "origin": "system",
-          "version": "1.5.7"
+          "version": "1.6.0"
         }
       ]
     },
@@ -7890,7 +7886,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.59"
+          "version": "13.68"
         },
         {
           "name": "Pinta",
@@ -7905,7 +7901,7 @@
         {
           "name": "accountsservice",
           "origin": "system",
-          "version": "23.13.9"
+          "version": "26.27.3"
         },
         {
           "name": "acl",
@@ -7920,7 +7916,7 @@
         {
           "name": "age",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -7930,7 +7926,27 @@
         {
           "name": "akonadi",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-contacts",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-import-wizard",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-search",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadiconsole",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "alacritty",
@@ -7945,12 +7961,12 @@
         {
           "name": "appimage-run",
           "origin": "system",
-          "version": ""
+          "version": "0"
         },
         {
           "name": "ark",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "ast-grep",
@@ -7960,7 +7976,7 @@
         {
           "name": "at-spi2-core",
           "origin": "system",
-          "version": "2.60.7"
+          "version": "2.62.1"
         },
         {
           "name": "attr",
@@ -7975,22 +7991,22 @@
         {
           "name": "aurorae",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "baloo",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "baloo-widgets",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "bash-interactive",
           "origin": "system",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bash-language-server",
@@ -8030,32 +8046,32 @@
         {
           "name": "bluedevil",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "bluez",
           "origin": "system",
-          "version": "5.86"
+          "version": "5.87"
         },
         {
           "name": "bluez-qt",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "breeze",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-gtk",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-icons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "brotli",
@@ -8105,7 +8121,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.107"
+          "version": "159.0.8154.112"
         },
         {
           "name": "cloc",
@@ -8135,7 +8151,7 @@
         {
           "name": "coreutils-full",
           "origin": "system",
-          "version": "9.11"
+          "version": "9.12"
         },
         {
           "name": "cpio",
@@ -8180,7 +8196,7 @@
         {
           "name": "dbus",
           "origin": "system",
-          "version": "1.16.2"
+          "version": "1.16.4"
         },
         {
           "name": "dbus-broker",
@@ -8190,7 +8206,7 @@
         {
           "name": "dconf",
           "origin": "system",
-          "version": "0.49.0"
+          "version": "51.0"
         },
         {
           "name": "deadnix",
@@ -8240,7 +8256,7 @@
         {
           "name": "discover",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "dockerfile-roast",
@@ -8250,12 +8266,12 @@
         {
           "name": "dolphin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dolphin-plugins",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dosfstools",
@@ -8275,7 +8291,7 @@
         {
           "name": "drkonqi",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "du-dust",
@@ -8315,17 +8331,17 @@
         {
           "name": "ed",
           "origin": "home:david",
-          "version": "1.22.5"
+          "version": "1.22.6"
         },
         {
           "name": "elisa",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "endless-sky",
           "origin": "home:david",
-          "version": "0.11.1"
+          "version": "0.11.4"
         },
         {
           "name": "engram",
@@ -8345,17 +8361,17 @@
         {
           "name": "evolution",
           "origin": "home:david",
-          "version": "3.60.2"
+          "version": "3.62.0"
         },
         {
           "name": "exfatprogs",
           "origin": "home:david",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "exfatprogs",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "eza",
@@ -8385,22 +8401,22 @@
         {
           "name": "ffmpeg-full",
           "origin": "home:david",
-          "version": "8.1.3"
+          "version": "9.0.2"
         },
         {
           "name": "ffmpegthumbs",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "file",
           "origin": "home:david",
-          "version": "5.47"
+          "version": "5.48"
         },
         {
           "name": "findutils",
           "origin": "system",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "firefox",
@@ -8425,12 +8441,12 @@
         {
           "name": "fontconfig",
           "origin": "home:david",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "fontconfig",
           "origin": "system",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "forgejo-cli",
@@ -8440,7 +8456,7 @@
         {
           "name": "frameworkintegration",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "freetype",
@@ -8460,17 +8476,12 @@
         {
           "name": "fuse",
           "origin": "system",
-          "version": "2.9.9"
-        },
-        {
-          "name": "fuse",
-          "origin": "system",
-          "version": "3.17.4"
+          "version": "3.18.2"
         },
         {
           "name": "fwupd",
           "origin": "system",
-          "version": "2.1.4"
+          "version": "2.1.10"
         },
         {
           "name": "fzf",
@@ -8485,12 +8496,12 @@
         {
           "name": "gcc",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gcc-wrapper",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gdu",
@@ -8500,12 +8511,12 @@
         {
           "name": "geeqie",
           "origin": "home:david",
-          "version": "2.5"
+          "version": "3.3"
         },
         {
           "name": "geoclue",
           "origin": "system",
-          "version": "2.7.2"
+          "version": "2.8.2"
         },
         {
           "name": "gh",
@@ -8520,7 +8531,7 @@
         {
           "name": "gifsicle",
           "origin": "home:david",
-          "version": "1.96"
+          "version": "1.98"
         },
         {
           "name": "gigatoken",
@@ -8530,16 +8541,16 @@
         {
           "name": "gimp",
           "origin": "home:david",
-          "version": "3.0.8"
-        },
-        {
-          "name": "git",
-          "origin": "system",
-          "version": "2.54.0"
+          "version": "3.2.8"
         },
         {
           "name": "git",
           "origin": "home:david",
+          "version": "2.56.1"
+        },
+        {
+          "name": "git",
+          "origin": "system",
           "version": "2.56.1"
         },
         {
@@ -8565,12 +8576,12 @@
         {
           "name": "glibc",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glibc-locales",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glow",
@@ -8605,12 +8616,12 @@
         {
           "name": "go",
           "origin": "home:david",
-          "version": "1.26.10"
+          "version": "1.27.4"
         },
         {
           "name": "godot",
           "origin": "home:david",
-          "version": "4.6.3-stable"
+          "version": "4.7.2-stable"
         },
         {
           "name": "gofumpt",
@@ -8625,12 +8636,12 @@
         {
           "name": "gperftools",
           "origin": "home:david",
-          "version": "2.17.2"
+          "version": "2.18.1"
         },
         {
           "name": "gramps",
           "origin": "home:david",
-          "version": "6.0.6"
+          "version": "6.0.8"
         },
         {
           "name": "graphicsmagick",
@@ -8645,32 +8656,32 @@
         {
           "name": "gvfs",
           "origin": "system",
-          "version": "1.60.3"
+          "version": "1.62.0"
         },
         {
           "name": "gwenview",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "gzip",
           "origin": "home:david",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "gzip",
           "origin": "system",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "hadolint",
           "origin": "home:david",
-          "version": "2.14.0"
+          "version": "2.15.1"
         },
         {
           "name": "hardinfo2",
           "origin": "home:david",
-          "version": "2.2.16"
+          "version": "2.3.1"
         },
         {
           "name": "helix",
@@ -8715,7 +8726,7 @@
         {
           "name": "home-manager",
           "origin": "home:david",
-          "version": "0-unstable-2026-04-24"
+          "version": "0-unstable-2026-08-06"
         },
         {
           "name": "hostname-debian",
@@ -8740,7 +8751,7 @@
         {
           "name": "iceauth",
           "origin": "system",
-          "version": "1.0.10"
+          "version": "1.0.11"
         },
         {
           "name": "image_optim",
@@ -8750,7 +8761,7 @@
         {
           "name": "imagemagick",
           "origin": "home:david",
-          "version": "7.1.2-35"
+          "version": "7.1.2-36"
         },
         {
           "name": "inetutils",
@@ -8760,12 +8771,12 @@
         {
           "name": "inotify-tools",
           "origin": "home:david",
-          "version": "4.25.9.0"
+          "version": "4.26.287"
         },
         {
           "name": "inxi",
           "origin": "home:david",
-          "version": "3.3.40-1"
+          "version": "3.3.41-1"
         },
         {
           "name": "ioskeley-mono-NF",
@@ -8785,7 +8796,7 @@
         {
           "name": "ipcalc",
           "origin": "home:david",
-          "version": "1.0.3"
+          "version": "1.2.0"
         },
         {
           "name": "iperf",
@@ -8795,12 +8806,12 @@
         {
           "name": "iperf",
           "origin": "system",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "iproute2",
           "origin": "system",
-          "version": "7.0.0"
+          "version": "7.3.0"
         },
         {
           "name": "iptables",
@@ -8870,7 +8881,7 @@
         {
           "name": "k3s",
           "origin": "home:david",
-          "version": "1.35.10+k3s1"
+          "version": "1.36.7+k3s1"
         },
         {
           "name": "k9s",
@@ -8880,7 +8891,7 @@
         {
           "name": "kactivitymanagerd",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kakoune",
@@ -8890,12 +8901,12 @@
         {
           "name": "kate",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kauth",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kbd",
@@ -8905,62 +8916,62 @@
         {
           "name": "kclock",
           "origin": "home:david",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kcmutils",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kconfig",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
+        },
+        {
+          "name": "kcontacts",
+          "origin": "system",
+          "version": "6.32.0"
         },
         {
           "name": "kcoreaddons",
           "origin": "system",
-          "version": "6.26.0"
-        },
-        {
-          "name": "kdash",
-          "origin": "home:david",
-          "version": "1.1.2"
+          "version": "6.32.0"
         },
         {
           "name": "kde-cli-tools",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-gtk-config",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-inotify-survey",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kded",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kdegraphics-thumbnailers",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kdepim-runtime",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kdeplasma-addons",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "keepassxc",
@@ -8975,52 +8986,52 @@
         {
           "name": "kfilemetadata",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kglobalacceld",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kguiaddons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "khelpcenter",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kiconthemes",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kimageformats",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kinfocenter",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kio",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kio-admin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras-kf5",
@@ -9043,9 +9054,19 @@
           "version": "0.51.1"
         },
         {
+          "name": "kmail",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "kmail-account-wizard",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
           "name": "kmenuedit",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kmod",
@@ -9055,37 +9076,42 @@
         {
           "name": "knighttime",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "konsole",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
+        },
+        {
+          "name": "kontact",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "kpackage",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "krdp",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreenlocker",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kservice",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "ksnip",
@@ -9095,57 +9121,52 @@
         {
           "name": "ksystemstats",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "ktexteditor",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kubernetes-helm",
           "origin": "home:david",
-          "version": "3.20.2"
+          "version": "4.3.2"
         },
         {
           "name": "kunifiedpush",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwallet",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kwallet-pam",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwalletmanager",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwayland-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwin",
           "origin": "system",
-          "version": "6.6.6"
-        },
-        {
-          "name": "kwin-x11",
-          "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwrited",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "lazygit",
@@ -9169,12 +9190,12 @@
         },
         {
           "name": "less",
-          "origin": "system",
-          "version": "692"
+          "origin": "home:david",
+          "version": "710"
         },
         {
           "name": "less",
-          "origin": "home:david",
+          "origin": "system",
           "version": "710"
         },
         {
@@ -9190,7 +9211,7 @@
         {
           "name": "libcap",
           "origin": "system",
-          "version": "2.77"
+          "version": "2.78"
         },
         {
           "name": "libglvnd",
@@ -9200,22 +9221,22 @@
         {
           "name": "libjpeg-turbo",
           "origin": "home:david",
-          "version": "3.1.4"
+          "version": "3.2.1"
         },
         {
           "name": "libjxl",
           "origin": "home:david",
-          "version": "0.11.2"
+          "version": "0.13.0"
         },
         {
           "name": "libkscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libksysguard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libpcap",
@@ -9225,22 +9246,22 @@
         {
           "name": "libplasma",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libreoffice",
           "origin": "home:david",
-          "version": "26.2.7.3"
+          "version": "26.8.3.1"
         },
         {
           "name": "libressl",
           "origin": "system",
-          "version": "4.2.3"
+          "version": "4.4.1"
         },
         {
           "name": "librsvg",
           "origin": "home:david",
-          "version": "2.62.4"
+          "version": "2.63.4"
         },
         {
           "name": "libtiff",
@@ -9250,7 +9271,7 @@
         {
           "name": "libva-utils",
           "origin": "system",
-          "version": "2.23.0"
+          "version": "2.24.0"
         },
         {
           "name": "libwebp",
@@ -9295,7 +9316,7 @@
         {
           "name": "linux-pam",
           "origin": "system",
-          "version": "1.7.2"
+          "version": "1.7.3"
         },
         {
           "name": "lizard",
@@ -9310,7 +9331,7 @@
         {
           "name": "loupe",
           "origin": "home:david",
-          "version": "50.0"
+          "version": "51.0"
         },
         {
           "name": "lsd",
@@ -9320,7 +9341,7 @@
         {
           "name": "lsof",
           "origin": "home:david",
-          "version": "4.99.6"
+          "version": "4.99.7"
         },
         {
           "name": "lua-language-server",
@@ -9330,7 +9351,7 @@
         {
           "name": "luajit",
           "origin": "home:david",
-          "version": "2.1.1774638290"
+          "version": "2.1.1791890110"
         },
         {
           "name": "luarocks_bootstrap",
@@ -9340,7 +9361,7 @@
         {
           "name": "lvm2",
           "origin": "system",
-          "version": "2.03.39"
+          "version": "2.03.41"
         },
         {
           "name": "lxc",
@@ -9350,7 +9371,7 @@
         {
           "name": "lynx",
           "origin": "home:david",
-          "version": "2.9.2"
+          "version": "2.9.3"
         },
         {
           "name": "lz4",
@@ -9405,7 +9426,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-node-repl",
@@ -9435,12 +9456,17 @@
         {
           "name": "meld",
           "origin": "home:david",
-          "version": "3.23.1"
+          "version": "3.24.1"
         },
         {
           "name": "mergiraf",
           "origin": "home:david",
           "version": "0.20.0"
+        },
+        {
+          "name": "merkuro",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "miller",
@@ -9450,7 +9476,7 @@
         {
           "name": "milou",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "mise",
@@ -9460,7 +9486,7 @@
         {
           "name": "mission-center",
           "origin": "home:david",
-          "version": "1.1.0"
+          "version": "1.2.0"
         },
         {
           "name": "mkpasswd",
@@ -9475,7 +9501,7 @@
         {
           "name": "mold-unwrapped-wrapper",
           "origin": "home:david",
-          "version": "2.41.0"
+          "version": "3.0.0"
         },
         {
           "name": "monocraft",
@@ -9490,7 +9516,7 @@
         {
           "name": "mpv-with-scripts",
           "origin": "home:david",
-          "version": "0.41.0"
+          "version": "0.42.0"
         },
         {
           "name": "msedit",
@@ -9510,7 +9536,7 @@
         {
           "name": "mutt",
           "origin": "home:david",
-          "version": "2.3.3"
+          "version": "2.4.3"
         },
         {
           "name": "nano",
@@ -9530,7 +9556,7 @@
         {
           "name": "neovim",
           "origin": "system",
-          "version": "0.12.4"
+          "version": "0.12.7"
         },
         {
           "name": "neovim",
@@ -9540,17 +9566,17 @@
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "netcat-gnu",
@@ -9560,17 +9586,17 @@
         {
           "name": "networkmanager",
           "origin": "system",
-          "version": "1.56.0"
+          "version": "1.58.1"
         },
         {
           "name": "newsboat",
           "origin": "home:david",
-          "version": "2.43"
+          "version": "2.45.1"
         },
         {
           "name": "nix",
           "origin": "system",
-          "version": "2.34.9"
+          "version": "2.35.6"
         },
         {
           "name": "nix-bash-completions",
@@ -9625,7 +9651,7 @@
         {
           "name": "nixos-firewall-tool",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-generate-config",
@@ -9655,12 +9681,12 @@
         {
           "name": "nixos-option",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-rebuild-ng",
           "origin": "system",
-          "version": "26.05"
+          "version": "26.11"
         },
         {
           "name": "nixos-version",
@@ -9680,17 +9706,17 @@
         {
           "name": "nom",
           "origin": "home:david",
-          "version": "3.3.1"
+          "version": "3.3.3"
         },
         {
           "name": "nomacs",
           "origin": "home:david",
-          "version": "3.22.1"
+          "version": "3.23.3"
         },
         {
           "name": "ntfs3g",
           "origin": "system",
-          "version": "2026.9.18"
+          "version": "2026.11.30"
         },
         {
           "name": "nuclear",
@@ -9710,12 +9736,12 @@
         {
           "name": "nvidia-settings",
           "origin": "system",
-          "version": "595.112.07"
+          "version": "620.73.04"
         },
         {
           "name": "nvidia-x11",
           "origin": "system",
-          "version": "595.112.07"
+          "version": "620.73.04"
         },
         {
           "name": "nvme-cli",
@@ -9735,12 +9761,12 @@
         {
           "name": "ocean-sound-theme",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "okular",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "omp",
@@ -9780,12 +9806,12 @@
         {
           "name": "openssl",
           "origin": "home:david",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "openssl",
           "origin": "system",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "optipng",
@@ -9795,7 +9821,7 @@
         {
           "name": "orca",
           "origin": "system",
-          "version": "50.3"
+          "version": "51.1"
         },
         {
           "name": "osv-detector",
@@ -9815,7 +9841,7 @@
         {
           "name": "oxipng",
           "origin": "home:david",
-          "version": "10.1.1"
+          "version": "10.2.1"
         },
         {
           "name": "oxlint",
@@ -9840,7 +9866,7 @@
         {
           "name": "patch",
           "origin": "system",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "pavucontrol",
@@ -9885,17 +9911,17 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "pipewire",
           "origin": "system",
-          "version": "1.6.6"
+          "version": "1.6.12"
         },
         {
           "name": "pixelorama",
           "origin": "home:david",
-          "version": "1.1.8"
+          "version": "1.2.3"
         },
         {
           "name": "plantuml",
@@ -9905,52 +9931,52 @@
         {
           "name": "plasma-activities",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-browser-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-desktop",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-keyboard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-nm",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-pa",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-systemmonitor",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace-wallpapers",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "playwright-mcp",
@@ -9960,7 +9986,7 @@
         {
           "name": "plocate",
           "origin": "home:david",
-          "version": "1.1.24"
+          "version": "1.1.25"
         },
         {
           "name": "plocate-user-commands",
@@ -9970,7 +9996,7 @@
         {
           "name": "pngcheck",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "4.0.1"
         },
         {
           "name": "pngquant",
@@ -9980,12 +10006,12 @@
         {
           "name": "pocket-tts",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "4.0.1"
         },
         {
           "name": "podman",
           "origin": "system",
-          "version": "5.8.11"
+          "version": "6.2.1"
         },
         {
           "name": "podman-compose",
@@ -10005,12 +10031,12 @@
         {
           "name": "polkit",
           "origin": "system",
-          "version": "127"
+          "version": "128"
         },
         {
           "name": "polkit-kde-agent-1",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "poppler-utils",
@@ -10020,7 +10046,7 @@
         {
           "name": "postgresql",
           "origin": "home:david",
-          "version": "17.12"
+          "version": "18.7"
         },
         {
           "name": "posting",
@@ -10030,7 +10056,7 @@
         {
           "name": "powerdevil",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "powerline",
@@ -10050,12 +10076,12 @@
         {
           "name": "procps",
           "origin": "home:david",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procps",
           "origin": "system",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procs",
@@ -10095,12 +10121,12 @@
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "qbittorrent-enhanced",
           "origin": "home:david",
-          "version": "5.1.3.10"
+          "version": "5.2.3.10"
         },
         {
           "name": "qdirstat",
@@ -10110,47 +10136,47 @@
         {
           "name": "qqc2-breeze-style",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "qqc2-desktop-style",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "qrca",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "qtbase",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtimageformats",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtsvg",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qttools",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtvirtualkeyboard",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtwayland",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "rainfrog",
@@ -10160,7 +10186,7 @@
         {
           "name": "rar",
           "origin": "home:david",
-          "version": "7.21"
+          "version": "7.23"
         },
         {
           "name": "redpanda-rpk",
@@ -10170,7 +10196,7 @@
         {
           "name": "renderdoc",
           "origin": "home:david",
-          "version": "1.44"
+          "version": "1.47"
         },
         {
           "name": "riffdiff",
@@ -10250,17 +10276,17 @@
         {
           "name": "shadow",
           "origin": "system",
-          "version": "4.19.4"
+          "version": "4.20.4"
         },
         {
           "name": "shared-mime-info",
           "origin": "home:david",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shared-mime-info",
           "origin": "system",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shfmt",
@@ -10270,7 +10296,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.36.0"
+          "version": "8.38.0"
         },
         {
           "name": "sipcalc",
@@ -10280,7 +10306,7 @@
         {
           "name": "slack",
           "origin": "home:david",
-          "version": "4.49.89"
+          "version": "4.53.304"
         },
         {
           "name": "smartmontools",
@@ -10295,7 +10321,7 @@
         {
           "name": "solid",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "sound-theme-freedesktop",
@@ -10305,7 +10331,7 @@
         {
           "name": "spectacle",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "speech-dispatcher",
@@ -10320,12 +10346,12 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "spotify",
           "origin": "home:david",
-          "version": "1.2.90.451.gb094aab0"
+          "version": "1.2.95.453.g0eeebbed"
         },
         {
           "name": "sqlfluff",
@@ -10360,12 +10386,12 @@
         {
           "name": "steam",
           "origin": "system",
-          "version": "1.0.0.85"
+          "version": "1.0.0.87"
         },
         {
           "name": "steam-run",
           "origin": "system",
-          "version": "1.0.0.85"
+          "version": "1.0.0.87"
         },
         {
           "name": "stow",
@@ -10415,17 +10441,17 @@
         {
           "name": "sysstat",
           "origin": "home:david",
-          "version": "12.7.7"
+          "version": "12.8.1"
         },
         {
           "name": "systemd",
           "origin": "system",
-          "version": "260.5"
+          "version": "262.2"
         },
         {
           "name": "systemsettings",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "taplo",
@@ -10445,7 +10471,7 @@
         {
           "name": "texinfo-interactive",
           "origin": "system",
-          "version": "7.2"
+          "version": "7.3"
         },
         {
           "name": "thunderbird",
@@ -10465,12 +10491,12 @@
         {
           "name": "tinyxxd",
           "origin": "home:david",
-          "version": "1.3.15"
+          "version": "1.3.17"
         },
         {
           "name": "tlp",
           "origin": "system",
-          "version": "1.9.1"
+          "version": "1.10.2"
         },
         {
           "name": "tmux",
@@ -10513,6 +10539,11 @@
           "version": "2.2"
         },
         {
+          "name": "union",
+          "origin": "system",
+          "version": "6.8.4"
+        },
+        {
           "name": "universal-ctags",
           "origin": "home:david",
           "version": "6.2.1"
@@ -10530,7 +10561,7 @@
         {
           "name": "upx",
           "origin": "home:david",
-          "version": "5.1.1"
+          "version": "5.3.0"
         },
         {
           "name": "util-linux",
@@ -10610,7 +10641,7 @@
         {
           "name": "wezterm",
           "origin": "home:david",
-          "version": "0-unstable-2026-03-31"
+          "version": "0-unstable-2026-11-20"
         },
         {
           "name": "wget",
@@ -10625,7 +10656,7 @@
         {
           "name": "which",
           "origin": "system",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "win11-icon-theme",
@@ -10660,7 +10691,7 @@
         {
           "name": "wireplumber",
           "origin": "system",
-          "version": "0.5.14"
+          "version": "0.5.19"
         },
         {
           "name": "wispr-flow",
@@ -10710,7 +10741,7 @@
         {
           "name": "xdg-desktop-portal",
           "origin": "system",
-          "version": "1.20.4"
+          "version": "1.22.1"
         },
         {
           "name": "xdg-desktop-portal-gtk",
@@ -10720,7 +10751,7 @@
         {
           "name": "xdg-desktop-portal-kde",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "xdg-user-dirs",
@@ -10750,7 +10781,7 @@
         {
           "name": "xfsprogs",
           "origin": "system",
-          "version": "6.19.0"
+          "version": "7.2.1"
         },
         {
           "name": "xh",
@@ -10765,17 +10796,17 @@
         {
           "name": "xlsclients",
           "origin": "system",
-          "version": "1.1.5"
+          "version": "1.1.6"
         },
         {
           "name": "xnviewmp",
           "origin": "home:david",
-          "version": "1.11.2"
+          "version": "1.12.2"
         },
         {
           "name": "xorg-server",
           "origin": "system",
-          "version": "21.1.24"
+          "version": "21.1.25"
         },
         {
           "name": "xprop",
@@ -10795,22 +10826,22 @@
         {
           "name": "xrdb",
           "origin": "system",
-          "version": "1.2.2"
+          "version": "1.2.3"
         },
         {
           "name": "xset",
           "origin": "system",
-          "version": "1.2.5"
+          "version": "1.2.6"
         },
         {
           "name": "xsetroot",
           "origin": "system",
-          "version": "1.1.3"
+          "version": "1.1.4"
         },
         {
           "name": "xterm",
           "origin": "system",
-          "version": "410"
+          "version": "412"
         },
         {
           "name": "xwayland",
@@ -10840,7 +10871,7 @@
         {
           "name": "yank",
           "origin": "home:david",
-          "version": "1.3.0"
+          "version": "1.4.0"
         },
         {
           "name": "yazi",
@@ -10895,12 +10926,12 @@
         {
           "name": "zstd",
           "origin": "home:david",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zstd",
           "origin": "system",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zsv",
@@ -10921,7 +10952,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.59"
+          "version": "13.68"
         },
         {
           "name": "Pinta",
@@ -10936,7 +10967,7 @@
         {
           "name": "accountsservice",
           "origin": "system",
-          "version": "23.13.9"
+          "version": "26.27.3"
         },
         {
           "name": "acl",
@@ -10951,7 +10982,7 @@
         {
           "name": "age",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -10961,7 +10992,27 @@
         {
           "name": "akonadi",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-contacts",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-import-wizard",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadi-search",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "akonadiconsole",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "alacritty",
@@ -10976,12 +11027,12 @@
         {
           "name": "appimage-run",
           "origin": "system",
-          "version": ""
+          "version": "0"
         },
         {
           "name": "ark",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "ast-grep",
@@ -10991,7 +11042,7 @@
         {
           "name": "at-spi2-core",
           "origin": "system",
-          "version": "2.60.7"
+          "version": "2.62.1"
         },
         {
           "name": "attr",
@@ -11006,22 +11057,22 @@
         {
           "name": "aurorae",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "baloo",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "baloo-widgets",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "bash-interactive",
           "origin": "system",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bash-language-server",
@@ -11056,32 +11107,32 @@
         {
           "name": "bluedevil",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "bluez",
           "origin": "system",
-          "version": "5.86"
+          "version": "5.87"
         },
         {
           "name": "bluez-qt",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "breeze",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-gtk",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-icons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "brotli",
@@ -11131,7 +11182,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.107"
+          "version": "159.0.8154.112"
         },
         {
           "name": "cloc",
@@ -11161,7 +11212,7 @@
         {
           "name": "coreutils-full",
           "origin": "system",
-          "version": "9.11"
+          "version": "9.12"
         },
         {
           "name": "cpio",
@@ -11211,7 +11262,7 @@
         {
           "name": "dbus",
           "origin": "system",
-          "version": "1.16.2"
+          "version": "1.16.4"
         },
         {
           "name": "dbus-broker",
@@ -11221,7 +11272,7 @@
         {
           "name": "dconf",
           "origin": "system",
-          "version": "0.49.0"
+          "version": "51.0"
         },
         {
           "name": "deadnix",
@@ -11271,7 +11322,7 @@
         {
           "name": "discover",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "dockerfile-roast",
@@ -11281,12 +11332,12 @@
         {
           "name": "dolphin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dolphin-plugins",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dosfstools",
@@ -11301,7 +11352,7 @@
         {
           "name": "drkonqi",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "du-dust",
@@ -11346,12 +11397,12 @@
         {
           "name": "ed",
           "origin": "home:david",
-          "version": "1.22.5"
+          "version": "1.22.6"
         },
         {
           "name": "elisa",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "engram",
@@ -11371,12 +11422,12 @@
         {
           "name": "evolution",
           "origin": "home:david",
-          "version": "3.60.2"
+          "version": "3.62.0"
         },
         {
           "name": "exfatprogs",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "eza",
@@ -11406,22 +11457,22 @@
         {
           "name": "ffmpeg-full",
           "origin": "home:david",
-          "version": "8.1.3"
+          "version": "9.0.2"
         },
         {
           "name": "ffmpegthumbs",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "file",
           "origin": "home:david",
-          "version": "5.47"
+          "version": "5.48"
         },
         {
           "name": "findutils",
           "origin": "system",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "firefox",
@@ -11441,7 +11492,7 @@
         {
           "name": "fontconfig",
           "origin": "system",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "forgejo-cli",
@@ -11451,7 +11502,7 @@
         {
           "name": "frameworkintegration",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "fsearch",
@@ -11461,17 +11512,12 @@
         {
           "name": "fuse",
           "origin": "system",
-          "version": "2.9.9"
-        },
-        {
-          "name": "fuse",
-          "origin": "system",
-          "version": "3.17.4"
+          "version": "3.18.2"
         },
         {
           "name": "fwupd",
           "origin": "system",
-          "version": "2.1.4"
+          "version": "2.1.10"
         },
         {
           "name": "fzf",
@@ -11486,12 +11532,12 @@
         {
           "name": "gcc",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gcc-wrapper",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gdu",
@@ -11501,12 +11547,12 @@
         {
           "name": "geeqie",
           "origin": "home:david",
-          "version": "2.5"
+          "version": "3.3"
         },
         {
           "name": "geoclue",
           "origin": "system",
-          "version": "2.7.2"
+          "version": "2.8.2"
         },
         {
           "name": "gh",
@@ -11521,7 +11567,7 @@
         {
           "name": "gifsicle",
           "origin": "home:david",
-          "version": "1.96"
+          "version": "1.98"
         },
         {
           "name": "gigatoken",
@@ -11531,16 +11577,16 @@
         {
           "name": "gimp",
           "origin": "home:david",
-          "version": "3.0.8"
-        },
-        {
-          "name": "git",
-          "origin": "system",
-          "version": "2.54.0"
+          "version": "3.2.8"
         },
         {
           "name": "git",
           "origin": "home:david",
+          "version": "2.56.1"
+        },
+        {
+          "name": "git",
+          "origin": "system",
           "version": "2.56.1"
         },
         {
@@ -11566,12 +11612,12 @@
         {
           "name": "glibc",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glibc-locales",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glow",
@@ -11606,7 +11652,7 @@
         {
           "name": "go",
           "origin": "home:david",
-          "version": "1.26.10"
+          "version": "1.27.4"
         },
         {
           "name": "gofumpt",
@@ -11616,7 +11662,7 @@
         {
           "name": "google-chrome",
           "origin": "home:david",
-          "version": "159.0.8154.107"
+          "version": "159.0.8154.112"
         },
         {
           "name": "gparted",
@@ -11626,7 +11672,7 @@
         {
           "name": "gramps",
           "origin": "home:david",
-          "version": "6.0.6"
+          "version": "6.0.8"
         },
         {
           "name": "graphicsmagick",
@@ -11641,32 +11687,32 @@
         {
           "name": "gvfs",
           "origin": "system",
-          "version": "1.60.3"
+          "version": "1.62.0"
         },
         {
           "name": "gwenview",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "gzip",
           "origin": "home:david",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "gzip",
           "origin": "system",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "hadolint",
           "origin": "home:david",
-          "version": "2.14.0"
+          "version": "2.15.1"
         },
         {
           "name": "hardinfo2",
           "origin": "home:david",
-          "version": "2.2.16"
+          "version": "2.3.1"
         },
         {
           "name": "helix",
@@ -11711,7 +11757,7 @@
         {
           "name": "home-manager",
           "origin": "home:david",
-          "version": "0-unstable-2026-04-24"
+          "version": "0-unstable-2026-08-06"
         },
         {
           "name": "hostname-debian",
@@ -11736,7 +11782,7 @@
         {
           "name": "iceauth",
           "origin": "system",
-          "version": "1.0.10"
+          "version": "1.0.11"
         },
         {
           "name": "image_optim",
@@ -11746,7 +11792,7 @@
         {
           "name": "imagemagick",
           "origin": "home:david",
-          "version": "7.1.2-35"
+          "version": "7.1.2-36"
         },
         {
           "name": "inetutils",
@@ -11756,12 +11802,12 @@
         {
           "name": "inotify-tools",
           "origin": "home:david",
-          "version": "4.25.9.0"
+          "version": "4.26.287"
         },
         {
           "name": "inxi",
           "origin": "home:david",
-          "version": "3.3.40-1"
+          "version": "3.3.41-1"
         },
         {
           "name": "ioskeley-mono-NF",
@@ -11781,7 +11827,7 @@
         {
           "name": "ipcalc",
           "origin": "home:david",
-          "version": "1.0.3"
+          "version": "1.2.0"
         },
         {
           "name": "iperf",
@@ -11791,12 +11837,12 @@
         {
           "name": "iperf",
           "origin": "system",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "iproute2",
           "origin": "system",
-          "version": "7.0.0"
+          "version": "7.3.0"
         },
         {
           "name": "iptables",
@@ -11861,7 +11907,7 @@
         {
           "name": "kactivitymanagerd",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kakoune",
@@ -11871,12 +11917,12 @@
         {
           "name": "kate",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kauth",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kbd",
@@ -11886,62 +11932,62 @@
         {
           "name": "kclock",
           "origin": "home:david",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kcmutils",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kconfig",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
+        },
+        {
+          "name": "kcontacts",
+          "origin": "system",
+          "version": "6.32.0"
         },
         {
           "name": "kcoreaddons",
           "origin": "system",
-          "version": "6.26.0"
-        },
-        {
-          "name": "kdash",
-          "origin": "home:david",
-          "version": "1.1.2"
+          "version": "6.32.0"
         },
         {
           "name": "kde-cli-tools",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-gtk-config",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-inotify-survey",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kded",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kdegraphics-thumbnailers",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kdepim-runtime",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kdeplasma-addons",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "keepassxc",
@@ -11956,52 +12002,52 @@
         {
           "name": "kfilemetadata",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kglobalacceld",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kguiaddons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "khelpcenter",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kiconthemes",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kimageformats",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kinfocenter",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kio",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kio-admin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras-kf5",
@@ -12024,9 +12070,19 @@
           "version": "0.51.1"
         },
         {
+          "name": "kmail",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
+          "name": "kmail-account-wizard",
+          "origin": "system",
+          "version": "26.08.3"
+        },
+        {
           "name": "kmenuedit",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kmod",
@@ -12036,37 +12092,42 @@
         {
           "name": "knighttime",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "konsole",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
+        },
+        {
+          "name": "kontact",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "kpackage",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "krdp",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreenlocker",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kservice",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "ksnip",
@@ -12076,52 +12137,47 @@
         {
           "name": "ksystemstats",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "ktexteditor",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kunifiedpush",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwallet",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kwallet-pam",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwalletmanager",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwayland-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwin",
           "origin": "system",
-          "version": "6.6.6"
-        },
-        {
-          "name": "kwin-x11",
-          "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwrited",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "lazygit",
@@ -12145,12 +12201,12 @@
         },
         {
           "name": "less",
-          "origin": "system",
-          "version": "692"
+          "origin": "home:david",
+          "version": "710"
         },
         {
           "name": "less",
-          "origin": "home:david",
+          "origin": "system",
           "version": "710"
         },
         {
@@ -12166,42 +12222,42 @@
         {
           "name": "libcap",
           "origin": "system",
-          "version": "2.77"
+          "version": "2.78"
         },
         {
           "name": "libjpeg-turbo",
           "origin": "home:david",
-          "version": "3.1.4"
+          "version": "3.2.1"
         },
         {
           "name": "libjxl",
           "origin": "home:david",
-          "version": "0.11.2"
+          "version": "0.13.0"
         },
         {
           "name": "libkscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libksysguard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libplasma",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libressl",
           "origin": "system",
-          "version": "4.2.3"
+          "version": "4.4.1"
         },
         {
           "name": "librsvg",
           "origin": "home:david",
-          "version": "2.62.4"
+          "version": "2.63.4"
         },
         {
           "name": "libtiff",
@@ -12221,7 +12277,7 @@
         {
           "name": "linux-pam",
           "origin": "system",
-          "version": "1.7.2"
+          "version": "1.7.3"
         },
         {
           "name": "lizard",
@@ -12236,7 +12292,7 @@
         {
           "name": "loupe",
           "origin": "home:david",
-          "version": "50.0"
+          "version": "51.0"
         },
         {
           "name": "lsd",
@@ -12246,7 +12302,7 @@
         {
           "name": "lsof",
           "origin": "home:david",
-          "version": "4.99.6"
+          "version": "4.99.7"
         },
         {
           "name": "lua-language-server",
@@ -12256,7 +12312,7 @@
         {
           "name": "luajit",
           "origin": "home:david",
-          "version": "2.1.1774638290"
+          "version": "2.1.1791890110"
         },
         {
           "name": "luarocks_bootstrap",
@@ -12266,12 +12322,12 @@
         {
           "name": "lvm2",
           "origin": "system",
-          "version": "2.03.39"
+          "version": "2.03.41"
         },
         {
           "name": "lynx",
           "origin": "home:david",
-          "version": "2.9.2"
+          "version": "2.9.3"
         },
         {
           "name": "lz4",
@@ -12326,7 +12382,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-node-repl",
@@ -12356,12 +12412,17 @@
         {
           "name": "meld",
           "origin": "home:david",
-          "version": "3.23.1"
+          "version": "3.24.1"
         },
         {
           "name": "mergiraf",
           "origin": "home:david",
           "version": "0.20.0"
+        },
+        {
+          "name": "merkuro",
+          "origin": "system",
+          "version": "26.08.3"
         },
         {
           "name": "miller",
@@ -12371,7 +12432,7 @@
         {
           "name": "milou",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "mise",
@@ -12381,7 +12442,7 @@
         {
           "name": "mission-center",
           "origin": "home:david",
-          "version": "1.1.0"
+          "version": "1.2.0"
         },
         {
           "name": "mkpasswd",
@@ -12396,7 +12457,7 @@
         {
           "name": "mold-unwrapped-wrapper",
           "origin": "home:david",
-          "version": "2.41.0"
+          "version": "3.0.0"
         },
         {
           "name": "monocraft",
@@ -12411,7 +12472,7 @@
         {
           "name": "mpv-with-scripts",
           "origin": "home:david",
-          "version": "0.41.0"
+          "version": "0.42.0"
         },
         {
           "name": "msedit",
@@ -12431,7 +12492,7 @@
         {
           "name": "mutt",
           "origin": "home:david",
-          "version": "2.3.3"
+          "version": "2.4.3"
         },
         {
           "name": "nano",
@@ -12451,7 +12512,7 @@
         {
           "name": "neovim",
           "origin": "system",
-          "version": "0.12.4"
+          "version": "0.12.7"
         },
         {
           "name": "neovim",
@@ -12461,17 +12522,17 @@
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "netcat-gnu",
@@ -12481,17 +12542,17 @@
         {
           "name": "networkmanager",
           "origin": "system",
-          "version": "1.56.0"
+          "version": "1.58.1"
         },
         {
           "name": "newsboat",
           "origin": "home:david",
-          "version": "2.43"
+          "version": "2.45.1"
         },
         {
           "name": "nix",
           "origin": "system",
-          "version": "2.34.9"
+          "version": "2.35.6"
         },
         {
           "name": "nix-bash-completions",
@@ -12546,7 +12607,7 @@
         {
           "name": "nixos-firewall-tool",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-generate-config",
@@ -12576,12 +12637,12 @@
         {
           "name": "nixos-option",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-rebuild-ng",
           "origin": "system",
-          "version": "26.05"
+          "version": "26.11"
         },
         {
           "name": "nixos-version",
@@ -12601,17 +12662,17 @@
         {
           "name": "nom",
           "origin": "home:david",
-          "version": "3.3.1"
+          "version": "3.3.3"
         },
         {
           "name": "nomacs",
           "origin": "home:david",
-          "version": "3.22.1"
+          "version": "3.23.3"
         },
         {
           "name": "ntfs3g",
           "origin": "system",
-          "version": "2026.9.18"
+          "version": "2026.11.30"
         },
         {
           "name": "nvd",
@@ -12631,12 +12692,12 @@
         {
           "name": "ocean-sound-theme",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "okular",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "omp",
@@ -12671,12 +12732,12 @@
         {
           "name": "openssl",
           "origin": "home:david",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "openssl",
           "origin": "system",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "optipng",
@@ -12686,7 +12747,7 @@
         {
           "name": "orca",
           "origin": "system",
-          "version": "50.3"
+          "version": "51.1"
         },
         {
           "name": "osv-detector",
@@ -12706,7 +12767,7 @@
         {
           "name": "oxipng",
           "origin": "home:david",
-          "version": "10.1.1"
+          "version": "10.2.1"
         },
         {
           "name": "oxlint",
@@ -12731,7 +12792,7 @@
         {
           "name": "patch",
           "origin": "system",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "pciutils",
@@ -12771,17 +12832,17 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "pipewire",
           "origin": "system",
-          "version": "1.6.6"
+          "version": "1.6.12"
         },
         {
           "name": "pixelorama",
           "origin": "home:david",
-          "version": "1.1.8"
+          "version": "1.2.3"
         },
         {
           "name": "plantuml",
@@ -12791,52 +12852,52 @@
         {
           "name": "plasma-activities",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-browser-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-desktop",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-keyboard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-nm",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-pa",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-systemmonitor",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace-wallpapers",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "playwright-mcp",
@@ -12846,7 +12907,7 @@
         {
           "name": "plocate",
           "origin": "home:david",
-          "version": "1.1.24"
+          "version": "1.1.25"
         },
         {
           "name": "plocate-user-commands",
@@ -12856,7 +12917,7 @@
         {
           "name": "pngcheck",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "4.0.1"
         },
         {
           "name": "pngquant",
@@ -12866,7 +12927,7 @@
         {
           "name": "podman",
           "origin": "system",
-          "version": "5.8.11"
+          "version": "6.2.1"
         },
         {
           "name": "podman-compose",
@@ -12886,12 +12947,12 @@
         {
           "name": "polkit",
           "origin": "system",
-          "version": "127"
+          "version": "128"
         },
         {
           "name": "polkit-kde-agent-1",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "poppler-utils",
@@ -12906,7 +12967,7 @@
         {
           "name": "powerdevil",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "powerline",
@@ -12926,12 +12987,12 @@
         {
           "name": "procps",
           "origin": "home:david",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procps",
           "origin": "system",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procs",
@@ -12966,12 +13027,12 @@
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "qbittorrent-enhanced",
           "origin": "home:david",
-          "version": "5.1.3.10"
+          "version": "5.2.3.10"
         },
         {
           "name": "qdirstat",
@@ -12981,47 +13042,47 @@
         {
           "name": "qqc2-breeze-style",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "qqc2-desktop-style",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "qrca",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "qtbase",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtimageformats",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtsvg",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qttools",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtvirtualkeyboard",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtwayland",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "rainfrog",
@@ -13031,7 +13092,7 @@
         {
           "name": "rar",
           "origin": "home:david",
-          "version": "7.21"
+          "version": "7.23"
         },
         {
           "name": "riffdiff",
@@ -13111,17 +13172,17 @@
         {
           "name": "shadow",
           "origin": "system",
-          "version": "4.19.4"
+          "version": "4.20.4"
         },
         {
           "name": "shared-mime-info",
           "origin": "home:david",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shared-mime-info",
           "origin": "system",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shfmt",
@@ -13131,7 +13192,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.36.0"
+          "version": "8.38.0"
         },
         {
           "name": "sipcalc",
@@ -13151,7 +13212,7 @@
         {
           "name": "solid",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "sound-theme-freedesktop",
@@ -13161,7 +13222,7 @@
         {
           "name": "spectacle",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "speech-dispatcher",
@@ -13176,12 +13237,12 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "spotify",
           "origin": "home:david",
-          "version": "1.2.90.451.gb094aab0"
+          "version": "1.2.95.453.g0eeebbed"
         },
         {
           "name": "sqlfluff",
@@ -13261,17 +13322,17 @@
         {
           "name": "sysstat",
           "origin": "home:david",
-          "version": "12.7.7"
+          "version": "12.8.1"
         },
         {
           "name": "systemd",
           "origin": "system",
-          "version": "260.5"
+          "version": "262.2"
         },
         {
           "name": "systemsettings",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "t3code",
@@ -13291,7 +13352,7 @@
         {
           "name": "texinfo-interactive",
           "origin": "system",
-          "version": "7.2"
+          "version": "7.3"
         },
         {
           "name": "thunderbird",
@@ -13311,12 +13372,12 @@
         {
           "name": "tinyxxd",
           "origin": "home:david",
-          "version": "1.3.15"
+          "version": "1.3.17"
         },
         {
           "name": "tlp",
           "origin": "system",
-          "version": "1.9.1"
+          "version": "1.10.2"
         },
         {
           "name": "tmux",
@@ -13359,6 +13420,11 @@
           "version": "2.2"
         },
         {
+          "name": "union",
+          "origin": "system",
+          "version": "6.8.4"
+        },
+        {
           "name": "universal-ctags",
           "origin": "home:david",
           "version": "6.2.1"
@@ -13376,7 +13442,7 @@
         {
           "name": "upx",
           "origin": "home:david",
-          "version": "5.1.1"
+          "version": "5.3.0"
         },
         {
           "name": "util-linux",
@@ -13436,7 +13502,7 @@
         {
           "name": "wezterm",
           "origin": "home:david",
-          "version": "0-unstable-2026-03-31"
+          "version": "0-unstable-2026-11-20"
         },
         {
           "name": "wget",
@@ -13446,7 +13512,7 @@
         {
           "name": "which",
           "origin": "system",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "win11-icon-theme",
@@ -13476,7 +13542,7 @@
         {
           "name": "wireplumber",
           "origin": "system",
-          "version": "0.5.14"
+          "version": "0.5.19"
         },
         {
           "name": "wispr-flow",
@@ -13516,7 +13582,7 @@
         {
           "name": "xdg-desktop-portal",
           "origin": "system",
-          "version": "1.20.4"
+          "version": "1.22.1"
         },
         {
           "name": "xdg-desktop-portal-gtk",
@@ -13526,7 +13592,7 @@
         {
           "name": "xdg-desktop-portal-kde",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "xdg-user-dirs",
@@ -13566,17 +13632,17 @@
         {
           "name": "xlsclients",
           "origin": "system",
-          "version": "1.1.5"
+          "version": "1.1.6"
         },
         {
           "name": "xnviewmp",
           "origin": "home:david",
-          "version": "1.11.2"
+          "version": "1.12.2"
         },
         {
           "name": "xorg-server",
           "origin": "system",
-          "version": "21.1.24"
+          "version": "21.1.25"
         },
         {
           "name": "xprop",
@@ -13596,22 +13662,22 @@
         {
           "name": "xrdb",
           "origin": "system",
-          "version": "1.2.2"
+          "version": "1.2.3"
         },
         {
           "name": "xset",
           "origin": "system",
-          "version": "1.2.5"
+          "version": "1.2.6"
         },
         {
           "name": "xsetroot",
           "origin": "system",
-          "version": "1.1.3"
+          "version": "1.1.4"
         },
         {
           "name": "xterm",
           "origin": "system",
-          "version": "410"
+          "version": "412"
         },
         {
           "name": "xwayland",
@@ -13641,7 +13707,7 @@
         {
           "name": "yank",
           "origin": "home:david",
-          "version": "1.3.0"
+          "version": "1.4.0"
         },
         {
           "name": "yazi",
@@ -13696,12 +13762,12 @@
         {
           "name": "zstd",
           "origin": "home:david",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zstd",
           "origin": "system",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zsv",
@@ -13732,7 +13798,7 @@
         {
           "name": "age",
           "origin": "home:david",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -13762,12 +13828,12 @@
         {
           "name": "bash-interactive",
           "origin": "home:david",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bash-interactive",
           "origin": "system",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bat",
@@ -13822,7 +13888,7 @@
         {
           "name": "coreutils",
           "origin": "home:david",
-          "version": "9.11"
+          "version": "9.12"
         },
         {
           "name": "cpio",
@@ -13952,7 +14018,7 @@
         {
           "name": "findutils",
           "origin": "home:david",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "flameshot",
@@ -14012,7 +14078,7 @@
         {
           "name": "gzip",
           "origin": "home:david",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "helix",
@@ -14072,7 +14138,7 @@
         {
           "name": "iperf",
           "origin": "home:david",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "iterm2",
@@ -14182,7 +14248,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-playwright",
@@ -14232,22 +14298,22 @@
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "nix",
           "origin": "system",
-          "version": "2.34.9+1"
+          "version": "2.35.6"
         },
         {
           "name": "nix-index",
@@ -14297,7 +14363,7 @@
         {
           "name": "openssl",
           "origin": "home:david",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "ov",
@@ -14312,7 +14378,7 @@
         {
           "name": "patch",
           "origin": "home:david",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "perl",
@@ -14322,7 +14388,7 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "playwright-mcp",
@@ -14352,7 +14418,7 @@
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "raycast",
@@ -14387,7 +14453,7 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "sqruff",
@@ -14417,7 +14483,7 @@
         {
           "name": "texinfo-interactive",
           "origin": "system",
-          "version": "7.2"
+          "version": "7.3"
         },
         {
           "name": "time",
@@ -14487,7 +14553,7 @@
         {
           "name": "which",
           "origin": "home:david",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "worktrunk",
@@ -14512,17 +14578,17 @@
         {
           "name": "zsh",
           "origin": "system",
-          "version": "5.9.1"
+          "version": "5.9.2"
         },
         {
           "name": "zstd",
           "origin": "home:david",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zulu-ca-jdk",
           "origin": "home:david",
-          "version": "17.0.19"
+          "version": "17.0.21.1"
         }
       ]
     },
@@ -14543,7 +14609,7 @@
         {
           "name": "age",
           "origin": "home:david",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -14563,7 +14629,7 @@
         {
           "name": "bash-interactive",
           "origin": "home:david",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bat",
@@ -14728,7 +14794,7 @@
         {
           "name": "findutils",
           "origin": "home:david",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "flameshot",
@@ -14783,7 +14849,7 @@
         {
           "name": "gzip",
           "origin": "home:david",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "helix",
@@ -14848,7 +14914,7 @@
         {
           "name": "iperf",
           "origin": "home:david",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "jujutsu",
@@ -14943,7 +15009,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-node-repl",
@@ -15003,17 +15069,17 @@
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "nix-index",
@@ -15053,7 +15119,7 @@
         {
           "name": "openssl",
           "origin": "home:david",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "ov",
@@ -15068,7 +15134,7 @@
         {
           "name": "patch",
           "origin": "home:david",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "perl",
@@ -15078,7 +15144,7 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "playwright-mcp",
@@ -15088,7 +15154,7 @@
         {
           "name": "plocate",
           "origin": "home:david",
-          "version": "1.1.24"
+          "version": "1.1.25"
         },
         {
           "name": "plocate-user-commands",
@@ -15108,7 +15174,7 @@
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "riffdiff",
@@ -15138,7 +15204,7 @@
         {
           "name": "shared-mime-info",
           "origin": "home:david",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shfmt",
@@ -15148,7 +15214,7 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "sqruff",
@@ -15238,7 +15304,7 @@
         {
           "name": "which",
           "origin": "home:david",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "wl-clipboard",
@@ -15273,7 +15339,7 @@
         {
           "name": "zstd",
           "origin": "home:david",
-          "version": "1.5.7"
+          "version": "1.6.0"
         }
       ]
     },
@@ -15284,7 +15350,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.59"
+          "version": "13.68"
         },
         {
           "name": "Pinta",
@@ -15299,7 +15365,7 @@
         {
           "name": "accountsservice",
           "origin": "system",
-          "version": "23.13.9"
+          "version": "26.27.3"
         },
         {
           "name": "acl",
@@ -15314,7 +15380,7 @@
         {
           "name": "age",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.0"
         },
         {
           "name": "agent-memory",
@@ -15334,17 +15400,17 @@
         {
           "name": "android-tools",
           "origin": "system",
-          "version": "35.0.2"
+          "version": "37.0.0p1"
         },
         {
           "name": "appimage-run",
           "origin": "system",
-          "version": ""
+          "version": "0"
         },
         {
           "name": "ark",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "ast-grep",
@@ -15364,22 +15430,22 @@
         {
           "name": "aurorae",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "baloo",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "baloo-widgets",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "bash-interactive",
           "origin": "system",
-          "version": "5.3p9"
+          "version": "5.3p20"
         },
         {
           "name": "bash-language-server",
@@ -15419,17 +15485,17 @@
         {
           "name": "breeze",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-gtk",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "breeze-icons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "brotli",
@@ -15479,7 +15545,7 @@
         {
           "name": "chromium",
           "origin": "home:david",
-          "version": "159.0.8154.107"
+          "version": "159.0.8154.112"
         },
         {
           "name": "cloc",
@@ -15514,7 +15580,7 @@
         {
           "name": "coreutils-full",
           "origin": "system",
-          "version": "9.11"
+          "version": "9.12"
         },
         {
           "name": "cpio",
@@ -15539,12 +15605,12 @@
         {
           "name": "cuda-merged",
           "origin": "system",
-          "version": "12.9"
+          "version": "13.5"
         },
         {
           "name": "cudnn",
           "origin": "system",
-          "version": "9.22.0.52"
+          "version": "9.27.0.42"
         },
         {
           "name": "curl",
@@ -15569,7 +15635,7 @@
         {
           "name": "dbus",
           "origin": "system",
-          "version": "1.16.2"
+          "version": "1.16.4"
         },
         {
           "name": "dbus-broker",
@@ -15579,7 +15645,7 @@
         {
           "name": "dconf",
           "origin": "system",
-          "version": "0.49.0"
+          "version": "51.0"
         },
         {
           "name": "deadnix",
@@ -15629,7 +15695,7 @@
         {
           "name": "discover",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "dockerfile-roast",
@@ -15639,12 +15705,12 @@
         {
           "name": "dolphin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dolphin-plugins",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "dosfstools",
@@ -15664,7 +15730,7 @@
         {
           "name": "drkonqi",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "du-dust",
@@ -15709,17 +15775,17 @@
         {
           "name": "ed",
           "origin": "home:david",
-          "version": "1.22.5"
+          "version": "1.22.6"
         },
         {
           "name": "eden",
           "origin": "home:david",
-          "version": "0.1.1"
+          "version": "0.2.1"
         },
         {
           "name": "elisa",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "engram",
@@ -15744,17 +15810,17 @@
         {
           "name": "evolution",
           "origin": "home:david",
-          "version": "3.60.2"
+          "version": "3.62.0"
         },
         {
           "name": "exfatprogs",
           "origin": "home:david",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "exfatprogs",
           "origin": "system",
-          "version": "1.3.2"
+          "version": "1.4.4"
         },
         {
           "name": "eza",
@@ -15784,22 +15850,22 @@
         {
           "name": "ffmpeg-full",
           "origin": "home:david",
-          "version": "8.1.3"
+          "version": "9.0.2"
         },
         {
           "name": "ffmpegthumbs",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "file",
           "origin": "home:david",
-          "version": "5.47"
+          "version": "5.48"
         },
         {
           "name": "findutils",
           "origin": "system",
-          "version": "4.10.0"
+          "version": "4.11.0"
         },
         {
           "name": "firefox",
@@ -15829,12 +15895,12 @@
         {
           "name": "fontconfig",
           "origin": "home:david",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "fontconfig",
           "origin": "system",
-          "version": "2.17.1"
+          "version": "2.18.4"
         },
         {
           "name": "forgejo-cli",
@@ -15844,7 +15910,7 @@
         {
           "name": "frameworkintegration",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "freetype",
@@ -15864,17 +15930,12 @@
         {
           "name": "fuse",
           "origin": "system",
-          "version": "2.9.9"
-        },
-        {
-          "name": "fuse",
-          "origin": "system",
-          "version": "3.17.4"
+          "version": "3.18.2"
         },
         {
           "name": "fwupd",
           "origin": "system",
-          "version": "2.1.4"
+          "version": "2.1.10"
         },
         {
           "name": "fzf",
@@ -15889,12 +15950,12 @@
         {
           "name": "gcc",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gcc-wrapper",
           "origin": "home:david",
-          "version": "15.3.0"
+          "version": "16.2.0"
         },
         {
           "name": "gdu",
@@ -15904,12 +15965,12 @@
         {
           "name": "geeqie",
           "origin": "home:david",
-          "version": "2.5"
+          "version": "3.3"
         },
         {
           "name": "geoclue",
           "origin": "system",
-          "version": "2.7.2"
+          "version": "2.8.2"
         },
         {
           "name": "gh",
@@ -15924,7 +15985,7 @@
         {
           "name": "gifsicle",
           "origin": "home:david",
-          "version": "1.96"
+          "version": "1.98"
         },
         {
           "name": "gigatoken",
@@ -15934,16 +15995,16 @@
         {
           "name": "gimp",
           "origin": "home:david",
-          "version": "3.0.8"
-        },
-        {
-          "name": "git",
-          "origin": "system",
-          "version": "2.54.0"
+          "version": "3.2.8"
         },
         {
           "name": "git",
           "origin": "home:david",
+          "version": "2.56.1"
+        },
+        {
+          "name": "git",
+          "origin": "system",
           "version": "2.56.1"
         },
         {
@@ -15969,12 +16030,12 @@
         {
           "name": "glibc",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glibc-locales",
           "origin": "system",
-          "version": "2.42"
+          "version": "2.44"
         },
         {
           "name": "glow",
@@ -16009,7 +16070,7 @@
         {
           "name": "go",
           "origin": "home:david",
-          "version": "1.26.10"
+          "version": "1.27.4"
         },
         {
           "name": "gofumpt",
@@ -16019,7 +16080,7 @@
         {
           "name": "google-chrome",
           "origin": "home:david",
-          "version": "159.0.8154.107"
+          "version": "159.0.8154.112"
         },
         {
           "name": "gparted",
@@ -16029,12 +16090,12 @@
         {
           "name": "gperftools",
           "origin": "home:david",
-          "version": "2.17.2"
+          "version": "2.18.1"
         },
         {
           "name": "gramps",
           "origin": "home:david",
-          "version": "6.0.6"
+          "version": "6.0.8"
         },
         {
           "name": "graphicsmagick",
@@ -16049,32 +16110,32 @@
         {
           "name": "gvfs",
           "origin": "system",
-          "version": "1.60.3"
+          "version": "1.62.0"
         },
         {
           "name": "gwenview",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "gzip",
           "origin": "home:david",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "gzip",
           "origin": "system",
-          "version": "1.14"
+          "version": "1.15"
         },
         {
           "name": "hadolint",
           "origin": "home:david",
-          "version": "2.14.0"
+          "version": "2.15.1"
         },
         {
           "name": "hardinfo2",
           "origin": "home:david",
-          "version": "2.2.16"
+          "version": "2.3.1"
         },
         {
           "name": "helix",
@@ -16119,7 +16180,7 @@
         {
           "name": "home-manager",
           "origin": "home:david",
-          "version": "0-unstable-2026-04-24"
+          "version": "0-unstable-2026-08-06"
         },
         {
           "name": "hostname-debian",
@@ -16144,7 +16205,7 @@
         {
           "name": "iceauth",
           "origin": "system",
-          "version": "1.0.10"
+          "version": "1.0.11"
         },
         {
           "name": "image_optim",
@@ -16154,7 +16215,7 @@
         {
           "name": "imagemagick",
           "origin": "home:david",
-          "version": "7.1.2-35"
+          "version": "7.1.2-36"
         },
         {
           "name": "inetutils",
@@ -16164,12 +16225,12 @@
         {
           "name": "inotify-tools",
           "origin": "home:david",
-          "version": "4.25.9.0"
+          "version": "4.26.287"
         },
         {
           "name": "inxi",
           "origin": "home:david",
-          "version": "3.3.40-1"
+          "version": "3.3.41-1"
         },
         {
           "name": "ioskeley-mono-NF",
@@ -16189,7 +16250,7 @@
         {
           "name": "ipcalc",
           "origin": "home:david",
-          "version": "1.0.3"
+          "version": "1.2.0"
         },
         {
           "name": "iperf",
@@ -16199,12 +16260,12 @@
         {
           "name": "iperf",
           "origin": "system",
-          "version": "3.20"
+          "version": "3.21"
         },
         {
           "name": "iproute2",
           "origin": "system",
-          "version": "7.0.0"
+          "version": "7.3.0"
         },
         {
           "name": "iptables",
@@ -16259,7 +16320,7 @@
         {
           "name": "kactivitymanagerd",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kakoune",
@@ -16269,12 +16330,12 @@
         {
           "name": "kate",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kauth",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kbd",
@@ -16284,57 +16345,52 @@
         {
           "name": "kclock",
           "origin": "home:david",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kcmutils",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kconfig",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kcoreaddons",
           "origin": "system",
-          "version": "6.26.0"
-        },
-        {
-          "name": "kdash",
-          "origin": "home:david",
-          "version": "1.1.2"
+          "version": "6.32.0"
         },
         {
           "name": "kde-cli-tools",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-gtk-config",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kde-inotify-survey",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kded",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kdegraphics-thumbnailers",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kdeplasma-addons",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "keepassxc",
@@ -16349,52 +16405,52 @@
         {
           "name": "kfilemetadata",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kglobalacceld",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kguiaddons",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "khelpcenter",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kiconthemes",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kimageformats",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kinfocenter",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kio",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kio-admin",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kio-extras-kf5",
@@ -16419,7 +16475,7 @@
         {
           "name": "kmenuedit",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kmod",
@@ -16429,37 +16485,37 @@
         {
           "name": "knighttime",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "konsole",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kpackage",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "krdp",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kscreenlocker",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kservice",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "ksnip",
@@ -16469,57 +16525,52 @@
         {
           "name": "ksystemstats",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "ktexteditor",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kubernetes-helm",
           "origin": "home:david",
-          "version": "3.20.2"
+          "version": "4.3.2"
         },
         {
           "name": "kunifiedpush",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwallet",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "kwallet-pam",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwalletmanager",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "kwayland-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwin",
           "origin": "system",
-          "version": "6.6.6"
-        },
-        {
-          "name": "kwin-x11",
-          "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "kwrited",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "lazygit",
@@ -16543,12 +16594,12 @@
         },
         {
           "name": "less",
-          "origin": "system",
-          "version": "692"
+          "origin": "home:david",
+          "version": "710"
         },
         {
           "name": "less",
-          "origin": "home:david",
+          "origin": "system",
           "version": "710"
         },
         {
@@ -16564,7 +16615,7 @@
         {
           "name": "libcap",
           "origin": "system",
-          "version": "2.77"
+          "version": "2.78"
         },
         {
           "name": "libglvnd",
@@ -16574,22 +16625,22 @@
         {
           "name": "libjpeg-turbo",
           "origin": "home:david",
-          "version": "3.1.4"
+          "version": "3.2.1"
         },
         {
           "name": "libjxl",
           "origin": "home:david",
-          "version": "0.11.2"
+          "version": "0.13.0"
         },
         {
           "name": "libkscreen",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libksysguard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libpcap",
@@ -16599,17 +16650,17 @@
         {
           "name": "libplasma",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "libressl",
           "origin": "system",
-          "version": "4.2.3"
+          "version": "4.4.1"
         },
         {
           "name": "librsvg",
           "origin": "home:david",
-          "version": "2.62.4"
+          "version": "2.63.4"
         },
         {
           "name": "libtiff",
@@ -16619,12 +16670,12 @@
         {
           "name": "libva-utils",
           "origin": "system",
-          "version": "2.23.0"
+          "version": "2.24.0"
         },
         {
           "name": "libvirt",
           "origin": "system",
-          "version": "12.2.0"
+          "version": "12.8.0"
         },
         {
           "name": "libwebp",
@@ -16669,7 +16720,7 @@
         {
           "name": "linux-pam",
           "origin": "system",
-          "version": "1.7.2"
+          "version": "1.7.3"
         },
         {
           "name": "lizard",
@@ -16684,7 +16735,7 @@
         {
           "name": "loupe",
           "origin": "home:david",
-          "version": "50.0"
+          "version": "51.0"
         },
         {
           "name": "lsd",
@@ -16694,7 +16745,7 @@
         {
           "name": "lsof",
           "origin": "home:david",
-          "version": "4.99.6"
+          "version": "4.99.7"
         },
         {
           "name": "lua-language-server",
@@ -16704,7 +16755,7 @@
         {
           "name": "luajit",
           "origin": "home:david",
-          "version": "2.1.1774638290"
+          "version": "2.1.1791890110"
         },
         {
           "name": "luarocks_bootstrap",
@@ -16714,7 +16765,7 @@
         {
           "name": "lvm2",
           "origin": "system",
-          "version": "2.03.39"
+          "version": "2.03.41"
         },
         {
           "name": "lxc",
@@ -16724,7 +16775,7 @@
         {
           "name": "lynx",
           "origin": "home:david",
-          "version": "2.9.2"
+          "version": "2.9.3"
         },
         {
           "name": "lz4",
@@ -16779,7 +16830,7 @@
         {
           "name": "mcp-nixos",
           "origin": "home:david",
-          "version": "2.4.3"
+          "version": "3.0.2"
         },
         {
           "name": "mcp-node-repl",
@@ -16809,7 +16860,7 @@
         {
           "name": "meld",
           "origin": "home:david",
-          "version": "3.23.1"
+          "version": "3.24.1"
         },
         {
           "name": "mergiraf",
@@ -16824,7 +16875,7 @@
         {
           "name": "milou",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "mise",
@@ -16834,7 +16885,7 @@
         {
           "name": "mission-center",
           "origin": "home:david",
-          "version": "1.1.0"
+          "version": "1.2.0"
         },
         {
           "name": "mkpasswd",
@@ -16849,7 +16900,7 @@
         {
           "name": "mold-unwrapped-wrapper",
           "origin": "home:david",
-          "version": "2.41.0"
+          "version": "3.0.0"
         },
         {
           "name": "monocraft",
@@ -16864,7 +16915,7 @@
         {
           "name": "mpv-with-scripts",
           "origin": "home:david",
-          "version": "0.41.0"
+          "version": "0.42.0"
         },
         {
           "name": "msedit",
@@ -16884,7 +16935,7 @@
         {
           "name": "mutt",
           "origin": "home:david",
-          "version": "2.3.3"
+          "version": "2.4.3"
         },
         {
           "name": "nano",
@@ -16894,7 +16945,7 @@
         {
           "name": "nccl",
           "origin": "system",
-          "version": "2.28.7-1"
+          "version": "2.32.6-1"
         },
         {
           "name": "ncdu",
@@ -16909,7 +16960,7 @@
         {
           "name": "neovim",
           "origin": "system",
-          "version": "0.12.4"
+          "version": "0.12.7"
         },
         {
           "name": "neovim",
@@ -16919,17 +16970,17 @@
         {
           "name": "nerd-fonts-bigblue-terminal",
           "origin": "home:david",
-          "version": "3.4.0"
+          "version": "3.5.0"
         },
         {
           "name": "nerd-fonts-iosevka",
           "origin": "home:david",
-          "version": "3.4.0+33.2.1"
+          "version": "3.5.0+34.8.0"
         },
         {
           "name": "nerd-fonts-jetbrains-mono",
           "origin": "home:david",
-          "version": "3.4.0+2.304"
+          "version": "3.5.0+2.304"
         },
         {
           "name": "netcat-gnu",
@@ -16939,17 +16990,17 @@
         {
           "name": "networkmanager",
           "origin": "system",
-          "version": "1.56.0"
+          "version": "1.58.1"
         },
         {
           "name": "newsboat",
           "origin": "home:david",
-          "version": "2.43"
+          "version": "2.45.1"
         },
         {
           "name": "nix",
           "origin": "system",
-          "version": "2.34.9"
+          "version": "2.35.6"
         },
         {
           "name": "nix-bash-completions",
@@ -17004,7 +17055,7 @@
         {
           "name": "nixos-firewall-tool",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-generate-config",
@@ -17034,12 +17085,12 @@
         {
           "name": "nixos-option",
           "origin": "system",
-          "version": ""
+          "version": "26.11"
         },
         {
           "name": "nixos-rebuild-ng",
           "origin": "system",
-          "version": "26.05"
+          "version": "26.11"
         },
         {
           "name": "nixos-version",
@@ -17059,17 +17110,22 @@
         {
           "name": "nom",
           "origin": "home:david",
-          "version": "3.3.1"
+          "version": "3.3.3"
         },
         {
           "name": "nomacs",
           "origin": "home:david",
-          "version": "3.22.1"
+          "version": "3.23.3"
         },
         {
           "name": "ntfs3g",
           "origin": "system",
-          "version": "2026.9.18"
+          "version": "2026.11.30"
+        },
+        {
+          "name": "ntfsprogs-plus",
+          "origin": "system",
+          "version": "1.0.0"
         },
         {
           "name": "nvd",
@@ -17104,12 +17160,12 @@
         {
           "name": "ocean-sound-theme",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "okular",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "omp",
@@ -17144,12 +17200,12 @@
         {
           "name": "openssl",
           "origin": "home:david",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "openssl",
           "origin": "system",
-          "version": "3.6.5"
+          "version": "3.5.9"
         },
         {
           "name": "optipng",
@@ -17174,7 +17230,7 @@
         {
           "name": "oxipng",
           "origin": "home:david",
-          "version": "10.1.1"
+          "version": "10.2.1"
         },
         {
           "name": "oxlint",
@@ -17204,7 +17260,7 @@
         {
           "name": "patch",
           "origin": "system",
-          "version": "2.8"
+          "version": "2.8.1"
         },
         {
           "name": "pavucontrol",
@@ -17249,12 +17305,12 @@
         {
           "name": "piper-tts",
           "origin": "home:david",
-          "version": "1.4.2"
+          "version": "1.8.0"
         },
         {
           "name": "pipewire",
           "origin": "system",
-          "version": "1.6.6"
+          "version": "1.6.12"
         },
         {
           "name": "plantuml",
@@ -17264,52 +17320,52 @@
         {
           "name": "plasma-activities",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-browser-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-desktop",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-integration",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-keyboard",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-nm",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-pa",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-systemmonitor",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "plasma-workspace-wallpapers",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "playwright-cli",
@@ -17324,7 +17380,7 @@
         {
           "name": "plocate",
           "origin": "home:david",
-          "version": "1.1.24"
+          "version": "1.1.25"
         },
         {
           "name": "plocate-user-commands",
@@ -17334,7 +17390,7 @@
         {
           "name": "pngcheck",
           "origin": "home:david",
-          "version": "3.0.2"
+          "version": "4.0.1"
         },
         {
           "name": "pngquant",
@@ -17344,17 +17400,17 @@
         {
           "name": "pocket-tts",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "4.0.1"
         },
         {
           "name": "polkit",
           "origin": "system",
-          "version": "127"
+          "version": "128"
         },
         {
           "name": "polkit-kde-agent-1",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "poppler-utils",
@@ -17364,7 +17420,7 @@
         {
           "name": "postgresql",
           "origin": "home:david",
-          "version": "17.12"
+          "version": "18.7"
         },
         {
           "name": "posting",
@@ -17379,7 +17435,7 @@
         {
           "name": "powerdevil",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "powerline",
@@ -17399,12 +17455,12 @@
         {
           "name": "procps",
           "origin": "home:david",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procps",
           "origin": "system",
-          "version": "4.0.6"
+          "version": "4.0.7"
         },
         {
           "name": "procs",
@@ -17444,12 +17500,12 @@
         {
           "name": "python3",
           "origin": "home:david",
-          "version": "3.13.18"
+          "version": "3.14.10"
         },
         {
           "name": "qbittorrent-enhanced",
           "origin": "home:david",
-          "version": "5.1.3.10"
+          "version": "5.2.3.10"
         },
         {
           "name": "qdirstat",
@@ -17459,52 +17515,52 @@
         {
           "name": "qemu",
           "origin": "system",
-          "version": "10.2.4"
+          "version": "11.1.2"
         },
         {
           "name": "qqc2-breeze-style",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "qqc2-desktop-style",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "qrca",
           "origin": "system",
-          "version": "26.04.3"
+          "version": "26.08.3"
         },
         {
           "name": "qtbase",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtimageformats",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtsvg",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qttools",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtvirtualkeyboard",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "qtwayland",
           "origin": "system",
-          "version": "6.11.3"
+          "version": "6.12.1"
         },
         {
           "name": "rainfrog",
@@ -17514,12 +17570,12 @@
         {
           "name": "rar",
           "origin": "home:david",
-          "version": "7.21"
+          "version": "7.23"
         },
         {
           "name": "renderdoc",
           "origin": "home:david",
-          "version": "1.44"
+          "version": "1.47"
         },
         {
           "name": "riffdiff",
@@ -17599,17 +17655,17 @@
         {
           "name": "shadow",
           "origin": "system",
-          "version": "4.19.4"
+          "version": "4.20.4"
         },
         {
           "name": "shared-mime-info",
           "origin": "home:david",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shared-mime-info",
           "origin": "system",
-          "version": "2.4"
+          "version": "2.5.1"
         },
         {
           "name": "shfmt",
@@ -17619,7 +17675,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.36.0"
+          "version": "8.38.0"
         },
         {
           "name": "sipcalc",
@@ -17629,7 +17685,7 @@
         {
           "name": "slack",
           "origin": "home:david",
-          "version": "4.49.89"
+          "version": "4.53.304"
         },
         {
           "name": "smartmontools",
@@ -17644,7 +17700,7 @@
         {
           "name": "solid",
           "origin": "system",
-          "version": "6.26.0"
+          "version": "6.32.0"
         },
         {
           "name": "sops",
@@ -17659,7 +17715,7 @@
         {
           "name": "spectacle",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "speech-dispatcher",
@@ -17674,12 +17730,12 @@
         {
           "name": "spleen",
           "origin": "home:david",
-          "version": "2.1.0"
+          "version": "2.3.0"
         },
         {
           "name": "spotify",
           "origin": "home:david",
-          "version": "1.2.90.451.gb094aab0"
+          "version": "1.2.95.453.g0eeebbed"
         },
         {
           "name": "sqlfluff",
@@ -17714,12 +17770,12 @@
         {
           "name": "steam",
           "origin": "system",
-          "version": "1.0.0.85"
+          "version": "1.0.0.87"
         },
         {
           "name": "steam-run",
           "origin": "system",
-          "version": "1.0.0.85"
+          "version": "1.0.0.87"
         },
         {
           "name": "stow",
@@ -17769,17 +17825,17 @@
         {
           "name": "sysstat",
           "origin": "home:david",
-          "version": "12.7.7"
+          "version": "12.8.1"
         },
         {
           "name": "systemd",
           "origin": "system",
-          "version": "260.5"
+          "version": "262.2"
         },
         {
           "name": "systemsettings",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "t3code",
@@ -17804,7 +17860,7 @@
         {
           "name": "texinfo-interactive",
           "origin": "system",
-          "version": "7.2"
+          "version": "7.3"
         },
         {
           "name": "tiktoken",
@@ -17819,7 +17875,7 @@
         {
           "name": "tinyxxd",
           "origin": "home:david",
-          "version": "1.3.15"
+          "version": "1.3.17"
         },
         {
           "name": "tmux",
@@ -17862,6 +17918,11 @@
           "version": "2.2"
         },
         {
+          "name": "union",
+          "origin": "system",
+          "version": "6.8.4"
+        },
+        {
           "name": "universal-ctags",
           "origin": "home:david",
           "version": "6.2.1"
@@ -17879,7 +17940,7 @@
         {
           "name": "upx",
           "origin": "home:david",
-          "version": "5.1.1"
+          "version": "5.3.0"
         },
         {
           "name": "util-linux",
@@ -17974,7 +18035,7 @@
         {
           "name": "which",
           "origin": "system",
-          "version": "2.23"
+          "version": "2.25"
         },
         {
           "name": "win11-icon-theme",
@@ -18009,7 +18070,7 @@
         {
           "name": "wireplumber",
           "origin": "system",
-          "version": "0.5.14"
+          "version": "0.5.19"
         },
         {
           "name": "wispr-flow",
@@ -18059,7 +18120,7 @@
         {
           "name": "xdg-desktop-portal",
           "origin": "system",
-          "version": "1.20.4"
+          "version": "1.22.1"
         },
         {
           "name": "xdg-desktop-portal-gtk",
@@ -18069,7 +18130,7 @@
         {
           "name": "xdg-desktop-portal-kde",
           "origin": "system",
-          "version": "6.6.6"
+          "version": "6.8.4"
         },
         {
           "name": "xdg-user-dirs",
@@ -18109,12 +18170,12 @@
         {
           "name": "xlsclients",
           "origin": "system",
-          "version": "1.1.5"
+          "version": "1.1.6"
         },
         {
           "name": "xorg-server",
           "origin": "system",
-          "version": "21.1.24"
+          "version": "21.1.25"
         },
         {
           "name": "xprop",
@@ -18134,22 +18195,22 @@
         {
           "name": "xrdb",
           "origin": "system",
-          "version": "1.2.2"
+          "version": "1.2.3"
         },
         {
           "name": "xset",
           "origin": "system",
-          "version": "1.2.5"
+          "version": "1.2.6"
         },
         {
           "name": "xsetroot",
           "origin": "system",
-          "version": "1.1.3"
+          "version": "1.1.4"
         },
         {
           "name": "xterm",
           "origin": "system",
-          "version": "410"
+          "version": "412"
         },
         {
           "name": "xwayland",
@@ -18179,7 +18240,7 @@
         {
           "name": "yank",
           "origin": "home:david",
-          "version": "1.3.0"
+          "version": "1.4.0"
         },
         {
           "name": "yazi",
@@ -18229,12 +18290,12 @@
         {
           "name": "zstd",
           "origin": "home:david",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zstd",
           "origin": "system",
-          "version": "1.5.7"
+          "version": "1.6.0"
         },
         {
           "name": "zsv",

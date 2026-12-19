@@ -98,11 +98,6 @@
             orca.enable = false;
             openssh.enable = lib.mkForce false;
             xserver.xkb.options = "caps:escape_shifted_compose,lv3:ralt_switch_multikey,compose:ralt,compose:rctrl,mod_led:compose";
-            xrdp = {
-              enable = true;
-              defaultWindowManager = "startplasma-x11";
-              openFirewall = true;
-            };
           };
 
           # The initrd-only unit claims the same bus name as the running NetworkManager.

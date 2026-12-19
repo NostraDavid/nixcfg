@@ -60,10 +60,6 @@
       powerManagement.cpuFreqGovernor = lib.mkForce null;
       services = {
         tlp.settings.STOP_CHARGE_THRESH_BAT0 = lib.mkForce 1;
-        displayManager = {
-          defaultSession = lib.mkForce "plasmax11";
-          sddm.settings.Wayland.SessionDir = "/etc/xdg/wayland-sessions";
-        };
         libinput.mouse.scrollMethod = "none";
         # Plasma and UDisks2 handle removable drives without a second automounter.
         devmon.enable = lib.mkForce false;

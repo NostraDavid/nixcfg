@@ -73,7 +73,7 @@ in
     # pykerberos provides the same `kerberos` module, under a different distribution name.
     pythonRemoveDeps = ["kerberos"];
     pythonRelaxDeps = ["bitarray" "configparser" "prettytable" "sqlparse" "wcwidth"];
-    makeWrapperArgs = ["--prefix PATH : ${lib.makeBinPath [krb5]}"];
+    makeWrapperArgs = ["--prefix" "PATH" ":" (lib.makeBinPath [krb5])];
     pythonImportsCheck = ["impala_shell" "kerberos" "sasl" "thrift_sasl"];
     installCheckPhase = ''
       runHook preInstallCheck

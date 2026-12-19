@@ -7,8 +7,8 @@
       osConfig,
       ...
     }: {
-      # Both NixOS build-vm variants inherit the host and import qemu-vm.nix.
-      home.packages = lib.optional (!(osConfig.virtualisation ? qemu)) local.wispr-flow;
+      # Only qemu-vm.nix adds the package. Physical hosts also have qemu.firmware.
+      home.packages = lib.optional (!(osConfig.virtualisation ? qemu.package)) local.wispr-flow;
     };
   };
 }

@@ -47,9 +47,6 @@
       networking.hostName = "frigg";
       networking.firewall.allowedTCPPorts = [3773]; # T3 Code
 
-      # Retain Frigg's session filter for the Plasma resume workaround.
-      services.displayManager.sddm.settings.Wayland.SessionDir = "/etc/xdg/wayland-sessions";
-
       system.stateVersion = "25.05";
       fileSystems."/media/usb" = {
         device = "/dev/disk/by-uuid/a0ff5645-3695-4a32-9917-51d98d453d21";

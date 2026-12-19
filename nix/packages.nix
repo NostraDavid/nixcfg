@@ -87,62 +87,11 @@
       localPackageNames)
     // packageOverrides prev;
   overlay-fixes = _final: prev: {
-    # Use the matching nixos-26.05 source revisions and hashes for Chromium.
-    # Reuse the packaged build so the existing browser flags still apply.
-    chromium =
-      if prev.stdenv.hostPlatform.system == "x86_64-linux" && prev.chromium.version == "159.0.8154.58"
-      then
-        prev.chromium.override {
-          upstream-info =
-            (prev.lib.importJSON (builtins.fetchurl {
-              url = "https://raw.githubusercontent.com/NixOS/nixpkgs/5d67bbb77f884d1241d78cc7037efa20762c5294/pkgs/applications/networking/browsers/chromium/info.json";
-              sha256 = "sha256-8YWUq/ly3kO2N+jKCjyeJI6WTRf3yLbxXICkB5u/5Mo=";
-            })).chromium;
-        }
-      else prev.chromium;
-
-    # Chrome's 15 December security release. Keep Home Manager and the
-    # standalone profile on the same binary until the stable pin catches up.
-    google-chrome =
-      if prev.stdenv.hostPlatform.system == "x86_64-linux" && prev.lib.versionOlder prev.google-chrome.version "159.0.8154.107"
-      then
-        prev.google-chrome.overrideAttrs (final: _: {
-          version = "159.0.8154.107";
-          src = prev.fetchurl {
-            url = "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${final.version}-1_amd64.deb";
-            hash = "sha256-66DMhZz1pBUW/HTK/8/aVjDaOkTLiXQlAP0XJCRoX7I=";
-          };
-        })
-      else prev.google-chrome;
-
     # shortcut: stable GN fails on this Deno build; drop the override when stable's build is fixed.
     yt-dlp =
       if prev.stdenv.hostPlatform.system == "x86_64-linux" && prev.deno.version == "2.9.8"
       then prev.yt-dlp.override {jsRuntime = (unstableFor "x86_64-linux").deno;}
       else prev.yt-dlp;
-    pythonPackagesExtensions =
-      prev.pythonPackagesExtensions
-      ++ [
-        (_pyFinal: pyPrev: {
-          # Add the missing import for nixpkgs' AnyIO cancellation backport.
-          fastmcp =
-            if pyPrev.fastmcp.version == "3.2.3"
-            then
-              pyPrev.fastmcp.overridePythonAttrs (old: {
-                patches = (old.patches or []) ++ [../pkgs/fastmcp-anyio.patch];
-              })
-            else pyPrev.fastmcp;
-        })
-      ];
-    kdash = prev.kdash.overrideAttrs (old: {
-      doCheck = false;
-      src = prev.fetchFromGitHub {
-        owner = "kdash-rs";
-        repo = "kdash";
-        rev = "v${old.version}";
-        hash = "sha256-CFGZIRZgOUiB/evCDUQFB+w5PJCJNtrWqYzx2yRQKpE=";
-      };
-    });
 
     kdePackages = prev.kdePackages.overrideScope (_kdeFinal: kdePrev: {
       kwin = kdePrev.kwin.overrideAttrs (old: {
@@ -150,13 +99,6 @@
           (old.patches or [])
           ++ [
             ../pkgs/kwin-zoom-per-monitor.patch
-          ];
-      });
-      kwin-x11 = kdePrev.kwin-x11.overrideAttrs (old: {
-        patches =
-          (old.patches or [])
-          ++ [
-            ../pkgs/kwin-x11-zoom-per-monitor.patch
           ];
       });
     });
@@ -231,8 +173,13 @@
         })
       ];
     };
-  pkgsFor = system:
-    import inputs.nixpkgs {
+  pkgsFor = system: let
+    source =
+      if system == "x86_64-darwin"
+      then inputs.nixpkgs-intel-darwin
+      else inputs.nixpkgs;
+  in
+    import source {
       inherit system overlays;
       config = nixpkgsConfig;
     };

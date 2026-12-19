@@ -36,7 +36,7 @@
     if rune
     then "opencode"
     else "AppRun --no-sandbox";
-  contents = appimageTools.extractType2 {
+  contents = appimageTools.extract {
     inherit pname version src;
     postExtract =
       ''

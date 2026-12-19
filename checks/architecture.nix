@@ -67,8 +67,6 @@ in {
         locale == null || builtins.elem "${locale}/UTF-8" system.config.i18n.supportedLocales)
       (builtins.attrValues (system.config.home-manager.users or {}));
   in
-    assert donar.services.displayManager.defaultSession == "plasmax11";
-    assert builtins.elem "plasmax11" donar.services.displayManager.sessionData.sessionNames;
     assert donar.services.tlp.settings.STOP_CHARGE_THRESH_BAT0 == 1;
     assert donar.powerManagement.cpuFreqGovernor == null;
     assert !(builtins.elem "cpufreq_schedutil" donar.boot.kernelModules);
@@ -81,16 +79,26 @@ in {
     assert donar.home-manager.users.david.programs.plasma.configFile.bluedevilglobalrc.Adapters."02:00:00:00:00:02_powered".value;
     assert lib.hasInfix "Hidden=true" (builtins.readFile donar.home-manager.users.david.xdg.configFile."autostart/org.kde.discover.notifier.desktop".source);
     assert lib.all localeAvailable (builtins.attrValues flake.nixosConfigurations); true;
-  wodanPlasma = let
+  plasmaSessions = let
     wodan = flake.nixosConfigurations.wodan.config;
-    dm = wodan.services.displayManager;
+    checkSession = name: let
+      host = flake.nixosConfigurations.${name};
+      dm = host.config.services.displayManager;
+    in
+      dm.sddm.enable
+      && dm.defaultSession == "plasma"
+      && dm.autoLogin.enable
+      && dm.sessionData.autologinSession == dm.defaultSession
+      && lib.elem dm.defaultSession dm.sessionData.sessionNames
+      # A SessionDir override can hide the only Plasma session from SDDM.
+      && !(dm.sddm.settings ? Wayland.SessionDir || dm.sddm.settings ? X11.SessionDir)
+      && host.config.programs.xwayland.enable
+      # KDE bug 281270 requires KIO to flush removable media before completing a move.
+      && lib.versionAtLeast host.pkgs.kdePackages.kio.version "6.32.0";
   in
-    assert dm.sddm.enable && dm.defaultSession == "plasma";
-    assert dm.autoLogin.enable && dm.sessionData.autologinSession == dm.defaultSession;
-    assert lib.all (name: lib.elem name dm.sessionData.sessionNames) ["plasma" "plasmax11"];
-    # A SessionDir override can hide a registered session from SDDM.
-    assert !(dm.sddm.settings ? Wayland.SessionDir || dm.sddm.settings ? X11.SessionDir);
-    assert wodan.services.xserver.enable && wodan.programs.xwayland.enable; true;
+    assert lib.all checkSession ["wodan" "donar" "frigg"];
+    assert wodan.services.xserver.enable;
+    assert !wodan.services.xrdp.enable && !(lib.elem 3389 wodan.networking.firewall.allowedTCPPorts); true;
   wodanKeyboard = let
     wodan = flake.nixosConfigurations.wodan.config;
     home = wodan.home-manager.users.david;

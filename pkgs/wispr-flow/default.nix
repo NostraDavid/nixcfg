@@ -10,7 +10,7 @@
     url = "https://dl.wisprflow.com/wispr-flow/linux/x64/WisprFlow-${version}-x64.AppImage";
     hash = "sha256-OLyLtu+K0z7svSy99haXG0Dt2AFnyr6/UfMpw0CvdWM=";
   };
-  contents = appimageTools.extractType2 {
+  contents = appimageTools.extract {
     inherit pname version src;
     postExtract = ''
       test -x "$out/resources/rust-native-helper/wispr-flow-helper"

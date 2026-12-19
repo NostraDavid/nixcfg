@@ -19,7 +19,7 @@ python3Packages.buildPythonApplication rec {
   build-system = [python3Packages.setuptools];
   dependencies = [model2vec];
   passthru.model = import ./model.nix {inherit fetchurl linkFarm;};
-  makeWrapperArgs = ["--set-default ENGRIM_EMBED_MODEL ${passthru.model}"];
+  makeWrapperArgs = ["--set-default" "ENGRIM_EMBED_MODEL" (toString passthru.model)];
   nativeCheckInputs = [python3Packages.pytestCheckHook];
   env.ENGRIM_EMBED = "off";
   pythonImportsCheck = ["engrim" "engrim.mcp_server"];

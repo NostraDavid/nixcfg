@@ -227,7 +227,7 @@ in {
         [
           local.chrome-devtools-mcp
           local.dbhub
-          stable.mcp-nixos # Unstable's FastMCP is incompatible with MCP SDK 2.x.
+          stable.mcp-nixos # Stable pairs FastMCP with a compatible MCP SDK.
           unstable.playwright-mcp
         ]
         ++ lib.optional (!darwin) nodeRepl
