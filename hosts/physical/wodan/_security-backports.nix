@@ -22,13 +22,11 @@
     };
   append = patches: old: {patches = (old.patches or []) ++ patches;};
 
-  # CVE-2026-135736 and CVE-2026-135743. The 4.4 branch also needs
-  # the MOV fix for CVE-2026-40962, already in 7.1.4 and newer.
+  # CVE-2026-135736 and CVE-2026-135743.
   filters = [
     (patch "deband" "FFmpeg/FFmpeg" "24ad423d908cd595c983b6c503ddb0ee94901ba2" "sha256-FSIwhp6nTj/Un7vldU4ApS2/1NuzKLs+67nxPCl3Fyg=")
     (patch "dynaudnorm" "FFmpeg/FFmpeg" "3dd257f99b5cdc1bf38e1cadff1e34ec559c7b7c" "sha256-tcqvk15ur9nnVWKELQt0CpQMknDU3ZzbpuogJJxgCr8=")
   ];
-  mov = patch "mov" "FFmpeg/FFmpeg" "d6e2a6e7ea4b6906dc9a0cbe32226eb3064525df" "sha256-sh4S5WfePqxzrp5KfZGc5h2LHjJ3AQbRTwsZc88HvQY=";
 
   # WebKit pins its own libjxl ABI independently of the default version.
   webkitJxl =
@@ -37,8 +35,10 @@
     unstable.playwright-driver.components.webkit.buildInputs;
 in {
   system.replaceDependencies.replacements =
-    backport pkgs.ffmpeg_4 "4.4.8" (append (filters ++ [mov]))
-    ++ backport pkgs.ffmpeg_7 "7.1.5" (append filters)
+    # Spotify, libvlc and OpenCV still use earlier FFmpeg ABIs.
+    backport pkgs.ffmpeg_7-headless "7.1.5" (append filters)
+    ++ backport pkgs.ffmpeg_8 "8.1.3" (append filters)
+    ++ backport pkgs.ffmpeg_8-headless "8.1.3" (append filters)
     # The stable and unstable pins can share the same FFmpeg outputs.
     ++ lib.concatMap (pkg: backport pkg "9.0.2" (append filters)) (lib.unique [
       pkgs.ffmpeg

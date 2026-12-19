@@ -4488,7 +4488,7 @@
         "features/browsers/default.nix"
       ],
       "path": "features/browsers/_home.nix",
-      "sha256": "24a1a7f9bad2cf9000e5c5bfb76dd27500acca2995e077404196ccaa887afe15",
+      "sha256": "013f614b8987ace4d929da9aa6fc3c0d52e23d5c24b7d0f82f51037ca1e5b167",
       "status": "used"
     },
     {
@@ -6534,7 +6534,7 @@
         "hosts/physical/wodan/default.nix"
       ],
       "path": "hosts/physical/wodan/_security-backports.nix",
-      "sha256": "e71a1807c3ef8a732505d735d4c02c21ba79df0e475335b3225f76bb6b516be7",
+      "sha256": "7e4f8f78b9d5f1d0e40af9596dd9b8647aab62923cf1a7a7d3cdaef06af6aadd",
       "status": "used"
     },
     {
