@@ -5629,11 +5629,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 80,
+      "lines": 99,
       "merge_into": null,
       "parents": [],
       "path": "features/nvidia-workstation/default.nix",
-      "sha256": "eb8b183423f0e0a0843f77a44198fc385f90aada56c42f7dc1bef0e8010e48b0",
+      "sha256": "5a1d4ca3872421b7e8710c02e0e5785d9c0221a0a809c8ca90602adb82501333",
       "status": "used"
     },
     {

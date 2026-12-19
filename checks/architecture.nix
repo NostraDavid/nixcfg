@@ -81,6 +81,7 @@ in {
     assert lib.all localeAvailable (builtins.attrValues flake.nixosConfigurations); true;
   plasmaSessions = let
     wodan = flake.nixosConfigurations.wodan.config;
+    drm = wodan.systemd.services.nvidia-drm;
     checkSession = name: let
       host = flake.nixosConfigurations.${name};
       dm = host.config.services.displayManager;
@@ -98,6 +99,12 @@ in {
   in
     assert lib.all checkSession ["wodan" "donar" "frigg"];
     assert wodan.services.xserver.enable;
+    assert !(lib.elem "nvidia_drm" wodan.boot.kernelModules);
+    assert lib.all (client: lib.elem client drm.wantedBy && lib.elem client drm.before) [
+      "display-manager.service"
+      "nvidia-persistenced.service"
+    ];
+    assert !(wodan.virtualisation.vmVariant.systemd.services ? nvidia-drm);
     assert !wodan.services.xrdp.enable && !(lib.elem 3389 wodan.networking.firewall.allowedTCPPorts); true;
   wodanKeyboard = let
     wodan = flake.nixosConfigurations.wodan.config;

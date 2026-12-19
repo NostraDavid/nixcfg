@@ -6,16 +6,35 @@ _: {
     nixos.imports = [
       ({
         config,
+        lib,
         stable,
         local,
         unstable,
         ...
-      }: {
+      }: let
+        useNvidia = lib.elem "nvidia" config.services.xserver.videoDrivers;
+        drmClients = ["display-manager.service" "nvidia-persistenced.service"];
+      in {
         boot = {
           kernelPackages = unstable.linuxPackages_latest;
+          # Keep nvidia and nvidia_modeset early. Loading DRM here would hold
+          # sysinit.target for another 4.5 s before Home Manager can start.
+          kernelModules.nvidia_drm = lib.mkIf useNvidia (lib.mkForce false);
           extraModprobeConfig = ''
             options nvidia NVreg_PreserveVideoMemoryAllocations=1
           '';
+        };
+
+        # Load DRM alongside Home Manager, before either GPU client starts.
+        systemd.services.nvidia-drm = lib.mkIf useNvidia {
+          description = "Load NVIDIA DRM for the graphical session";
+          wantedBy = drmClients;
+          before = drmClients;
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${stable.kmod}/bin/modprobe nvidia_drm";
+          };
         };
 
         services = {
