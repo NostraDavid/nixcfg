@@ -172,6 +172,17 @@ in {
       };
 
     activation = {
+      downloads = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        if ${stable.util-linux}/bin/mountpoint -q "$HOME/data" && [ -d "$HOME/data/Downloads" ]; then
+          if [ ! -e "$HOME/Downloads" ] && [ ! -L "$HOME/Downloads" ]; then
+            run ln -sT "$HOME/data/Downloads" "$HOME/Downloads"
+          fi
+          if [ "$HOME/Downloads" -ef "$HOME/data/Downloads" ]; then
+            run ${stable.xdg-user-dirs}/bin/xdg-user-dirs-update --set DOWNLOAD "$HOME/data/Downloads"
+          fi
+        fi
+      '';
+
       codexVolatileLogs =
         lib.hm.dag.entryAfter [
           "writeBoundary"
