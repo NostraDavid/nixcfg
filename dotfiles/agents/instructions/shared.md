@@ -46,8 +46,8 @@ existing Python workflow.
 
 ### Code navigation
 
-`~/.agents/instructions/code-navigation.md` to choose CLI tools for source
-discovery, symbols, references, complexity, and structural edits.
+`~/.agents/instructions/code-navigation.md` to use the `codebase-memory` MCP
+server for cross-file analysis and choose CLI tools for focused searches.
 
 `~/.agents/instructions/semble.md` to locate code by meaning when exact text
 searches are too broad.

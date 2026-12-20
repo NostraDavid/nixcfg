@@ -4,6 +4,7 @@ The `mcp` Den aspect in `features/mcp/default.nix` configures these servers for
 Codex and OpenCode on Wodan, Donar, Frigg, Bragi, Mimir2 and Loki:
 
 - Agent-memory, using Engrim
+- Codebase Memory for local code graphs
 - DBHub
 - Chrome DevTools
 - Playwright
@@ -11,6 +12,36 @@ Codex and OpenCode on Wodan, Donar, Frigg, Bragi, Mimir2 and Loki:
 
 The shared server definitions include Exa and OpenAI Developer Docs. VS Code and
 the shared MCP JSON use the same local launchers.
+
+## Code graphs
+
+The `mcp` aspect installs the pinned unstable `codebase-memory-mcp`. Codex, both
+OpenCode profiles, Oh My Pi and VS Code use `~/.local/bin/mcp-codebase-memory`.
+The Codex launcher supplies the server when the user's own config lacks the
+entry. T3 Code registers the same launcher for its agents. Avoid setting a fixed
+working directory or pooling a single connection across different checkouts.
+
+Home Manager enables automatic indexing and watching, disables the web UI and
+limits each index worker to 1024 MiB. The launcher restores these settings after
+a cache reset. On the first MCP connection it selects the Git root, including
+for a session in a subdirectory. Outside Git it starts in inspection mode. Each
+checkout gets its own local database. The default automatic index limit is
+50,000 files. An active connection watches for changes, including uncommitted
+edits. The last disconnect releases the watch. Do not start a permanent daemon
+to index all repositories.
+
+Use `list_projects` to match the absolute checkout path and `index_status` to
+check readiness and watch state. A new or reopened index can lag behind the
+working tree. Verify results against source, especially for dynamic Nix imports.
+Keep using the [evaluated module map](module-map.md) for composition. CTX
+provides session history and Engrim stores durable decisions.
+
+On the first connection each day, the launcher checks linked worktrees it has
+seen. It removes at most four indexes per connection and resumes a backlog on
+the next connection. After seven days without a connection, a missing checkout
+is eligible for cleanup only if Git also removed its worktree registration and
+the common repository is still available. Cleanup skips graphs with an ADR
+sidecar. It never removes source files or runs Git maintenance.
 
 ## Dependencies
 

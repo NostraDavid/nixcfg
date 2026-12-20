@@ -10,6 +10,16 @@
 }: let
   bin = "${config.home.homeDirectory}/.local/bin";
   darwin = stable.stdenv.hostPlatform.isDarwin;
+  codeUser =
+    if darwin
+    then "Library/Application Support/Code/User"
+    else ".config/Code/User";
+  dotfile = path: config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/${path}";
+  codebaseMemory = stable.writeShellScript "codebase-memory" ''
+    export PATH=${lib.makeBinPath [unstable.git stable.coreutils]}:"$PATH"
+    exec ${stable.python3}/bin/python3 -I ${./codebase-memory.py} \
+      ${lib.getExe unstable.codebase-memory-mcp} "$@"
+  '';
   hexMeetings = "${config.xdg.dataHome}/hex-mcp/meetings";
   hexConfig = "${config.xdg.configHome}/hex";
   hexSupport =
@@ -110,6 +120,7 @@
       };
     }
     // {
+      codebase-memory.command = "${bin}/codebase-memory";
       exa = {
         url = "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa";
         description = "Search the public web and read web pages; anonymous access with rate limits";
@@ -145,6 +156,10 @@
     (builtins.removeAttrs localServers ["nixos"]);
   codex = stable.writeShellScript "codex" ''
     export PATH="$HOME/.local/bin:$PATH"
+    # Portable homes may own their Codex config outside nixcfg.
+    if ! ${stable.gnugrep}/bin/grep -qsF '[mcp_servers.codebase-memory]' "''${CODEX_HOME:-$HOME/.codex}/config.toml"; then
+      set -- --config 'mcp_servers.codebase-memory.command="${bin}/mcp-codebase-memory"' "$@"
+    fi
     exec ${lib.getExe local.codex} \
       ${lib.optionalString darwin "--config mcp_servers.node_repl.enabled=false --config mcp_servers.wayland.enabled=false"} \
       "$@"
@@ -227,6 +242,7 @@ in {
         [
           local.chrome-devtools-mcp
           local.dbhub
+          unstable.codebase-memory-mcp
           stable.mcp-nixos # Stable pairs FastMCP with a compatible MCP SDK.
           unstable.playwright-mcp
         ]
@@ -235,6 +251,7 @@ in {
       file =
         {
           ".local/bin/codex".source = codex;
+          ".local/bin/codebase-memory".source = codebaseMemory;
           ".local/bin/opencode".source = lib.getExe (stable.callPackage ../../pkgs/opencode-v2 {});
           ".local/bin/mcp-nixos".source = nixosMcp;
           ".local/bin/playwright-mcp".source = lib.getExe unstable.playwright-mcp;
@@ -242,7 +259,16 @@ in {
           ".local/bin/dbhub".source = lib.getExe local.dbhub;
           ".local/bin/hex".source = hex;
           ".local/bin/hex-apply-settings".source = hexApply;
-          ".config/opencode/opencode.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json";
+          ".config/opencode/opencode.json".source = dotfile "opencode-2.0.32/hex-only/.config/opencode/opencode.json";
+          ".config/mcp/mcp.json".source = dotfile "mcp/.config/mcp/mcp.json";
+          ".omp/agent/mcp.json".source = config.home.file.".config/mcp/mcp.json".source;
+          ".t3/userdata/settings.json".source = lib.mkDefault (dotfile "t3code-0.1.6/.t3/userdata/settings.json");
+          "${codeUser}/mcp.json".source = dotfile "vscode-1.106.2/.config/Code/User/mcp.json";
+          # Bragi uses MCP without the full shared instructions or skill catalog.
+          "AGENTS.md".source = lib.mkDefault (dotfile "agents/instructions/code-navigation.md");
+          ".codex/AGENTS.md".source = lib.mkDefault config.home.file."AGENTS.md".source;
+          ".config/opencode/AGENTS.md".source = lib.mkDefault config.home.file."AGENTS.md".source;
+          ".omp/agent/AGENTS.md".source = config.home.file."AGENTS.md".source;
         }
         // lib.optionalAttrs (!darwin) {
           ".local/bin/chromium".source = lib.getExe stable.chromium;
@@ -256,6 +282,9 @@ in {
             source = config.home.file.".local/bin/mcp-${name}".source;
           }) ["chrome-devtools" "nixos" "playwright"]);
       activation = {
+        codebaseMemory = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          run ${codebaseMemory} --configure
+        '';
         hexDotfiles = lib.hm.dag.entryAfter (["linkGeneration"] ++ lib.optional (!darwin) "reloadSystemd") ''
           if ! run ${hexApply}; then
             warnEcho "Hex couldn't apply its settings from ${hexConfig}."

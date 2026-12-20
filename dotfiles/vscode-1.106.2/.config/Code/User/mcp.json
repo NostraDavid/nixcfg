@@ -20,5 +20,14 @@
     }
   ],
   "servers": {
+    "codebase-memory": {
+      "type": "stdio",
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec \"$HOME/.local/bin/mcp-codebase-memory\" \"$@\"",
+        "codebase-memory"
+      ]
+    }
   }
 }

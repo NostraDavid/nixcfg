@@ -68,6 +68,10 @@ startup_timeout_sec = 120
 [mcp_servers.openaiDeveloperDocs]
 url = "https://developers.openai.com/mcp"
 
+[mcp_servers.codebase-memory]
+command = "/bin/sh"
+args = ["-c", 'exec "$HOME/.local/bin/mcp-codebase-memory" "$@"', "codebase-memory"]
+
 [mcp_servers.agent-memory]
 command = "/bin/sh"
 args = ["-c", 'exec "$HOME/.local/bin/mcp-agent-memory" "$@"', "agent-memory"]

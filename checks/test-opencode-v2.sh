@@ -90,7 +90,7 @@ assert.deepEqual(servers["chromium-live"].command, [
     "--no-usage-statistics",
     "--no-performance-crux",
 ]);
-for (const name of ["chrome-devtools", "playwright"]) {
+for (const name of ["chrome-devtools", "codebase-memory", "playwright"]) {
     assert.deepEqual(servers[name].command, [`${process.env.HOME}/.local/bin/mcp-${name}`]);
 }
 const provider = "tensorx";
@@ -120,7 +120,7 @@ assert.deepEqual(Object.keys(config.providers.tensorx.models).sort(), [
     "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-flash-next", "z-ai/glm-5.3-flash",
 ]);
 assert.equal(config.providers.tensorx.settings.baseURL, "https://api.tensorx.ai/v1");
-const expectedServers = ["agent-memory", "chrome-devtools", "chromium-live", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
+const expectedServers = ["agent-memory", "chrome-devtools", "chromium-live", "codebase-memory", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
 assert.deepEqual(Object.keys(config.mcp.servers).sort(), expectedServers);
 for (const server of Object.values(config.mcp.servers)) assert.equal(server.disabled, false);
 assert.deepEqual(config.mcp.servers.hex.command, [`${process.env.HOME}/.local/bin/mcp-hex`]);
@@ -130,7 +130,7 @@ assert.ok(!("node_repl" in config.mcp.servers));
 assert.deepEqual(config.mcp.servers.dbhub.command, [`${process.env.HOME}/.local/bin/mcp-dbhub`]);
 JS
 
-# Profiles without the personal provider config get Hex and the browser rule.
+# Portable profiles share the graph and Hex servers and the browser rule.
 rm "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
 ln -s "$root/dotfiles/opencode-2.0.32/hex-only/.config/opencode/opencode.json" \
     "$XDG_CONFIG_HOME/opencode/opencode.json"
@@ -142,7 +142,10 @@ import { readFileSync } from "node:fs";
 const sources = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const minimal = sources.find(source => source.info?.mcp?.servers?.hex).info;
 const full = JSON.parse(readFileSync(process.argv[3], "utf8"))[0].info;
-assert.deepEqual(minimal.mcp.servers, { hex: full.mcp.servers.hex });
+assert.deepEqual(minimal.mcp.servers, {
+    "codebase-memory": full.mcp.servers["codebase-memory"],
+    hex: full.mcp.servers.hex,
+});
 assert.deepEqual(minimal.permissions, full.permissions.filter(rule => rule.action === "browser" || rule.action === "hex_*" || rule.resource === "hex" || rule.resource === "hex:*"));
 assert.equal(minimal.permissions.length, 4);
 assert.deepEqual(minimal.providers ?? {}, {});

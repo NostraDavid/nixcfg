@@ -33,6 +33,17 @@ let
     lib.hasInfix "/dotfiles/hex-3.5.2/${section}.config/hex/${name}" (profile.xdg.configFile."hex/${name}".source.buildCommand or "");
 in {
   realCodex = wodan.home.file.".local/bin/codex".source;
+  # CBM allows only one cache per account. Run under a sandbox build user
+  # so a live agent session cannot collide with the temporary fixture.
+  testCodebaseMemory = pkgs.runCommand "test-codebase-memory" {} ''
+    export HOME="$TMPDIR/home"
+    mkdir -m 700 "$HOME"
+    export CBM_CACHE_DIR="$HOME/cache" XDG_RUNTIME_DIR="$HOME" GIT_CONFIG_NOSYSTEM=1
+    timeout 60 ${pkgs.nodejs}/bin/node ${./test-codebase-memory.mjs} \
+      ${(flake.lib.unstableFor "x86_64-linux").mcporter}/lib/node_modules/mcporter/dist/index.js \
+      ${wodan.home.file.".local/bin/codebase-memory".source} ${pkgs.git}/bin/git
+    touch "$out"
+  '';
   realOpenCode = pkgs.opencode-v2;
   clientWrappers = let
     stub = name:
@@ -101,6 +112,24 @@ in {
     path = wodan.home.file.".local/bin/${name}".source;
   }) ["codex-mcp-node-repl" "mcp-node-repl" "opencode-mcp-chrome-devtools" "opencode-mcp-nixos" "opencode-mcp-playwright" "wayland-mcp"]);
   checks = {
+    codeGraphs = assert lib.all (profile: let
+      package = lib.findFirst (p: (p.pname or "") == "codebase-memory-mcp") null profile.home.packages;
+      codeUser =
+        if package.system == "aarch64-darwin"
+        then "Library/Application Support/Code/User"
+        else ".config/Code/User";
+      files = profile.home.file;
+    in
+      package
+      != null
+      && package.outPath == (flake.lib.unstableFor package.system).codebase-memory-mcp.outPath
+      && profile.home.activation ? codebaseMemory
+      && files ? ".local/bin/mcp-codebase-memory"
+      && files ? ".t3/userdata/settings.json"
+      && files.".omp/agent/mcp.json".source == files.".config/mcp/mcp.json".source
+      && files ? "${codeUser}/mcp.json"
+      && lib.all (client: files ? ".${client}/AGENTS.md") ["omp/agent" "codex" "config/opencode"])
+    allProfiles; true;
     remoteServers = assert lib.all (profile:
       profile.nixcfg.mcp.servers.exa.url
       == "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa"

@@ -12,6 +12,7 @@ wrappers=$(nix build --impure --file "$root/checks/loki-mcp.nix" clientWrappers 
 real_codex=$(nix build --impure --file "$root/checks/loki-mcp.nix" realCodex --no-link --print-out-paths)
 real_opencode="$(nix build --impure --file "$root/checks/loki-mcp.nix" realOpenCode --no-link --print-out-paths)/bin/opencode"
 native_launchers=$(nix build --impure --file "$root/checks/loki-mcp.nix" wodanLaunchers --no-link --print-out-paths)
+nix build --impure --file "$root/checks/loki-mcp.nix" testCodebaseMemory --no-link
 # Keep Sway's Unix socket path short and test the packaged commands in isolation.
 mkdir -m 700 "$tmp/runtime"
 env -i HOME="$tmp" XDG_DATA_HOME="$tmp" XDG_RUNTIME_DIR="$tmp/runtime" PATH=/nonexistent \
@@ -42,6 +43,14 @@ root, tmp, wrappers, real_codex, real_opencode = map(Path, sys.argv[1:])
 source_config = (root / "dotfiles/codex-0.140.0/.codex/config.toml").read_text()
 assert "/nix/store/" not in source_config, "Keep Codex's Nix store paths in ~/.local/bin wrappers."
 settings = tomllib.loads(source_config)
+graph = settings["mcp_servers"]["codebase-memory"]
+assert graph["command"] == "/bin/sh"
+assert graph["args"] == ["-c", 'exec "$HOME/.local/bin/mcp-codebase-memory" "$@"', "codebase-memory"]
+t3 = json.loads((root / "dotfiles/t3code-0.1.6/.t3/userdata/settings.json").read_text())
+t3_graph = t3["mcpServers"]["codebase-memory"]
+assert t3_graph["enabled"] and t3_graph["transport"]["type"] == "stdio"
+assert t3_graph["transport"]["command"] == graph["command"]
+assert t3_graph["transport"]["args"] == graph["args"]
 assert settings["approval_policy"] == "on-request"
 assert settings["sandbox_mode"] == "workspace-write"
 assert settings["sandbox_workspace_write"] == {"network_access": True}
@@ -209,7 +218,9 @@ for relative, key in (
     ("dotfiles/mcp/.config/mcp/mcp.json", "mcpServers"),
     ("dotfiles/vscode-1.106.2/.config/Code/User/mcp.json", "servers"),
 ):
-    for name, server in json.loads((root / relative).read_text())[key].items():
+    client = json.loads((root / relative).read_text())[key]
+    assert client["codebase-memory"]["args"] == graph["args"]
+    for name, server in client.items():
         if "command" not in server or not server.get("enabled", True):
             continue
         result = subprocess.check_output(
@@ -231,6 +242,13 @@ result = subprocess.run(
 entries = {entry["name"]: entry for entry in json.loads(result.stdout)}
 assert {*servers, "custom"} <= entries.keys()
 assert entries["node_repl"]["transport"]["command"] == "/bin/sh"
+portable = home / "portable"
+portable.mkdir()
+result = subprocess.check_output(
+    [real_codex, "mcp", "get", "codebase-memory", "--json"],
+    env=env | {"CODEX_HOME": str(portable)}, timeout=30,
+)
+assert json.loads(result)["transport"]["command"].endswith("/.local/bin/mcp-codebase-memory")
 
 # Check linked configuration through the real OpenCode parser.
 child_env = dict(

@@ -29,6 +29,21 @@
   ],
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
+  "mcpServers": {
+    "codebase-memory": {
+      "enabled": true,
+      "transport": {
+        "args": [
+          "-c",
+          "exec \"$HOME/.local/bin/mcp-codebase-memory\" \"$@\"",
+          "codebase-memory"
+        ],
+        "command": "/bin/sh",
+        "env": [],
+        "type": "stdio"
+      }
+    }
+  },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
   "providerInstances": {

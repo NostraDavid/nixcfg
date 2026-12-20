@@ -99,8 +99,11 @@ repository that call v1 endpoints must be updated separately.
 ## MCP servers
 
 The personal profile includes `agent-memory`, `chrome-devtools`,
-`chromium-live`, `dbhub`, `hex`, `nixos`, `openaiDeveloperDocs` and
-`playwright`.
+`chromium-live`, `codebase-memory`, `dbhub`, `hex`, `nixos`,
+`openaiDeveloperDocs` and `playwright`.
+
+Both profiles use [automatic code graphs](loki-mcp.md#code-graphs) with one MCP
+connection per directory. The launcher selects the current Git checkout.
 
 DBHub uses the [local SQLite sandbox](dbhub-local.md).
 
@@ -178,11 +181,11 @@ also update the checkout. The client uses this file for its terminal
 preferences.
 
 The managed personal `opencode.jsonc` contains the MCP configuration, including
-Hex. Profiles without that file use a minimal `opencode.json` for Hex and the
-browser approval rule. This leaves a separately managed work `opencode.jsonc` in
-place. If you already use the `opencode.json` filename on such a profile, keep
-that source with a Home Manager override and add the Hex entry and permissions
-there before switching.
+Hex. Profiles without that file use a minimal `opencode.json` for code graphs,
+Hex and the browser approval rule. This leaves a separately managed work
+`opencode.jsonc` in place. If you already use the `opencode.json` filename on
+such a profile, keep that source with a Home Manager override and add the Hex
+entry and permissions there before switching.
 
 V2 loads global and project `AGENTS.md` files, plus files listed in
 `instructions`. Our global file links to the shared agent instructions. Code

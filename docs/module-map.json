@@ -4903,13 +4903,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 166,
+      "lines": 162,
       "merge_into": null,
       "parents": [
         "features/dotfiles/default.nix"
       ],
       "path": "features/dotfiles/_dotfiles.nix",
-      "sha256": "995171d25fb94edea9d4c2d5ba6459d466a46be7481a72658b1e4b29a3528ed4",
+      "sha256": "eaf6e241d71e09435ded4ae0b58bc50d7e687a1cd0275efffb36e454f75d6720",
       "status": "used"
     },
     {
@@ -5295,13 +5295,13 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 286,
+      "lines": 315,
       "merge_into": null,
       "parents": [
         "features/mcp/default.nix"
       ],
       "path": "features/mcp/_home.nix",
-      "sha256": "820dbc4aaad2947c2245c6ed292ea361719e7d2d5cbe07b9ac73a1ad3155303a",
+      "sha256": "e58de72292059cf8b1e32105cff3d14c8f8e951523f00131f5d636fbe60cc9be",
       "status": "used"
     },
     {
@@ -6562,7 +6562,7 @@
       "merge_into": null,
       "parents": [],
       "path": "policy/lib.nix",
-      "sha256": "9b2d3df694cbda82a194010ef079a10cd58fa5ab5499882b123bcf67322a3cf0",
+      "sha256": "52cc0e17ffe0915014640d18e09a5b655bc16598d5b1053c1e146ce8c2014f28",
       "status": "unobserved"
     },
     {
@@ -6825,6 +6825,11 @@
           "name": "cmux-tui",
           "origin": "system",
           "version": "0.1.0-unstable-2026-12-16"
+        },
+        {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
         },
         {
           "name": "coreutils-full",
@@ -7213,6 +7218,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },
@@ -7976,6 +7986,11 @@
           "name": "code.desktop",
           "origin": "home:david",
           "version": ""
+        },
+        {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
         },
         {
           "name": "codex",
@@ -9249,6 +9264,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },
@@ -11029,6 +11049,11 @@
           "version": ""
         },
         {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
+        },
+        {
           "name": "codex",
           "origin": "home:david",
           "version": "0.178.0"
@@ -12195,6 +12220,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },
@@ -13700,6 +13730,11 @@
           "version": "0.1.0-unstable-2026-12-16"
         },
         {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
+        },
+        {
           "name": "colordiff",
           "origin": "home:david",
           "version": "1.0.22"
@@ -14051,6 +14086,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },
@@ -14481,6 +14521,11 @@
           "version": "0.1.0-unstable-2026-12-16"
         },
         {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
+        },
+        {
           "name": "colordiff",
           "origin": "home:david",
           "version": "1.0.22"
@@ -14802,6 +14847,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },
@@ -15360,6 +15410,11 @@
           "name": "code.desktop",
           "origin": "home:david",
           "version": ""
+        },
+        {
+          "name": "codebase-memory-mcp",
+          "origin": "home:david",
+          "version": "0.13.0"
         },
         {
           "name": "codex",
@@ -16608,6 +16663,11 @@
         },
         {
           "name": "mcp-chrome-devtools",
+          "origin": "home:david",
+          "version": ""
+        },
+        {
+          "name": "mcp-codebase-memory",
           "origin": "home:david",
           "version": ""
         },

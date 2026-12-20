@@ -53,6 +53,13 @@
   ],
   "mcp": {
     "servers": {
+      "codebase-memory": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/mcp-codebase-memory"
+        ],
+        "disabled": false
+      },
       "dbhub": {
         "type": "local",
         "command": [

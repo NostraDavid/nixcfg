@@ -1,5 +1,13 @@
 {
   "mcpServers": {
+    "codebase-memory": {
+      "args": [
+        "-c",
+        "exec \"$HOME/.local/bin/mcp-codebase-memory\" \"$@\"",
+        "codebase-memory"
+      ],
+      "command": "/bin/sh"
+    },
     "agent-memory": {
       "args": [
         "-c",

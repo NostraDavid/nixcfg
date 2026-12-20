@@ -1,4 +1,15 @@
-# Terminal code navigation
+# Code navigation
+
+For cross-file questions, callers and change impact, start with the
+`codebase-memory` MCP server. Match the absolute Git checkout root to
+`root_path` in `list_projects`, then use that project's name with
+`index_status`, `search_graph` and `trace_path`. Stay within the current
+repository and its worktree. The server indexes and watches the checkout
+automatically.
+
+Check important results against the source. If the index is missing, stale or
+still building, use the tools below. For Nix composition use the evaluated
+module graph where available. Reserve CTX for session history.
 
 Use `rg` for exact text and candidate references, `fd` for paths, `probe` for
 ranked discovery and enclosing syntax, and `ctags` for symbol definitions. Use
@@ -19,4 +30,4 @@ and syntax matches do not establish symbol identity. Use the project's language
 server or compiler when exact references or types are required.
 
 For cross-file investigation, structural edits, or the commands for these tools,
-follow `~/.agents/skills/nav/SKILL.md`.
+follow `~/.agents/skills/nav/SKILL.md` when installed.

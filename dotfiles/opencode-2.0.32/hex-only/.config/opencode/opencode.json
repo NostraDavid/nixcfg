@@ -2,6 +2,13 @@
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
+      "codebase-memory": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/mcp-codebase-memory"
+        ],
+        "disabled": false
+      },
       "hex": {
         "type": "local",
         "command": [

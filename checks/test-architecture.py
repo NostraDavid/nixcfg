@@ -258,7 +258,7 @@ class ArchitectureTests(unittest.TestCase):
                 self.native(
                     f"""{{lib, ...}}: let
                       bindir = "/home/david/.local/bin/";
-                      names = ["agent-memory" "chrome-devtools" "dbhub" "nixos" "playwright"];
+                      names = ["agent-memory" "chrome-devtools" "codebase-memory" "dbhub" "nixos" "playwright"];
                     in {{
                       nixcfg.mcp.servers =
                         (lib.genAttrs names (name: {{command = bindir + name;}}))

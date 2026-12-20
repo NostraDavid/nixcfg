@@ -5,7 +5,15 @@ description: Choose code navigation tools for symbols, cross-file impact, and st
 
 # Code navigation
 
-Choose the smallest on-demand CLI that answers the question. Bound searches to
+Start cross-file discovery with the `codebase-memory` MCP server. Select the
+project whose `root_path` matches `git rev-parse --show-toplevel` exactly.
+Page through `list_projects` if needed. Check `index_status` before relying on
+results. Use `search_graph` for definitions, `trace_path` for callers and
+`get_code_snippet` for the relevant source. Review changes with `detect_changes`.
+Use the CLI alternatives below while the index catches up or if MCP is
+unavailable. Do not start a persistent daemon or ask the user to build an index.
+
+Choose the smallest tool that answers the question. Bound searches to
 source directories, honor ignore files, and keep generated dependency trees such
 as `.direnv`, `.venv`, `node_modules`, and build output out of recursive scans.
 Inspect matches before editing and run the affected project's checks afterward.

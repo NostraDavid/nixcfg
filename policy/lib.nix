@@ -109,5 +109,5 @@
   format = report: lib.concatMapStringsSep "\n" (v: "${v.rule}: ${v.source} -> ${v.target}: ${v.message}") report;
 in {
   inherit relative owner violation allowed format;
-  requiredLocalMcpServers = ["agent-memory" "chrome-devtools" "dbhub" "hex" "nixos" "playwright"];
+  requiredLocalMcpServers = ["agent-memory" "chrome-devtools" "codebase-memory" "dbhub" "hex" "nixos" "playwright"];
 }
