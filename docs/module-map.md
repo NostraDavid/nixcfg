@@ -26,19 +26,19 @@ A failed evaluation stops generation; partial results never replace the snapshot
 | Context | Kind | Imported local files |
 | --- | --- | ---: |
 | Flake wiring | wiring | 3 |
-| Registered Den aspects | wiring | 98 |
-| bragi | NixOS | 31 |
-| donar | NixOS | 70 |
-| frigg | NixOS | 61 |
-| wodan | NixOS | 76 |
-| loki | Darwin | 28 |
-| mimir2 | Home Manager | 25 |
-| mimir2 + workstation | optional | 44 |
-| loki + workstation | optional | 47 |
+| Registered Den aspects | wiring | 97 |
+| bragi | NixOS | 29 |
+| donar | NixOS | 69 |
+| frigg | NixOS | 60 |
+| wodan | NixOS | 75 |
+| loki | Darwin | 27 |
+| mimir2 | Home Manager | 24 |
+| mimir2 + workstation | optional | 43 |
+| loki + workstation | optional | 46 |
 
 ## Software overlap
 
-The HTML software tab shows all six physical machines as overlapping circles, with clickable counts for every occupied host combination and zero labels for additional empty combinations.
+The HTML software tab shows the six physical machines as overlapping circles. Every occupied combination has a button. Groups without a circle region are marked separately.
 Circle areas are schematic, not proportional to package counts. A combination may have disconnected parts; its count is shown once. See [the circle-layout validation](software-overlap-circles.md).
 A separate three-machine Venn view supports arbitrary machine comparisons. Both views have searchable package names, versions and installation sources.
 Membership uses package names, so different versions can overlap. Counts deduplicate system and home installations of the same name.
@@ -47,12 +47,12 @@ Dependencies, service-only packages, manual installations and external work prof
 
 | Machine | Unique configured package names |
 | --- | ---: |
-| bragi | 190 |
-| donar | 586 |
-| frigg | 542 |
-| loki | 159 |
-| mimir2 | 148 |
-| wodan | 564 |
+| bragi | 188 |
+| donar | 584 |
+| frigg | 540 |
+| loki | 157 |
+| mimir2 | 146 |
+| wodan | 558 |
 
 ## Entry points
 
@@ -61,7 +61,7 @@ Only direct local roots appear here. The HTML contains every local import edge.
 ```mermaid
 flowchart LR
   c0["Flake wiring"]
-  c0 --> m104["flake.nix"]
+  c0 --> m103["flake.nix"]
   c1["Registered Den aspects"]
   c1 --> m0["features/annotation/default.nix"]
   c1 --> m1["features/boot/default.nix"]
@@ -101,27 +101,27 @@ flowchart LR
   c1 --> m69["features/plasma/default.nix"]
   c1 --> m71["features/portable-runtime/default.nix"]
   c1 --> m72["features/storage-optimization/default.nix"]
-  c1 --> m81["features/terminal/default.nix"]
-  c1 --> m83["features/whatpulse/default.nix"]
-  c1 --> m85["features/wireguard-gui/default.nix"]
-  c1 --> m86["features/wispr-flow/default.nix"]
-  c1 --> m102["features/workstation-extra/default.nix"]
-  c1 --> m103["features/workstation-runtime/default.nix"]
-  c1 --> m106["hosts/physical/bragi/default.nix"]
-  c1 --> m108["hosts/physical/donar/default.nix"]
-  c1 --> m110["hosts/physical/frigg/default.nix"]
-  c1 --> m112["hosts/physical/loki/default.nix"]
-  c1 --> m113["hosts/physical/mimir2/default.nix"]
-  c1 --> m117["hosts/physical/wodan/default.nix"]
-  c1 --> m133["profiles/desktop-base.nix"]
-  c1 --> m134["profiles/desktop.nix"]
-  c1 --> m135["profiles/full-workstation.nix"]
-  c1 --> m136["profiles/i3-workstation.nix"]
-  c1 --> m137["profiles/interactive.nix"]
-  c1 --> m138["profiles/kde-workstation.nix"]
-  c1 --> m139["profiles/portable-home.nix"]
-  c1 --> m140["profiles/workstation-base.nix"]
-  c1 --> m141["profiles/workstation.nix"]
+  c1 --> m80["features/terminal/default.nix"]
+  c1 --> m82["features/whatpulse/default.nix"]
+  c1 --> m84["features/wireguard-gui/default.nix"]
+  c1 --> m85["features/wispr-flow/default.nix"]
+  c1 --> m101["features/workstation-extra/default.nix"]
+  c1 --> m102["features/workstation-runtime/default.nix"]
+  c1 --> m105["hosts/physical/bragi/default.nix"]
+  c1 --> m107["hosts/physical/donar/default.nix"]
+  c1 --> m109["hosts/physical/frigg/default.nix"]
+  c1 --> m111["hosts/physical/loki/default.nix"]
+  c1 --> m112["hosts/physical/mimir2/default.nix"]
+  c1 --> m116["hosts/physical/wodan/default.nix"]
+  c1 --> m132["profiles/desktop-base.nix"]
+  c1 --> m133["profiles/desktop.nix"]
+  c1 --> m134["profiles/full-workstation.nix"]
+  c1 --> m135["profiles/i3-workstation.nix"]
+  c1 --> m136["profiles/interactive.nix"]
+  c1 --> m137["profiles/kde-workstation.nix"]
+  c1 --> m138["profiles/portable-home.nix"]
+  c1 --> m139["profiles/workstation-base.nix"]
+  c1 --> m140["profiles/workstation.nix"]
   c2["bragi"]
   c2 --> m0["features/annotation/default.nix"]
   c2 --> m1["features/boot/default.nix"]
@@ -142,10 +142,9 @@ flowchart LR
   c2 --> m62["features/nixos-base/default.nix"]
   c2 --> m66["features/opencode-desktop/default.nix"]
   c2 --> m72["features/storage-optimization/default.nix"]
-  c2 --> m81["features/terminal/default.nix"]
-  c2 --> m85["features/wireguard-gui/default.nix"]
-  c2 --> m86["features/wispr-flow/default.nix"]
-  c2 --> m106["hosts/physical/bragi/default.nix"]
+  c2 --> m84["features/wireguard-gui/default.nix"]
+  c2 --> m85["features/wispr-flow/default.nix"]
+  c2 --> m105["hosts/physical/bragi/default.nix"]
   c3["donar"]
   c3 --> m0["features/annotation/default.nix"]
   c3 --> m1["features/boot/default.nix"]
@@ -175,12 +174,12 @@ flowchart LR
   c3 --> m66["features/opencode-desktop/default.nix"]
   c3 --> m69["features/plasma/default.nix"]
   c3 --> m72["features/storage-optimization/default.nix"]
-  c3 --> m81["features/terminal/default.nix"]
-  c3 --> m83["features/whatpulse/default.nix"]
-  c3 --> m85["features/wireguard-gui/default.nix"]
-  c3 --> m86["features/wispr-flow/default.nix"]
-  c3 --> m103["features/workstation-runtime/default.nix"]
-  c3 --> m108["hosts/physical/donar/default.nix"]
+  c3 --> m80["features/terminal/default.nix"]
+  c3 --> m82["features/whatpulse/default.nix"]
+  c3 --> m84["features/wireguard-gui/default.nix"]
+  c3 --> m85["features/wispr-flow/default.nix"]
+  c3 --> m102["features/workstation-runtime/default.nix"]
+  c3 --> m107["hosts/physical/donar/default.nix"]
   c4["frigg"]
   c4 --> m0["features/annotation/default.nix"]
   c4 --> m1["features/boot/default.nix"]
@@ -209,11 +208,11 @@ flowchart LR
   c4 --> m66["features/opencode-desktop/default.nix"]
   c4 --> m69["features/plasma/default.nix"]
   c4 --> m72["features/storage-optimization/default.nix"]
-  c4 --> m81["features/terminal/default.nix"]
-  c4 --> m85["features/wireguard-gui/default.nix"]
-  c4 --> m86["features/wispr-flow/default.nix"]
-  c4 --> m103["features/workstation-runtime/default.nix"]
-  c4 --> m110["hosts/physical/frigg/default.nix"]
+  c4 --> m80["features/terminal/default.nix"]
+  c4 --> m84["features/wireguard-gui/default.nix"]
+  c4 --> m85["features/wispr-flow/default.nix"]
+  c4 --> m102["features/workstation-runtime/default.nix"]
+  c4 --> m109["hosts/physical/frigg/default.nix"]
   c5["wodan"]
   c5 --> m0["features/annotation/default.nix"]
   c5 --> m1["features/boot/default.nix"]
@@ -246,12 +245,12 @@ flowchart LR
   c5 --> m67["features/pihole-tls/default.nix"]
   c5 --> m69["features/plasma/default.nix"]
   c5 --> m72["features/storage-optimization/default.nix"]
-  c5 --> m81["features/terminal/default.nix"]
-  c5 --> m83["features/whatpulse/default.nix"]
-  c5 --> m85["features/wireguard-gui/default.nix"]
-  c5 --> m86["features/wispr-flow/default.nix"]
-  c5 --> m103["features/workstation-runtime/default.nix"]
-  c5 --> m117["hosts/physical/wodan/default.nix"]
+  c5 --> m80["features/terminal/default.nix"]
+  c5 --> m82["features/whatpulse/default.nix"]
+  c5 --> m84["features/wireguard-gui/default.nix"]
+  c5 --> m85["features/wispr-flow/default.nix"]
+  c5 --> m102["features/workstation-runtime/default.nix"]
+  c5 --> m116["hosts/physical/wodan/default.nix"]
   c6["loki"]
   c6 --> m0["features/annotation/default.nix"]
   c6 --> m5["features/code-navigation/default.nix"]
@@ -266,8 +265,8 @@ flowchart LR
   c6 --> m61["features/nix-index/default.nix"]
   c6 --> m66["features/opencode-desktop/default.nix"]
   c6 --> m71["features/portable-runtime/default.nix"]
-  c6 --> m81["features/terminal/default.nix"]
-  c6 --> m112["hosts/physical/loki/default.nix"]
+  c6 --> m80["features/terminal/default.nix"]
+  c6 --> m111["hosts/physical/loki/default.nix"]
   c7["mimir2"]
   c7 --> m0["features/annotation/default.nix"]
   c7 --> m5["features/code-navigation/default.nix"]
@@ -281,8 +280,8 @@ flowchart LR
   c7 --> m61["features/nix-index/default.nix"]
   c7 --> m66["features/opencode-desktop/default.nix"]
   c7 --> m71["features/portable-runtime/default.nix"]
-  c7 --> m81["features/terminal/default.nix"]
-  c7 --> m113["hosts/physical/mimir2/default.nix"]
+  c7 --> m80["features/terminal/default.nix"]
+  c7 --> m112["hosts/physical/mimir2/default.nix"]
   c8["mimir2 + workstation"]
   c8 --> m0["features/annotation/default.nix"]
   c8 --> m8["features/common-tooling/default.nix"]
@@ -294,9 +293,9 @@ flowchart LR
   c8 --> m61["features/nix-index/default.nix"]
   c8 --> m66["features/opencode-desktop/default.nix"]
   c8 --> m71["features/portable-runtime/default.nix"]
-  c8 --> m81["features/terminal/default.nix"]
-  c8 --> m104["flake.nix"]
-  c8 --> m113["hosts/physical/mimir2/default.nix"]
+  c8 --> m80["features/terminal/default.nix"]
+  c8 --> m103["flake.nix"]
+  c8 --> m112["hosts/physical/mimir2/default.nix"]
   c9["loki + workstation"]
   c9 --> m0["features/annotation/default.nix"]
   c9 --> m8["features/common-tooling/default.nix"]
@@ -309,9 +308,9 @@ flowchart LR
   c9 --> m61["features/nix-index/default.nix"]
   c9 --> m66["features/opencode-desktop/default.nix"]
   c9 --> m71["features/portable-runtime/default.nix"]
-  c9 --> m81["features/terminal/default.nix"]
-  c9 --> m104["flake.nix"]
-  c9 --> m112["hosts/physical/loki/default.nix"]
+  c9 --> m80["features/terminal/default.nix"]
+  c9 --> m103["flake.nix"]
+  c9 --> m111["hosts/physical/loki/default.nix"]
 ```
 
 ## Files outside the evaluated graphs
@@ -360,6 +359,7 @@ before merging. These checks do not establish semantic redundancy.
 | [features/media/_tools.nix](../features/media/_tools.nix) | 31 | features/media/default.nix |
 | [features/nix-index/_home.nix](../features/nix-index/_home.nix) | 29 | features/nix-index/default.nix |
 | [features/portable-runtime/_home.nix](../features/portable-runtime/_home.nix) | 52 | features/portable-runtime/default.nix |
+| [features/terminal/_config.nix](../features/terminal/_config.nix) | 34 | features/terminal/default.nix |
 | [features/whatpulse/_home.nix](../features/whatpulse/_home.nix) | 11 | features/whatpulse/default.nix |
 | [features/workstation-extra/_default.nix](../features/workstation-extra/_default.nix) | 7 | features/workstation-extra/default.nix |
 | [features/workstation-extra/_development-core.nix](../features/workstation-extra/_development-core.nix) | 31 | features/workstation-extra/_development-packages.nix |
@@ -457,12 +457,11 @@ S = system import; H = Home Manager import; I = flake wiring import; A = selecte
 | [features/terminal/_archives.nix](../features/terminal/_archives.nix) | · | · | · | H | H | H | · | · | · | · |
 | [features/terminal/_config.nix](../features/terminal/_config.nix) | · | I | · | H | H | H | H | H | H | H |
 | [features/terminal/_data.nix](../features/terminal/_data.nix) | · | · | · | H | H | H | · | · | · | · |
-| [features/terminal/_locate.nix](../features/terminal/_locate.nix) | · | I | H | H | H | H | H | H | H | H |
 | [features/terminal/_network.nix](../features/terminal/_network.nix) | · | · | · | H | H | H | · | · | · | · |
 | [features/terminal/_packages.nix](../features/terminal/_packages.nix) | · | I | · | H | H | H | · | · | · | · |
 | [features/terminal/_shell.nix](../features/terminal/_shell.nix) | · | · | · | H | H | H | · | · | · | · |
 | [features/terminal/_system.nix](../features/terminal/_system.nix) | · | · | · | H | H | H | · | · | · | · |
-| [features/terminal/default.nix](../features/terminal/default.nix) | · | I | A/H | A/H | A/H | A/H | A/H | A/H | H | H |
+| [features/terminal/default.nix](../features/terminal/default.nix) | · | I | · | A/H | A/H | A/H | A/H | A/H | H | H |
 | [features/whatpulse/_home.nix](../features/whatpulse/_home.nix) | · | I | · | H | · | H | · | · | · | · |
 | [features/whatpulse/default.nix](../features/whatpulse/default.nix) | · | I | · | A/H/S | · | A/H/S | · | · | · | · |
 | [features/window-management/default.nix](../features/window-management/default.nix) | · | · | · | · | · | · | · | · | · | · |

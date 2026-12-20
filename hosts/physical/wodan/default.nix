@@ -63,14 +63,19 @@
 
           nixosVex.strict = false;
 
-          networking.hostName = "wodan";
+          networking = {
+            hostName = "wodan";
+            modemmanager.enable = false;
+            wireless.enable = lib.mkForce false;
+            firewall.allowedTCPPorts = [3773]; # T3 Code
+          };
           programs.kde-pim.enable = false;
           programs.thunderbird.enable = lib.mkForce false;
+          virtualisation.waydroid.enable = lib.mkForce false;
           virtualisation.podman = {
             enable = lib.mkForce false;
             dockerCompat = lib.mkForce false;
           };
-          networking.firewall.allowedTCPPorts = [3773]; # T3 Code
 
           # Chrome on Linux reads extension installation policies system-wide.
           environment.etc."opt/chrome/policies/managed/firefox-addons.json".source = "${repoRoot}/dotfiles/google-chrome/etc/opt/chrome/policies/managed/firefox-addons.json";
@@ -81,6 +86,8 @@
             blacklistedKernelModules = [
               "ahci"
               "ath12k"
+              # WCN7850's PCI alias loads this driver and pulls in ath12k.
+              "ath12k_wifi7"
               "battery"
               "btusb"
               "jfs"
@@ -100,8 +107,35 @@
             xserver.xkb.options = "caps:escape_shifted_compose,lv3:ralt_switch_multikey,compose:ralt,compose:rctrl,mod_led:compose";
           };
 
-          # The initrd-only unit claims the same bus name as the running NetworkManager.
-          systemd.services.NetworkManager-initrd.enable = false;
+          systemd.services = {
+            # The initrd-only unit claims the same bus name as the running NetworkManager.
+            NetworkManager-initrd.enable = false;
+
+            # Capture the end of the first session booted without the file indexer.
+            # A live switch must not arm the old session or repeat writes to EFI.
+            wodan-shutdown-trace = {
+              description = "Capture one kernel shutdown log in EFI pstore";
+              wantedBy = ["multi-user.target"];
+              after = ["systemd-pstore.service"];
+              unitConfig = {
+                ConditionVirtualization = false;
+                ConditionPathExists = [
+                  "/run/booted-system/etc/systemd/system/wodan-shutdown-trace.service"
+                  "!/var/lib/wodan-shutdown-trace/armed"
+                ];
+              };
+              serviceConfig = {
+                Type = "oneshot";
+                StateDirectory = "wodan-shutdown-trace";
+              };
+              script = ''
+                test "$(cat /sys/module/pstore/parameters/backend)" = efi_pstore
+                echo Y > /sys/module/printk/parameters/always_kmsg_dump
+                cat /proc/sys/kernel/random/boot_id > "$STATE_DIRECTORY/armed"
+              '';
+            };
+          };
+
           systemd.user.services = {
             # dbus-broker v37 can disable SIGHUP reloads after inotify exhaustion.
             dbus-broker.serviceConfig = {

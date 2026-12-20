@@ -59,6 +59,7 @@ in {
     assert !(installed flake.homeConfigurations.mimir2.config || onHost flake.darwinConfigurations.loki.config); true;
   bootConfiguration = let
     donar = flake.nixosConfigurations.donar.config;
+    wodan = flake.nixosConfigurations.wodan.config;
     whatpulse = donar.systemd.services.whatpulse-pcap-service.serviceConfig;
     localeAvailable = system:
       lib.all (home: let
@@ -67,6 +68,12 @@ in {
         locale == null || builtins.elem "${locale}/UTF-8" system.config.i18n.supportedLocales)
       (builtins.attrValues (system.config.home-manager.users or {}));
   in
+    assert !wodan.virtualisation.waydroid.enable;
+    assert !wodan.networking.modemmanager.enable && !wodan.networking.wireless.enable;
+    assert lib.elem "ath12k_wifi7" wodan.boot.blacklistedKernelModules;
+    assert !lib.any (lib.hasPrefix "/var/lib/kubelet/pods/") (builtins.attrNames wodan.fileSystems);
+    assert wodan.networking.networkmanager.ensureProfiles.profiles ? lab-bridge;
+    assert lib.all (name: lib.any (p: (p.pname or null) == name) wodan.home-manager.users.david.home.packages) ["kclock" "fd" "fsearch"];
     assert donar.services.tlp.settings.STOP_CHARGE_THRESH_BAT0 == 1;
     assert donar.powerManagement.cpuFreqGovernor == null;
     assert !(builtins.elem "cpufreq_schedutil" donar.boot.kernelModules);

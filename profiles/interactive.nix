@@ -4,7 +4,6 @@
       annotation
       code-navigation
       common-tooling
-      locate
       mcp
       nix-index
       opencode-desktop

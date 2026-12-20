@@ -160,6 +160,15 @@ class ModuleMapTests(unittest.TestCase):
             layout["extra_empty_masks"], [3, 16, 20, 22, 28, 33, 35, 36, 40, 45, 60]
         )
 
+    def test_wireless_group_is_counted_outside_the_circles(self) -> None:
+        report = self.circle_report()
+        for machine in report["software"][:3]:
+            machine["packages"] = [{"name": "wpa_supplicant"}, {"name": "modemmanager"}]
+        layout = module_map.physical_circle_layout(report)
+        self.assertEqual(layout["outside_masks"], [7])
+        self.assertEqual(layout["groups"][7], ["modemmanager", "wpa_supplicant"])
+        self.assertEqual(sum(layout["counts"].values()), 2)
+
     def test_circle_layout_rejects_an_unrepresented_combination(self) -> None:
         report = self.circle_report()
         for index in (0, 3):

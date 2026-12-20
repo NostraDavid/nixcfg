@@ -734,12 +734,20 @@
             }
           };
           drawing.append(marker);
-          if (names.length) {
-            const button = element("button", title);
-            button.dataset.mask = String(region.mask);
-            button.onclick = choose;
-            buttons.append(button);
-          }
+        }
+        for (const [key, names] of overlaps) {
+          const mask = Number(key);
+          const suffix = vennSix.outside_masks.includes(mask) ? " (outside diagram)" : "";
+          const button = element(
+            "button",
+            `${regionName(mask)} only: ${names.length} packages${suffix}`,
+          );
+          button.dataset.mask = key;
+          button.onclick = () => {
+            softwareRegion = mask;
+            showSoftwarePackages();
+          };
+          buttons.append(button);
         }
         showSoftwarePackages();
         return;

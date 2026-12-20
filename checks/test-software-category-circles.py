@@ -25,7 +25,7 @@ spec = importlib.util.spec_from_file_location(
 )
 six = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(six)
-page = six.render({24: ["example"]})
+page = six.render({7: ["example"]})
 assert "1 occupied combinations cannot be shown" in page
-assert 'id="group-24"' in page and "<li>example</li>" in page
+assert 'id="group-7"' in page and "<li>example</li>" in page
 print("Package aliases appear once in the combined category.")

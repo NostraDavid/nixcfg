@@ -324,7 +324,7 @@ def markdown(report: Report) -> str:
         "",
         "## Software overlap",
         "",
-        "The HTML software tab shows all six physical machines as overlapping circles, with clickable counts for every occupied host combination and zero labels for additional empty combinations.",
+        "The HTML software tab shows the six physical machines as overlapping circles. Every occupied combination has a button. Groups without a circle region are marked separately.",
         "Circle areas are schematic, not proportional to package counts. A combination may have disconnected parts; its count is shown once. See [the circle-layout validation](software-overlap-circles.md).",
         "A separate three-machine Venn view supports arbitrary machine comparisons. Both views have searchable package names, versions and installation sources.",
         "Membership uses package names, so different versions can overlap. Counts deduplicate system and home installations of the same name.",
@@ -519,7 +519,10 @@ def physical_circle_layout(report: Report) -> dict:
     represented = geometric_memberships()
     if represented != LABELS.keys():
         raise ValueError("Label each circle combination, including empty combinations")
-    missing = groups.keys() - represented
+    # Bragi, Donar and Frigg share wireless tooling without Wodan. Give this
+    # combination a separate button and keep rejecting other layout changes.
+    outside = groups.keys() - represented
+    missing = outside - {0b000111}
     if missing:
         raise ValueError(
             f"Update the circle layout: occupied combinations {sorted(missing)} have no region"
@@ -534,10 +537,13 @@ def physical_circle_layout(report: Report) -> dict:
         "sets": CIRCLES,
         "regions": [{"mask": mask, "x": x, "y": -y} for mask, (x, y) in LABELS.items()],
         "groups": {mask: sorted(names) for mask, names in groups.items()},
-        "counts": {mask: len(groups.get(mask, [])) for mask in LABELS},
+        "outside_masks": sorted(outside),
+        "counts": {
+            mask: len(groups.get(mask, [])) for mask in sorted(represented | outside)
+        },
         "extra_empty_masks": sorted(represented - groups.keys()),
         "minimum_occupied_clearance": min(
-            (clearances[m] for m in groups), default=None
+            (clearances[m] for m in groups if m in represented), default=None
         ),
     }
 

@@ -128,8 +128,10 @@ It reads the current module-map software snapshot, deduplicates package names,
 and checks every required membership against these six disks. Sampling both
 sides of each circle arc between crossings enumerates the represented
 combinations. A distance bound keeps each sample from crossing another circle.
-The script rejects missing occupied groups, unlabelled combinations, changed
-hosts, and label points on the wrong side of a boundary.
+The script rejects unexpected missing groups, unlabelled combinations, changed
+hosts, and label points on the wrong side of a boundary. The current layout has
+no region for software shared only by Bragi, Donar and Frigg. The preview lists
+that group in the table and the module map gives it a separate button.
 
 The command writes an offline
 [interactive preview](../reports/software-overlap-circles/six-circles.html) and
@@ -184,5 +186,4 @@ it to the repository's membership table.
 The main module map now uses this circle construction. The rendering and the
 verification command share the geometry and coverage checks in
 [scripts/module_map.py](../scripts/module_map.py). Generation and freshness
-checks fail if a changed host list or an occupied combination cannot be
-represented. The host configurations are unchanged.
+checks count the separate group and reject any other missing combination.

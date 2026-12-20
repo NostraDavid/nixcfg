@@ -43,13 +43,6 @@ repos:
         files: '^(features/common-tooling/|pkgs/asd-ste100-skill/|checks/tooling\.nix$|flake\.(nix|lock)$)'
         pass_filenames: false
 
-      - id: check-user-locate
-        name: check user-owned plocate database
-        entry: bash checks/test-user-locate.sh
-        language: system
-        files: '^(features/terminal/|dotfiles/plocate/|pkgs/plocate-xnu/|checks/(user-locate\.nix|test-user-locate\.sh|tooling\.nix)$)'
-        pass_filenames: false
-
       - id: check-certificate-trust
         name: check actual certificate bundles and Python CA repair
         entry: just certificate-trust-check

@@ -302,12 +302,9 @@ in {
     linuxWorkstation
     darwinWorkstation
   ]; true;
-  nixPlatformConfig = assert lib.all (home: lib.hasInfix "/nix.linux.conf" home.home.file.".config/nix/nix.platform.conf".source.buildCommand) [wodan mimir2 linuxWorkstation];
-  assert lib.all (home: lib.hasInfix "/nix.darwin.conf" home.home.file.".config/nix/nix.platform.conf".source.buildCommand) [loki darwinWorkstation]; true;
-  locatePackages = assert lib.all (home: let
-    packages = builtins.filter (p: (p.pname or "") == "plocate") home.home.packages;
-  in
-    builtins.length packages == 1 && !(builtins.any (p: (p.pname or "") == "mlocate") home.home.packages)) ([mimir2 loki linuxWorkstation darwinWorkstation] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg"]); true;
+  nixPlatformConfig =
+    assert lib.all (home: lib.hasInfix "/nix.linux.conf" home.home.file.".config/nix/nix.platform.conf".source.buildCommand) [wodan mimir2 linuxWorkstation];
+    assert lib.all (home: lib.hasInfix "/nix.darwin.conf" home.home.file.".config/nix/nix.platform.conf".source.buildCommand) [loki darwinWorkstation]; true;
   forgejoCliWorkExclusion = let
     work = (flake.lib.mkLoki {username = "work";}).config.home-manager.users.work;
     clientIds = ".config/forgejo-cli/client_ids";
@@ -321,33 +318,6 @@ in {
   in
     assert lib.all hasElastic [mimir2 loki linuxWorkstation darwinWorkstation];
     assert lib.all (name: !(hasElastic flake.nixosConfigurations.${name}.config.home-manager.users.david)) ["wodan" "donar" "frigg" "bragi"]; true;
-  userLocate = let
-    homes =
-      [mimir2 loki linuxWorkstation darwinWorkstation]
-      ++ map (host: host.config) (builtins.attrValues flake.homeConfigurations)
-      ++ lib.concatMap (host: builtins.attrValues (host.config.home-manager.users or {}))
-      (builtins.attrValues flake.nixosConfigurations ++ builtins.attrValues flake.darwinConfigurations);
-  in
-    assert lib.all (home: lib.all (name: home.home.file ? ".local/bin/${name}") ["locate" "plocate" "updatedb"] && home.xdg.configFile ? "plocate/updatedb.conf") homes; true;
-  linuxLocate = assert lib.all (host: !host.config.services.locate.enable) (builtins.attrValues flake.nixosConfigurations); assert mimir2.systemd.user.timers.plocate.Timer.Persistent; assert wodan.systemd.user.services.plocate.Service.Type == "oneshot"; true;
-  macosLocate = let
-    agent = loki.launchd.agents.plocate;
-    package = builtins.head (builtins.filter (p: (p.pname or "") == "plocate") loki.home.packages);
-  in
-    assert package.src.rev == "4bfea2886010d1d4bcf63cac9b83753d1ab00cde";
-    assert !(flake.darwinConfigurations.loki.config.launchd.daemons ? locate);
-    assert agent.enable && agent.config.RunAtLoad && agent.config.ProcessType == "Background";
-    assert agent.config.UserName == null && agent.config.GroupName == null;
-    assert agent.config.StartCalendarInterval
-    == [
-      {
-        Day = null;
-        Hour = 3;
-        Minute = 15;
-        Month = null;
-        Weekday = null;
-      }
-    ]; true;
   nixIndexInitialization = assert lib.all (home: home.home.activation ? nixIndex) ([mimir2 loki linuxWorkstation darwinWorkstation] ++ map (name: flake.nixosConfigurations.${name}.config.home-manager.users.david) ["wodan" "donar" "frigg" "bragi"]); true;
   plasmaCrashLauncher = assert lib.all (name: let
     home = flake.nixosConfigurations.${name}.config.home-manager.users.david;
@@ -427,9 +397,10 @@ in {
         ++ lib.optionals (system == "x86_64-linux") [native.semble])
       && (system == "x86_64-linux" || !(builtins.any (p: (p.pname or "") == "semble") home.home.packages)))
     profiles; true;
-  editorTooling = assert checkSources "x86_64-linux" wodan ["bash-language-server" "lua-language-server" "marksman" "nixd" "sqls" "taplo" "vscode-langservers-extracted" "yaml-language-server" "zuban"];
-  assert checkSources "x86_64-linux" linuxWorkstation ["basedpyright" "nixd" "ruby-lsp" "sqls"];
-  assert checkSources "aarch64-darwin" darwinWorkstation ["basedpyright" "nixd" "ruby-lsp" "sqls"]; true;
+  editorTooling =
+    assert checkSources "x86_64-linux" wodan ["bash-language-server" "lua-language-server" "marksman" "nixd" "sqls" "taplo" "vscode-langservers-extracted" "yaml-language-server" "zuban"];
+    assert checkSources "x86_64-linux" linuxWorkstation ["basedpyright" "nixd" "ruby-lsp" "sqls"];
+    assert checkSources "aarch64-darwin" darwinWorkstation ["basedpyright" "nixd" "ruby-lsp" "sqls"]; true;
   debian = checkSources "x86_64-linux" mimir2 core;
   macos = checkSources "aarch64-darwin" loki core;
   debianWorkstation = checkSources "x86_64-linux" linuxWorkstation (core ++ workstation);

@@ -33,26 +33,6 @@
       options = ["fmask=0077" "dmask=0077"];
     };
 
-    "/var/lib/kubelet/pods/7086795b-dcbb-46a9-a71d-a685f851fe1f/volumes/kubernetes.io~projected/kube-api-access-hjc64" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-    };
-
-    "/var/lib/kubelet/pods/ae6a2a42-9fd1-425d-a4eb-becbab80f9b0/volumes/kubernetes.io~projected/kube-api-access-fgwtf" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-    };
-
-    "/var/lib/kubelet/pods/a37eef63-f312-41c6-9497-2b1dbab7c0a4/volumes/kubernetes.io~projected/kube-api-access-8x9sk" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-    };
-
-    "/var/lib/kubelet/pods/9b75ace7-6fa9-4e72-aba2-acd46d6bf1f1/volumes/kubernetes.io~projected/kube-api-access-zm9sv" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-    };
-
     "/home/david/data" = {
       device = "/dev/disk/by-uuid/a0ff5645-3695-4a32-9917-51d98d453d21";
       fsType = "ext4";

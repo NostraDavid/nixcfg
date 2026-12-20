@@ -79,6 +79,7 @@ def main() -> None:
         "labels": LABELS,
         "counts": layout["counts"],
         "required_masks": sorted(groups),
+        "outside_masks": layout["outside_masks"],
         "extra_empty_masks": layout["extra_empty_masks"],
         "minimum_occupied_clearance": layout["minimum_occupied_clearance"],
     }
@@ -86,7 +87,8 @@ def main() -> None:
     (output / "six-circles.html").write_text(render(groups))
     print(
         f"PASS: {len(groups)} occupied combinations, {sum(map(len, groups.values()))} packages, "
-        f"{len(layout['extra_empty_masks'])} additional empty combinations"
+        f"{len(layout['extra_empty_masks'])} additional empty combinations, "
+        f"groups outside the diagram: {len(layout['outside_masks'])}"
     )
     print(f"Preview: {output.relative_to(ROOT)}/six-circles.html")
 

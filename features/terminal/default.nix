@@ -1,14 +1,6 @@
 {den, ...}: {
   den.aspects = {
-    locate.homeManager.imports = [./_locate.nix];
-    terminal-core = {
-      includes = [den.aspects.locate];
-      homeManager = {
-        imports = [
-          ./_config.nix
-        ];
-      };
-    };
+    terminal-core.homeManager.imports = [./_config.nix];
     terminal = {
       includes = with den.aspects; [
         terminal-core

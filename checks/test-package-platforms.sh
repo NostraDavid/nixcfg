@@ -4,8 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 nix eval --json "$root#packages.x86_64-linux" \
     --apply 'packages: builtins.mapAttrs (_: package: package.drvPath) packages' |
-    jq -e '(["acli", "bend", "codex", "mdschema", "supergif", "uv"] - keys) == []
-        and (has("plocate-xnu") | not)' >/dev/null
+    jq -e '(["acli", "bend", "codex", "mdschema", "supergif", "uv"] - keys) == []' >/dev/null
 
 cache=$(nix eval --json "$root#lib.cachePackageNames.x86_64-linux")
 jq -e 'index("bend") != null and index("forgejo-lab-image") == null
