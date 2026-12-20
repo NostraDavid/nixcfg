@@ -78,6 +78,39 @@ def projects() -> dict[str, str]:
         offset += page["returned"]
 
 
+def refresh_checkout(root: Path) -> None:
+    # CBM 0.13 adopts the current HEAD as the watch baseline. A clean checkout
+    # can therefore keep serving an earlier commit after a disconnected pull.
+    result = subprocess.run(  # noqa: S603
+        [
+            CBM,
+            "cli",
+            "index_status",
+            "--project",
+            str(root),
+            "--verbose",
+            "true",
+            "--format",
+            "json",
+            "--diagnostics",
+            "none",
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=False,
+        timeout=5,
+    )
+    if result.returncode:
+        # A new checkout belongs to the server's normal, file-limited auto_index.
+        return
+    status = json.loads(result.stdout)
+    if status.get("root_path") != str(root):
+        return
+    reasons = status.get("freshness", {}).get("reasons", [])
+    if "indexed_checkout_mismatch" in reasons:
+        cbm("cli", "index_repository", "--repo-path", str(root))
+
+
 def prune() -> None:
     # Only registrations made here are candidates. Never remove an index just
     # because a drive is offline or a worktree has been temporarily moved.
@@ -156,6 +189,10 @@ def main() -> None:
                 prune()
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 print(f"Skipping code graph cleanup: {error}", file=sys.stderr)
+        try:
+            refresh_checkout(root)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Code graph refresh failed: {error}", file=sys.stderr)
     os.execv(CBM, [CBM, *args])  # noqa: S606
 
 

@@ -27,8 +27,9 @@ a cache reset. On the first MCP connection it selects the Git root, including
 for a session in a subdirectory. Outside Git it starts in inspection mode. Each
 checkout gets its own local database. The default automatic index limit is
 50,000 files. An active connection watches for changes, including uncommitted
-edits. The last disconnect releases the watch. Do not start a permanent daemon
-to index all repositories.
+edits. The last disconnect releases the watch. When a checkout changes commits
+between sessions, the launcher refreshes its previous graph before reconnecting.
+Do not start a permanent daemon to index all repositories.
 
 Use `list_projects` to match the absolute checkout path and `index_status` to
 check readiness and watch state. A new or reopened index can lag behind the
