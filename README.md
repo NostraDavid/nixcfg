@@ -75,10 +75,12 @@ Cachix, and run `just gc-old`. It stops at the first failed stage and prints the
 log directory. The checkout keeps the console output and individual package logs
 for its most recent upgrade. The next upgrade replaces those logs.
 
-Bulk Cachix pushes skip ACLI and the upstream builds of uv and mdschema. On
-Wodan, `just pkgs` and `just cachix-push-all` also apply the host's package
-filter. Use `just pkg-update <package>` or `just cachix-push <package>` to
-request a package explicitly.
+Bulk Cachix pushes skip ACLI, Supergif and the upstream builds of uv and
+mdschema. Supergif has no published code license or tagged releases. Its source
+revision stays pinned during `just pkgs`. On Wodan, `just pkgs` and
+`just cachix-push-all` also apply the host's package filter. Use
+`just pkg-update <package>` or `just cachix-push <package>` to request a package
+explicitly.
 
 `just pkg-update dbhub` uses the prebuilt npm distribution (including the web
 workbench and demo) and the bundled dependencies from the matching GitHub MCPB

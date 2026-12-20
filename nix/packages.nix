@@ -58,7 +58,7 @@
       then []
       else ["uv"] ++ optional (versionAtLeast (unstableFor system).mdschema.version mdschemaVersion) "mdschema";
   in
-    attrNames (builtins.removeAttrs outputs (["acli"] ++ upstream));
+    attrNames (builtins.removeAttrs outputs (["acli" "supergif"] ++ upstream));
   overlay-local = final: prev:
     listToAttrs (map
       (name: {
