@@ -52,9 +52,9 @@ const { promisify } = require("node:util");
     if (initializer[1]) {
       end = text.indexOf("async function ", bodyStart);
     } else {
-      const call = /\} *\)?\(\{executorPluginRoot:/.exec(text.slice(bodyStart));
-      assert.ok(call, "executor initializer call not found");
-      end = bodyStart + call.index + 1;
+      const boundary = /\.cwd\)\}|\} *\)?\(\{executorPluginRoot:/.exec(text.slice(bodyStart));
+      assert.ok(boundary, "executor initializer end not found");
+      end = text.indexOf("}", bodyStart + boundary.index) + 1;
     }
     assert.ok(start >= 0 && end > start, "executor initializer not found");
     code = text.slice(start, end);

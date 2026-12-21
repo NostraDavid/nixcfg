@@ -11,10 +11,10 @@ chatgpt.overrideAttrs (old: {
     old.passthru
     // {
       sources.x86_64-linux = rec {
-        version = "26.1212.42035";
+        version = "26.1215.61830";
         src = {
           url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_amd64.deb";
-          hash = "sha256-/SRKXQyk2htFG3jvMQhx5Elg0V5cBbS6Eqat/Agclk8=";
+          hash = "sha256-Dt/4UNqI9ByNST8t111NsMh/lny3oqLFLxtXX/Hs+vw=";
         };
       };
     };
@@ -71,9 +71,10 @@ chatgpt.overrideAttrs (old: {
         if initializer.group(1):
             end = archive.find(b"async function ", initializer.end())
         else:
-            call = re.compile(rb"\}\)?\(\{executorPluginRoot:").search(archive, initializer.end())
-            assert call is not None, "executor plugin initializer call not found"
-            end = call.start() + 1
+            # The anonymous initializer may be exported instead of invoked inline.
+            boundary = re.compile(rb"\.cwd\)\}|\}\)?\(\{executorPluginRoot:").search(archive, initializer.end())
+            assert boundary is not None, "executor plugin initializer end not found"
+            end = archive.find(b"}", boundary.start()) + 1
         assert end > start, "executor plugin initializer boundary not found"
         before = archive[start:end]
         # Recent bundles call module factories and use different local names.
@@ -93,8 +94,8 @@ chatgpt.overrideAttrs (old: {
             assert after.count(write) == 1, "executor configuration write changed"
             after = after.replace(write, b'await f.chmod(p.join(' + dest + b',".mcp.json"),384),' + write, 1)
             config = b'p.join(' + dest + b',".mcp.json")'
-            assert after.count(config) == 2 and not re.search(rb'\bc\b', before), "executor config alias collision"
-            after = after.replace(config, b'c').replace(b'p=' + path_module + b'();', b'p=' + path_module + b'(),c=' + config + b';', 1)
+            assert after.count(config) == 2 and not re.search(rb'\bz\b', before), "executor config alias collision"
+            after = after.replace(config, b'z').replace(b'p=' + path_module + b'();', b'p=' + path_module + b'(),z=' + config + b';', 1)
         else:
             fs_alias = re.search(rb"await ([\w$]+)\.default\.cp\(n\.cwd,e,", before)
             path_alias = re.search(rb"n\.command=([\w$]+)\.default\.join\(e,", before)
