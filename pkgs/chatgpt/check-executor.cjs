@@ -58,8 +58,10 @@ const { promisify } = require("node:util");
     }
     assert.ok(start >= 0 && end > start, "executor initializer not found");
     code = text.slice(start, end);
-    const modules = /f=([\w$]+)(\.default|\(\)),p=([\w$]+)(\.default|\(\))/.exec(code);
-    assert.ok(modules, "executor aliases were not patched");
+    const modules = /await ([\w$]+)(\.default|\(\))\.chmod\(([\w$]+)(\.default|\(\))\.join\(/.exec(
+      code,
+    );
+    assert.ok(modules, "executor permissions were not patched");
     fsModule = modules[1];
     pathModule = modules[3];
     factoryModules = modules[2] === "()";

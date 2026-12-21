@@ -67,6 +67,9 @@ case "${0##*/}" in
             https://registry.npmjs.org/@bytebase/dbhub/-/dbhub-2.1.2.tgz)
                 log published
                 echo 200 ;;
+            https://github.com/bytebase/dbhub/releases/download/v2.1.2/dbhub-2.1.2.mcpb)
+                log available
+                echo "${TEST_BUNDLE_STATUS:-200}" ;;
             *) fail "unexpected npm probe: $*" ;;
         esac
         exit 0
@@ -81,12 +84,12 @@ case "${1:-} ${2:-}" in
         echo "${TEST_SYSTEM:-x86_64-linux}"
         exit 0
         ;;
-    'flake metadata')
+    'flake prefetch')
         [[ "$(pwd -P)" == "$(cd "$TEST_REPO" && pwd -P)" ]] &&
-            has_arg . "$@" && has_arg --json "$@" && has_arg --no-write-lock-file "$@" ||
-            fail "unexpected metadata request: $*"
-        log metadata
-        jq -n --arg path "$TEST_ROOT/snapshot" '{path: $path}'
+            has_arg . "$@" && has_arg --json "$@" ||
+            fail "unexpected prefetch request: $*"
+        log prefetch
+        jq -n --arg path "$TEST_ROOT/snapshot" '{storePath: $path}'
         exit 0
         ;;
     'store prefetch-file')
@@ -216,30 +219,32 @@ run_updater() {
         diff -u "$test_root/before.json" "$recipe" >&2
         exit 1
     fi
-    if [[ "$outcome" == unchanged ]] && ! cmp -s <(printf "%s\n" release unpublished published) "$test_root/calls"; then
-        printf '%s: expected only the release lookup, got:\n' "$description" >&2
-        cat "$test_root/calls" >&2
-        exit 1
-    fi
 }
 
 updater=(bash "$TEST_REPO/scripts/update-dbhub.sh")
 run_updater latest-version unchanged old "${updater[@]}" --latest-version
 cmp <(printf '2.1.2\n') "$test_root/output"
+diff -u <(printf "%s\n" release unpublished published available) "$test_root/calls"
+run_updater missing-bundle unchanged old env TEST_BUNDLE_STATUS=404 "${updater[@]}" --latest-version
+cmp <(printf "2.1.1\n") "$test_root/output"
+run_updater bundle-error fail old env TEST_BUNDLE_STATUS=503 "${updater[@]}" --latest-version
+write_pins 3.0.0 "$(hash A)" "$(hash B)" >"$test_root/newer.json"
+run_updater no-downgrade unchanged newer "${updater[@]}"
+cmp <(printf "release\n") "$test_root/calls"
 run_updater registry-error fail old env TEST_HTTP_STATUS=503 "${updater[@]}" --latest-version
 
 run_updater linux-only pass old env NIXCFG_SKIP_UNCHANGED=1 NIXCFG_CURRENT_VERSION=2.1.2 "${updater[@]}"
 cmp "$test_root/updated.json" "$recipe"
-diff -u <(printf '%s\n' release unpublished published metadata npm bundle 'build x86_64-linux' 'fresh x86_64-linux') "$test_root/calls"
+diff -u <(printf '%s\n' release unpublished published available prefetch npm bundle 'build x86_64-linux' 'fresh x86_64-linux') "$test_root/calls"
 run_updater skip-recipe-version unchanged updated env NIXCFG_SKIP_UNCHANGED=1 NIXCFG_CURRENT_VERSION=2.1.1 "${updater[@]}"
 
 run_updater darwin-only pass old env TEST_SYSTEM=aarch64-darwin "${updater[@]}"
 cmp "$test_root/updated.json" "$recipe"
-diff -u <(printf '%s\n' release unpublished published metadata npm bundle 'build aarch64-darwin' 'fresh aarch64-darwin') "$test_root/calls"
+diff -u <(printf '%s\n' release unpublished published available prefetch npm bundle 'build aarch64-darwin' 'fresh aarch64-darwin') "$test_root/calls"
 
 run_updater remote-darwin pass old env NIX_SYSTEM=aarch64-darwin TEST_CACHE_HIT=0 "${updater[@]}"
 cmp "$test_root/updated.json" "$recipe"
-diff -u <(printf '%s\n' release unpublished published metadata npm bundle 'build aarch64-darwin') "$test_root/calls"
+diff -u <(printf '%s\n' release unpublished published available prefetch npm bundle 'build aarch64-darwin') "$test_root/calls"
 
 for phase in npm bundle invalid-hash; do
     run_updater "$phase failed" fail old env TEST_FAIL_PHASE="$phase" "${updater[@]}"

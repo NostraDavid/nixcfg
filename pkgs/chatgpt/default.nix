@@ -64,59 +64,30 @@ chatgpt.overrideAttrs (old: {
         )
         assert len(after) <= len(match[0]), "desktop config patch changes ASAR offsets"
         archive[match.start():match.end()] = after.ljust(len(match[0]))
-
-        initializer = re.search(rb"async function(?: ([\w$]+))?\(\{executorPluginRoot:", archive)
-        assert initializer is not None, "executor plugin initializer not found"
-        start = initializer.start()
-        if initializer.group(1):
-            end = archive.find(b"async function ", initializer.end())
-        else:
-            # The anonymous initializer may be exported instead of invoked inline.
-            boundary = re.compile(rb"\.cwd\)\}|\}\)?\(\{executorPluginRoot:").search(archive, initializer.end())
-            assert boundary is not None, "executor plugin initializer end not found"
-            end = archive.find(b"}", boundary.start()) + 1
-        assert end > start, "executor plugin initializer boundary not found"
-        before = archive[start:end]
-        # Recent bundles call module factories and use different local names.
-        factory = re.search(rb'await ([\w$]+)\(\)\.cp\(([\w$]+)\.cwd,([\w$]+),', before)
-        if factory:
-            fs_module, definition, dest = factory.groups()
-            path_match = re.search(rb'([\w$]+)\(\)\.join\(' + dest + rb',\1\(\)\.relative\(' + definition + rb'\.cwd,', before)
-            assert path_match is not None, "executor path factory not found"
-            path_module = path_match.group(1)
-            after = before.replace(fs_module + b"().", b"f.").replace(path_module + b"().", b"p.")
-            after, count = re.subn(rb'(let ' + definition + rb'=await [\w$]+\([^;]+\));', rb'\1,f=' + fs_module + b'(),p=' + path_module + b'();', after, count=1)
-            assert count == 1, "executor definition lookup changed"
-            guard = b'"win32"!==process.platform&&('
-            assert after.count(guard) == 1, "executor platform guard changed"
-            after = after.replace(guard, b'(', 1)
-            write = b'await f.writeFile(p.join(' + dest + b',".mcp.json"),'
-            assert after.count(write) == 1, "executor configuration write changed"
-            after = after.replace(write, b'await f.chmod(p.join(' + dest + b',".mcp.json"),384),' + write, 1)
-            config = b'p.join(' + dest + b',".mcp.json")'
-            assert after.count(config) == 2 and not re.search(rb'\bz\b', before), "executor config alias collision"
-            after = after.replace(config, b'z').replace(b'p=' + path_module + b'();', b'p=' + path_module + b'(),z=' + config + b';', 1)
-        else:
-            fs_alias = re.search(rb"await ([\w$]+)\.default\.cp\(n\.cwd,e,", before)
-            path_alias = re.search(rb"n\.command=([\w$]+)\.default\.join\(e,", before)
-            assert fs_alias is not None and path_alias is not None, "executor module aliases not found"
-            fs_module, path_module = fs_alias.group(1), path_alias.group(1)
-            after, count = re.subn(
-            rb"(let n=await [\w$]+\(\{useWsl:!1,resourcesPath:t\}\));",
-            rb"\1,f=" + fs_module + b".default,p=" + path_module + b".default;",
-            before,
+        # Match the write itself, independent of how the initializer is exported.
+        # Reuse its filesystem and path expressions without introducing bindings.
+        write = re.compile(
+            rb'await (?P<fs>[\w$]+(?:\(\)|\.default))\.writeFile\('
+            rb'(?P<path>[\w$]+(?:\(\)|\.default)\.join\([\w$]+,["`]\.mcp\.json["`]\)),'
         )
-            assert count == 1, "executor definition lookup changed"
-            after = after.replace(
-            b"process.platform!==`win32`&&(n.command=" + path_module + b".default.join(e," + path_module + b".default.relative(n.cwd,n.command)))",
-            b"n.command=" + path_module + b".default.join(e," + path_module + b".default.relative(n.cwd,n.command))",
-        ).replace(fs_module + b".default.", b"f.").replace(path_module + b".default.", b"p.").replace(
-            b"await f.writeFile(p.join(e,`.mcp.json`),",
-            b"await f.chmod(p.join(e,`.mcp.json`),384),await f.writeFile(p.join(e,`.mcp.json`),",
-        )
-        assert b"await f.chmod(" in after, "executor permissions patch did not apply"
+        writes = [m for m in write.finditer(archive) if b"executorPluginRoot:" in archive[max(0, m.start()-2048):m.start()]
+                  and b"codex_app:" in archive[m.end():m.end()+256]]
+        assert len(writes) == 1, "executor configuration write changed"
+        target = writes[0]
+        start = archive.rfind(b"executorPluginRoot:", 0, target.start())
+        before = archive[start:target.end()]
+        # Reclaim space from Windows-only branches in this Linux package.
+        platform = rb'(?:"win32"===process\.platform|process\.platform===`win32`)'
+        guard = rb'(?:"win32"!==process\.platform|process\.platform!==`win32`)&&'
+        after, count = re.subn(guard, b"", before)
+        assert count == 1, "executor platform guard changed"
+        after, count = re.subn(platform + rb'\?await [\w$]+(?:\(\)|\.default)\.realpath\(([\w$]+)\):\1\b', rb'\1', after)
+        assert count == 1, "executor Windows path changed"
+        chmod = b"await " + target["fs"] + b".chmod(" + target["path"] + b",384),"
+        after = after[:-len(target[0])] + chmod + target[0]
         assert len(after) <= len(before), "executor permissions patch changes ASAR offsets"
-        archive[start:end] = after.ljust(len(before))
+        archive[start:target.end()] = after.ljust(len(before))
+
 
         # Marketplace materialization edits copied plugin metadata and removes
         # disabled skills. Node's cp preserves immutable Nix-store permissions.

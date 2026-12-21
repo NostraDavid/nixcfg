@@ -6,39 +6,44 @@ if (($# > 1)) || [[ $# == 1 && $1 != --latest-version ]]; then
     exit 2
 fi
 
+repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
+cd "$repo_root"
+pkg_file="pkgs/dbhub/pins.json"
+current_version="$(jq -er .version "$pkg_file")"
+
 # GitHub and npm publish independently. Both archives must exist for one version.
-candidates="$(gh api repos/bytebase/dbhub/releases | jq -er '
+candidates="$(gh api repos/bytebase/dbhub/releases | jq -er --arg current "$current_version" '
     [ .[] | select(.draft == false and .prerelease == false)
       | .tag_name as $tag
       | select($tag | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))
       | $tag[1:] as $v
       | select(any(.assets[]; .name == "dbhub-\($v).mcpb"))
-      | $v ]
+      | $v ] + [$current]
     | sort_by(split(".") | map(tonumber)) | reverse[]
 ')"
 while IFS= read -r version; do
+    # The verified pin is the floor, even if an upstream release disappears.
+    if [[ $version == "$current_version" ]]; then break; fi
     npm_url="https://registry.npmjs.org/@bytebase/dbhub/-/dbhub-$version.tgz"
-    status="$(curl -sSIL -o /dev/null -w "%{http_code}" "$npm_url")"
-    case "$status" in
-    200) break ;;
-    404) continue ;;
-    *)
-        printf "DBHub: %s returned HTTP %s\n" "$npm_url" "$status" >&2; exit 1
-        ;;
-    esac
+    bundle_url="https://github.com/bytebase/dbhub/releases/download/v$version/dbhub-$version.mcpb"
+    for url in "$npm_url" "$bundle_url"; do
+        status="$(curl -sSIL -o /dev/null -w "%{http_code}" "$url")"
+        case "$status" in
+        200) ;;
+        404) continue 2 ;;
+        *)
+            printf "DBHub: %s returned HTTP %s\n" "$url" "$status" >&2
+            exit 1
+            ;;
+        esac
+    done
+    break
 done <<<"$candidates"
-if [[ $status != 200 ]]; then
-    echo "DBHub: no release with both npm and MCPB archives" >&2
-    exit 1
-fi
-tag="v$version"
 if [[ ${1:-} == --latest-version ]]; then
     printf '%s\n' "$version"
     exit 0
 fi
 
-repo_root="$(git -C "$(dirname "$0")"/.. rev-parse --show-toplevel)"
-cd "$repo_root"
 system="${NIX_SYSTEM:-$(nix eval --impure --raw --expr builtins.currentSystem)}"
 case "$system" in
 x86_64-linux | aarch64-darwin) ;;
@@ -47,8 +52,6 @@ x86_64-linux | aarch64-darwin) ;;
     exit 1
     ;;
 esac
-pkg_file="pkgs/dbhub/pins.json"
-current_version="$(jq -er .version "$pkg_file")"
 if [[ $version == "$current_version" ]]; then
     printf 'DBHub %s: %s is current; no package update needed.\n' "$system" "$version"
     exit 0
@@ -64,7 +67,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Copy the evaluated flake, including already-updated inputs, but not Git state.
-snapshot="$(nix flake metadata --json --no-write-lock-file . | jq -er '.path')"
+snapshot="$(nix flake prefetch --json . | jq -er '.storePath')"
 mkdir "$tmp/flake"
 cp -R "$snapshot/." "$tmp/flake/"
 chmod -R u+w "$tmp/flake"
@@ -79,7 +82,7 @@ prefetch() {
     nix store prefetch-file --json "$1" | jq -er '.hash | select(test("^sha256-[A-Za-z0-9+/]{43}=$"))'
 }
 npm_hash="$(prefetch "$npm_url")"
-bundle_hash="$(prefetch "https://github.com/bytebase/dbhub/releases/download/$tag/dbhub-$version.mcpb")"
+bundle_hash="$(prefetch "$bundle_url")"
 jq -n --arg version "$version" --arg npmHash "$npm_hash" --arg bundleHash "$bundle_hash" \
     '{version: $version, npmHash: $npmHash, bundleHash: $bundleHash}' >"$candidate"
 
