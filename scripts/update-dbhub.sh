@@ -6,12 +6,32 @@ if (($# > 1)) || [[ $# == 1 && $1 != --latest-version ]]; then
     exit 2
 fi
 
-tag="$(gh api repos/bytebase/dbhub/releases/latest --jq .tag_name)"
-if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    printf 'DBHub: unexpected stable release tag %s\n' "$tag" >&2
+# GitHub and npm publish independently. Both archives must exist for one version.
+candidates="$(gh api repos/bytebase/dbhub/releases | jq -er '
+    [ .[] | select(.draft == false and .prerelease == false)
+      | .tag_name as $tag
+      | select($tag | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))
+      | $tag[1:] as $v
+      | select(any(.assets[]; .name == "dbhub-\($v).mcpb"))
+      | $v ]
+    | sort_by(split(".") | map(tonumber)) | reverse[]
+')"
+while IFS= read -r version; do
+    npm_url="https://registry.npmjs.org/@bytebase/dbhub/-/dbhub-$version.tgz"
+    status="$(curl -sSIL -o /dev/null -w "%{http_code}" "$npm_url")"
+    case "$status" in
+    200) break ;;
+    404) continue ;;
+    *)
+        printf "DBHub: %s returned HTTP %s\n" "$npm_url" "$status" >&2; exit 1
+        ;;
+    esac
+done <<<"$candidates"
+if [[ $status != 200 ]]; then
+    echo "DBHub: no release with both npm and MCPB archives" >&2
     exit 1
 fi
-version="${tag#v}"
+tag="v$version"
 if [[ ${1:-} == --latest-version ]]; then
     printf '%s\n' "$version"
     exit 0
@@ -58,7 +78,7 @@ cmp -s "$tmp/original" "$pkg_file" || {
 prefetch() {
     nix store prefetch-file --json "$1" | jq -er '.hash | select(test("^sha256-[A-Za-z0-9+/]{43}=$"))'
 }
-npm_hash="$(prefetch "https://registry.npmjs.org/@bytebase/dbhub/-/dbhub-$version.tgz")"
+npm_hash="$(prefetch "$npm_url")"
 bundle_hash="$(prefetch "https://github.com/bytebase/dbhub/releases/download/$tag/dbhub-$version.mcpb")"
 jq -n --arg version "$version" --arg npmHash "$npm_hash" --arg bundleHash "$bundle_hash" \
     '{version: $version, npmHash: $npmHash, bundleHash: $bundleHash}' >"$candidate"
