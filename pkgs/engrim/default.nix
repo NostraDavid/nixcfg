@@ -21,6 +21,10 @@ python3Packages.buildPythonApplication rec {
   passthru.model = import ./model.nix {inherit fetchurl linkFarm;};
   makeWrapperArgs = ["--set-default" "ENGRIM_EMBED_MODEL" (toString passthru.model)];
   nativeCheckInputs = [python3Packages.pytestCheckHook];
+  # The doctor test resolves the installed CLI after repairing its hooks.
+  preCheck = ''
+    export PATH="$out/bin:$PATH"
+  '';
   env.ENGRIM_EMBED = "off";
   pythonImportsCheck = ["engrim" "engrim.mcp_server"];
   meta = {
