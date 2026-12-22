@@ -12,6 +12,7 @@
     stable.kdePackages.kclock # Stopwatch and clock
     stable.keepassxc # Password manager
     stable.meld # Graphical file and directory comparison
+    stable.nextcloud-client # Desktop file synchronization
     stable.nomacs # Image viewer
     stable.speedcrunch # calculator
     unstable.synology-drive-client # Synology Drive client
