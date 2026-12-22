@@ -7,9 +7,25 @@ For cross-file questions, callers and change impact, start with the
 repository and its worktree. The server indexes and watches the checkout
 automatically.
 
-Check important results against the source. If the index is missing, stale or
-still building, use the tools below. For Nix composition use the evaluated
-module graph where available. Reserve CTX for session history.
+Use `get_code_snippet` for focused reads and `detect_changes` to check the
+impact of a diff. Verify important results against the source. For Nix
+composition use the evaluated module graph where available. Reserve CTX for
+session history.
+
+## When a graph query fails
+
+- Treat `name_pattern` as a regular expression. Escape literal metacharacters.
+  If the server rejects the pattern, retry once with a simple symbol name.
+- For `trace_path`, select a function or method from `search_graph` in the
+  intended file. Use its qualified name. Read documentation hits directly.
+- If the checkout is missing, still indexing or stale, continue with the local
+  tools below. Recheck readiness before relying on graph results. An empty
+  result alone cannot rule out callers.
+- If indexing hits a resource limit, skip further indexing attempts for that
+  task. Report the affected checkout and the limit. Leave the shared memory
+  budget unchanged unless the user requests a change.
+
+## Local tools
 
 Use `rg` for exact text and candidate references, `fd` for paths, `probe` for
 ranked discovery and enclosing syntax, and `ctags` for symbol definitions. Use
