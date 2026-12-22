@@ -6,26 +6,26 @@
   assets = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-8Opqbw7ORMzU69YhVTqJ+vAbd9g27g/4YDs+Oz7ZzFE=";
+      hash = "sha256-rWaq8W8+IYHPZ0dCph2i+wmnyEj8Qytq1JuZQAT0zG8=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-JFsY8baS9WbizOGg4zMycbqOL0cS6adLkkBpwnfIxco=";
+      hash = "sha256-LvLzHGDkdidnnGIIJJSgZLSzUpHolL5Lla4ApUAiqNs=";
     };
     x86_64-darwin = {
       target = "x86_64-apple-darwin";
-      hash = "sha256-iZlFMk9fpoHnKN6wKiTE8q04TXuvYfNubQxVRqLQekU=";
+      hash = "sha256-oSLv7DQtz99BBIb0OxKILXL0iAc5GiZC8DQuhTDIpKk=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-vsUrhR5dpeQyrMA8yVWzC+ydT7yr3tIJZ0wLBLZXEjI=";
+      hash = "sha256-QMWoKFVtB7wYUVYBqmSQ9en1rDRTJjyPdIyh/BMXOoA=";
     };
   };
   asset = assets.${stdenvNoCC.hostPlatform.system} or (throw "Unsupported probe platform: ${stdenvNoCC.hostPlatform.system}");
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "probe";
-    version = "0.6.0-rc348";
+    version = "0.6.0-rc356";
 
     src = fetchurl {
       url = "https://github.com/probelabs/probe/releases/download/v${finalAttrs.version}/probe-v${finalAttrs.version}-${asset.target}.tar.gz";

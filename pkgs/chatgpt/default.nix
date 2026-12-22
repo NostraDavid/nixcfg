@@ -11,10 +11,10 @@ chatgpt.overrideAttrs (old: {
     old.passthru
     // {
       sources.x86_64-linux = rec {
-        version = "26.1215.61830";
+        version = "26.1218.42203";
         src = {
           url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_amd64.deb";
-          hash = "sha256-Dt/4UNqI9ByNST8t111NsMh/lny3oqLFLxtXX/Hs+vw=";
+          hash = "sha256-1N+yHQpouLFPbTHb5W/f78MoVfowpHgXvTW6a5pTDEs=";
         };
       };
     };

@@ -9,17 +9,17 @@
   undmg,
 }: let
   pname = "opencode-desktop";
-  version = "2.6.0";
+  version = "2.6.7";
   # 2.6 replaced Electron with Rune. Explicit older pins still use Electron.
   rune = lib.versionAtLeast version "2.6.0";
   assets = {
     x86_64-linux = {
       file = "opencode-desktop-linux-x86_64.AppImage";
-      hash = "sha256-sYj/X5fkUtOJu7nt/V1+RCC1SoMaUMwEoFaiDRJLLi0=";
+      hash = "sha256-+0EHrwCnQ5kCj488EudHABxYl8akDboIqHfA/ZaidsI=";
     };
     aarch64-darwin = {
       file = "opencode-desktop-mac-arm64.dmg";
-      hash = "sha256-TLoc6EZB4RnT7BbEThVBLK8KhtZTDKEok6vF6vbfaPk=";
+      hash = "sha256-sqSujt199WkrWlVQrtL3/XMHvlTsfP99r5HTUUw6/bY=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;

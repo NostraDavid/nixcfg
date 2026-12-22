@@ -5,10 +5,10 @@
   lib,
 }: let
   pname = "wispr-flow";
-  version = "1.6.1882";
+  version = "1.6.1931";
   src = fetchurl {
     url = "https://dl.wisprflow.com/wispr-flow/linux/x64/WisprFlow-${version}-x64.AppImage";
-    hash = "sha256-OLyLtu+K0z7svSy99haXG0Dt2AFnyr6/UfMpw0CvdWM=";
+    hash = "sha256-Uhd5XdboIp20xbAg7230SBBIW7QiebHeBD/8SNWn7QE=";
   };
   contents = appimageTools.extract {
     inherit pname version src;
