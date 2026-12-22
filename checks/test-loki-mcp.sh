@@ -52,15 +52,20 @@ assert t3_graph["enabled"] and t3_graph["transport"]["type"] == "stdio"
 assert t3_graph["transport"]["command"] == graph["command"]
 assert t3_graph["transport"]["args"] == graph["args"]
 assert settings["approval_policy"] == "on-request"
-assert settings["sandbox_mode"] == "workspace-write"
-assert settings["sandbox_workspace_write"] == {"network_access": True}
+assert settings["approvals_reviewer"] == "auto_review"
+assert settings["default_permissions"] == "routine"
+profile = settings["permissions"]["routine"]
+assert profile["extends"] == ":workspace"
+assert profile["network"]["enabled"] is False
+assert profile["filesystem"]["~/.ssh"] == "deny"
+for name in ("node_repl", "playwright", "chrome-devtools", "wayland", "dbhub"):
+    assert settings["mcp_servers"][name]["enabled"] is False
 hex_server = settings["mcp_servers"]["hex"]
 assert hex_server["enabled"] is False
 assert hex_server["default_tools_approval_mode"] == "prompt"
 assert hex_server["command"] == "/bin/sh"
 assert hex_server["args"] == ["-c", 'exec "$HOME/.local/bin/mcp-hex" "$@"', "hex"]
 wayland = settings["mcp_servers"]["wayland"]
-assert wayland.get("enabled", True)
 assert wayland["default_tools_approval_mode"] == "prompt"
 assert wayland["tool_timeout_sec"] > 150  # Allow the portal consent dialog to time out.
 assert {"WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"} <= set(wayland["env_vars"])

@@ -89,3 +89,25 @@ security-check *args:
 security-intel-check:
   @python3 checks/test-security-intel.py
   @python3 checks/test-security-report.py
+
+# Compare proposed flake inputs with the independently pinned skill sources.
+[group('security')]
+security-skills:
+  @jq -r --slurpfile pins pkgs/skill-sources.json '.nodes as $nodes | $pins[0] | to_entries[] | select(.value != $nodes[.key].locked) | "Pending skill review: \(.key) \(.value.rev) -> \($nodes[.key].locked.rev)"' flake.lock
+
+[group('security')]
+security-accept digest:
+  @wodan-audit accept {{quote(digest)}}
+
+# Analyse the candidate build graph without building or switching the system.
+[group('security')]
+security-candidate:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  drv="$(nix eval --impure --raw --expr '
+    let host = (builtins.getFlake (toString ./.)).nixosConfigurations.wodan;
+    in (host.pkgs.linkFarm "wodan-candidate" {
+      system = host.config.system.path;
+      user = host.config.home-manager.users.david.home.path;
+    }).drvPath')"
+  bash scripts/wodan-audit.sh packages "$drv"

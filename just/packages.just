@@ -11,6 +11,8 @@ update follow="":
         mapfile -t nested_input_paths <<< "$nested_inputs"
         github_nix flake update --no-warn-dirty "${nested_input_paths[@]}"
     fi
+    just security-skills
+    if [[ $(hostname -s) == wodan ]]; then just security-candidate; fi
 
 # Update nixpkgs and home-manager flake inputs in flake.lock.
 [group('packages')]

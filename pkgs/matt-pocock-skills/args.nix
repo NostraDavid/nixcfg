@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  src = inputs.matt-pocock-skills;
+_args: {
+  src = import ../skill-source.nix "matt-pocock-skills";
 }

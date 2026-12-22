@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  src = inputs.ponytail-skills;
+_args: {
+  src = import ../skill-source.nix "ponytail-skills";
 }

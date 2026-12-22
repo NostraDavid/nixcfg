@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  src = inputs.pstack-skills;
+_args: {
+  src = import ../skill-source.nix "pstack-skills";
 }

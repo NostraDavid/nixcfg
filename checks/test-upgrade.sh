@@ -46,6 +46,7 @@ case "$1" in
         echo "$1" >>"$TRACE"
         echo "ran $1" >&2
         if [[ $1 == "${FAIL_STAGE:-}" ]]; then exit 29; fi ;;
+    security-skills | security-candidate) touch "$TRACE.$1" ;;
     cachix-push-all) echo "$1" >>"$TRACE"; echo "ran $1" ;;
     *) exec "$REAL_JUST" "$@" ;;
 esac
@@ -159,6 +160,8 @@ run_recipe() {
 RUN_ONLY_TOKEN=transient-upgrade-secret run_recipe upgrade
 [[ $status == 1 && ! -e "$tmp/opencode-calls" ]]
 [[ $(cat "$TRACE") == $'sudo -v\nupdate\nok\nt3code' ]]
+[[ -f $TRACE.security-skills ]]
+if [[ $(hostname -s) == wodan ]]; then [[ -f $TRACE.security-candidate ]]; fi
 rg -q '^real[[:space:]]' "$tmp/terminal.log"
 git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/other" HEAD
 if (cd "$tmp/other" && "$REAL_JUST" fix) >"$tmp/terminal.log" 2>&1; then exit 1; fi

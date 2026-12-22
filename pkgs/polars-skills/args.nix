@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  src = inputs.polars-skills;
+_args: {
+  src = import ../skill-source.nix "polars-skills";
 }

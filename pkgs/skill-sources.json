@@ -1,0 +1,58 @@
+{
+  "asd-ste100-skill": {
+    "lastModified": 1797467020,
+    "narHash": "sha256-xUohwk+tf5jZzgi6RKG8/NhC5aKJn3EEqAnHSO9wYAk=",
+    "owner": "danyuchn",
+    "repo": "asd-ste100-skill",
+    "rev": "3ff5599c02129656008d3775dbbb53dba60873f8",
+    "type": "github"
+  },
+  "awesome-copilot-skills": {
+    "lastModified": 1797487756,
+    "narHash": "sha256-RUvxEDpP6xNAGKKopdCM5eLfmCZvi7E+ZLQtADQUuhs=",
+    "owner": "github",
+    "repo": "awesome-copilot",
+    "rev": "66ba5f9707b703ba5e699f5361e29ec86040b580",
+    "type": "github"
+  },
+  "databricks-agent-skills": {
+    "lastModified": 1797499008,
+    "narHash": "sha256-V5tVe9MdmhAsM8G2tdz4mGMFT0l+6t7/PdxLT1mV4iQ=",
+    "owner": "databricks",
+    "repo": "databricks-agent-skills",
+    "rev": "a68c22ea3c83fa3e2dfe8fdd95ea8d70214dd1af",
+    "type": "github"
+  },
+  "matt-pocock-skills": {
+    "lastModified": 1793269649,
+    "narHash": "sha256-ej0ATi0BWaAx+83dBwgCQxr9J2L2qEwKhUIeIRJ03Go=",
+    "owner": "mattpocock",
+    "repo": "skills",
+    "rev": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+    "type": "github"
+  },
+  "polars-skills": {
+    "lastModified": 1796392138,
+    "narHash": "sha256-Ste/0WFA+i9EsL7qwmKBec28L/xSxONvmQzaYTWhvA8=",
+    "owner": "polars-inc",
+    "repo": "skills",
+    "rev": "2a54e745c96793b10e4db3031af868a507b72d7c",
+    "type": "github"
+  },
+  "ponytail-skills": {
+    "lastModified": 1797049097,
+    "narHash": "sha256-kNRJM+H0I8UQxFu32lFKUZIgwU7jwZzi5vlVH7XzuAg=",
+    "owner": "DietrichGebert",
+    "repo": "ponytail",
+    "rev": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
+    "type": "github"
+  },
+  "pstack-skills": {
+    "lastModified": 1797464919,
+    "narHash": "sha256-l+9Ry36iEKFUydYfnSyCBfmAtDnfS8GSLvw8qjOaNY8=",
+    "owner": "cursor",
+    "repo": "plugins",
+    "rev": "21fd23b108e61ccfbc99f48a07a3168dbec8e052",
+    "type": "github"
+  }
+}

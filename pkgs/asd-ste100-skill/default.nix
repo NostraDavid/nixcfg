@@ -4,7 +4,7 @@
   runCommand,
 }: let
   # Use this repository's pin independently of a work flake's inputs.
-  src = builtins.fetchTree (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes.asd-ste100-skill.locked;
+  src = import ../skill-source.nix "asd-ste100-skill";
 in
   runCommand "asd-ste100-skill" {
     version = "unstable-${src.lastModifiedDate}-${src.shortRev}";

@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  src = inputs.awesome-copilot-skills;
+_args: {
+  src = import ../skill-source.nix "awesome-copilot-skills";
 }

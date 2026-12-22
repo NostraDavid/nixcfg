@@ -30,6 +30,7 @@
 in {
   # These applications come from shared workstation profiles. Other hosts keep their selection.
   imports = [
+    ./_audit.nix
     {
       options.home.packages = lib.mkOption {
         apply = builtins.filter (p:

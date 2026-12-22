@@ -3001,6 +3001,7 @@
           "features/whatpulse/_home.nix",
           "features/whatpulse/default.nix",
           "features/wispr-flow/default.nix",
+          "hosts/physical/wodan/_audit.nix",
           "hosts/physical/wodan/default.nix"
         ],
         "system": [
@@ -3099,6 +3100,7 @@
         "features/wireguard-gui/default.nix",
         "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
+        "hosts/physical/wodan/_audit.nix",
         "hosts/physical/wodan/_security-backports.nix",
         "hosts/physical/wodan/default.nix",
         "hosts/physical/wodan/hardware-configuration.nix"
@@ -3140,6 +3142,7 @@
         "features/wireguard-gui/default.nix",
         "features/wispr-flow/default.nix",
         "features/workstation-runtime/default.nix",
+        "hosts/physical/wodan/_audit.nix",
         "hosts/physical/wodan/default.nix"
       ]
     },
@@ -4362,7 +4365,7 @@
         "features/browsers/default.nix"
       ],
       "path": "features/browsers/_home.nix",
-      "sha256": "013f614b8987ace4d929da9aa6fc3c0d52e23d5c24b7d0f82f51037ca1e5b167",
+      "sha256": "24a1a7f9bad2cf9000e5c5bfb76dd27500acca2995e077404196ccaa887afe15",
       "status": "used"
     },
     {
@@ -6351,13 +6354,26 @@
     },
     {
       "children": [],
+      "contexts": [
+        "NixOS:wodan"
+      ],
+      "kind": "host",
+      "lines": 47,
+      "merge_into": null,
+      "parents": [],
+      "path": "hosts/physical/wodan/_audit.nix",
+      "sha256": "8936cbfbfd7540e6f378a3ac0e37b741508d1ca75c5a90831e55c855068cfaa4",
+      "status": "used"
+    },
+    {
+      "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 230,
+      "lines": 231,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "aa556ded2553012553136a7956d1bf91140c460bfa1d7c06e6f59f911aacb168",
+      "sha256": "49c0dd4d1d5c84a6dc9304df801e208fa4eb73d497eef4da3382cf8f932ffca9",
       "status": "unobserved"
     },
     {
@@ -6814,7 +6830,7 @@
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "cloc",
@@ -6859,7 +6875,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "dbus",
@@ -6879,7 +6895,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diffutils",
@@ -6929,7 +6945,7 @@
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -7334,7 +7350,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-info",
@@ -7419,17 +7435,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openresolv",
@@ -7474,7 +7490,7 @@
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "polkit",
@@ -7489,7 +7505,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "procps",
@@ -7669,7 +7685,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1882"
+          "version": "1.6.1898"
         },
         {
           "name": "worktrunk",
@@ -7735,7 +7751,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.68"
+          "version": "13.69"
         },
         {
           "name": "Pinta",
@@ -7960,12 +7976,12 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1212.42035"
+          "version": "26.1215.61830"
         },
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "chromium",
@@ -7995,7 +8011,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.178.0"
+          "version": "0.179.0"
         },
         {
           "name": "colordiff",
@@ -8045,7 +8061,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "dbus",
@@ -8080,7 +8096,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diff-so-fancy",
@@ -8205,7 +8221,7 @@
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -9465,7 +9481,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-info",
@@ -9630,17 +9646,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openobex",
@@ -9840,7 +9856,7 @@
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "pngcheck",
@@ -9920,7 +9936,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "procps",
@@ -10145,7 +10161,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.38.0"
+          "version": "8.39.3"
         },
         {
           "name": "sipcalc",
@@ -10450,7 +10466,7 @@
         {
           "name": "vscode",
           "origin": "home:david",
-          "version": "1.151.0"
+          "version": "1.151.1"
         },
         {
           "name": "vscode-langservers-extracted",
@@ -10545,7 +10561,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1882"
+          "version": "1.6.1898"
         },
         {
           "name": "witr",
@@ -10801,7 +10817,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.68"
+          "version": "13.69"
         },
         {
           "name": "Pinta",
@@ -11021,12 +11037,12 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1212.42035"
+          "version": "26.1215.61830"
         },
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "chromium",
@@ -11056,7 +11072,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.178.0"
+          "version": "0.179.0"
         },
         {
           "name": "colordiff",
@@ -11076,7 +11092,7 @@
         {
           "name": "cpupower",
           "origin": "system",
-          "version": "6.18.68"
+          "version": "6.18.70"
         },
         {
           "name": "csvkit",
@@ -11111,7 +11127,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "dbus",
@@ -11146,7 +11162,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diff-so-fancy",
@@ -11266,7 +11282,7 @@
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -12421,7 +12437,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-info",
@@ -12561,17 +12577,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openobex",
@@ -12761,7 +12777,7 @@
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "pngcheck",
@@ -12831,7 +12847,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "procps",
@@ -13041,7 +13057,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.38.0"
+          "version": "8.39.3"
         },
         {
           "name": "sipcalc",
@@ -13186,7 +13202,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.16"
+          "version": "0.1.17"
         },
         {
           "name": "taplo",
@@ -13326,7 +13342,7 @@
         {
           "name": "vscode",
           "origin": "home:david",
-          "version": "1.151.0"
+          "version": "1.151.1"
         },
         {
           "name": "vscode-langservers-extracted",
@@ -13396,7 +13412,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1882"
+          "version": "1.6.1898"
         },
         {
           "name": "witr",
@@ -13717,7 +13733,7 @@
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "cloc",
@@ -13802,7 +13818,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "delta",
@@ -13817,7 +13833,7 @@
         {
           "name": "dfdu",
           "origin": "home:david",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diff-so-fancy",
@@ -13847,12 +13863,12 @@
         {
           "name": "elastic-cli",
           "origin": "home:david",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -14177,7 +14193,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-info",
@@ -14207,17 +14223,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openssl",
@@ -14232,7 +14248,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.194"
+          "version": "0.3.198"
         },
         {
           "name": "patch",
@@ -14252,7 +14268,7 @@
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "posting",
@@ -14262,7 +14278,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "python3",
@@ -14322,7 +14338,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.16"
+          "version": "0.1.17"
         },
         {
           "name": "terminus-font-ttf",
@@ -14508,7 +14524,7 @@
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "cloc",
@@ -14553,7 +14569,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "delta",
@@ -14568,7 +14584,7 @@
         {
           "name": "dfdu",
           "origin": "home:david",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diff-so-fancy",
@@ -14618,7 +14634,7 @@
         {
           "name": "elastic-cli",
           "origin": "home:david",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "name": "engram",
@@ -14628,7 +14644,7 @@
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -14943,7 +14959,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-tree",
@@ -14963,17 +14979,17 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openssl",
@@ -14988,7 +15004,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.194"
+          "version": "0.3.198"
         },
         {
           "name": "patch",
@@ -15008,7 +15024,7 @@
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "posting",
@@ -15018,7 +15034,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "python3",
@@ -15199,7 +15215,7 @@
         {
           "name": "Image-ExifTool",
           "origin": "home:david",
-          "version": "13.68"
+          "version": "13.69"
         },
         {
           "name": "Pinta",
@@ -15384,12 +15400,12 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1212.42035"
+          "version": "26.1215.61830"
         },
         {
           "name": "chrome-devtools-mcp",
           "origin": "home:david",
-          "version": "1.16.0"
+          "version": "1.17.0"
         },
         {
           "name": "chromium",
@@ -15419,7 +15435,7 @@
         {
           "name": "codex",
           "origin": "home:david",
-          "version": "0.178.0"
+          "version": "0.179.0"
         },
         {
           "name": "codex-desktop-safe",
@@ -15484,7 +15500,7 @@
         {
           "name": "dbhub",
           "origin": "home:david",
-          "version": "2.2.0"
+          "version": "2.4.0"
         },
         {
           "name": "dbus",
@@ -15519,7 +15535,7 @@
         {
           "name": "dfdu",
           "origin": "system",
-          "version": "0.6.3"
+          "version": "0.6.4"
         },
         {
           "name": "diff-so-fancy",
@@ -15649,7 +15665,7 @@
         {
           "name": "engrim",
           "origin": "home:david",
-          "version": "1.5.0"
+          "version": "1.5.1"
         },
         {
           "name": "espeak-ng",
@@ -16859,7 +16875,7 @@
         {
           "name": "nix-index",
           "origin": "home:david",
-          "version": "0.1.11"
+          "version": "0.1.12"
         },
         {
           "name": "nix-info",
@@ -17019,7 +17035,7 @@
         {
           "name": "omp",
           "origin": "home:david",
-          "version": "19.6.1"
+          "version": "19.7.0"
         },
         {
           "name": "openbao-maintain",
@@ -17029,12 +17045,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.0"
+          "version": "2.6.6"
         },
         {
           "name": "openresolv",
@@ -17094,7 +17110,7 @@
         {
           "name": "pandacode",
           "origin": "home:david",
-          "version": "0.3.194"
+          "version": "0.3.198"
         },
         {
           "name": "parallel",
@@ -17219,12 +17235,12 @@
         {
           "name": "playwright-cli",
           "origin": "home:david",
-          "version": "0.1.26"
+          "version": "0.1.27"
         },
         {
           "name": "playwright-mcp",
           "origin": "home:david",
-          "version": "0.0.83"
+          "version": "0.0.84"
         },
         {
           "name": "pngcheck",
@@ -17289,7 +17305,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc348"
+          "version": "0.6.0-rc353"
         },
         {
           "name": "procps",
@@ -17514,7 +17530,7 @@
         {
           "name": "signal-desktop",
           "origin": "home:david",
-          "version": "8.38.0"
+          "version": "8.39.3"
         },
         {
           "name": "sipcalc",
@@ -17679,7 +17695,7 @@
         {
           "name": "t3code",
           "origin": "home:david",
-          "version": "0.1.16"
+          "version": "0.1.17"
         },
         {
           "name": "taplo",
@@ -17824,7 +17840,7 @@
         {
           "name": "vscode",
           "origin": "home:david",
-          "version": "1.151.0"
+          "version": "1.151.1"
         },
         {
           "name": "vscode-langservers-extracted",
@@ -17909,7 +17925,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1882"
+          "version": "1.6.1898"
         },
         {
           "name": "witr",
@@ -17920,6 +17936,11 @@
           "name": "wl-clipboard",
           "origin": "home:david",
           "version": "2.3.0"
+        },
+        {
+          "name": "wodan-audit",
+          "origin": "home:david",
+          "version": ""
         },
         {
           "name": "worktrunk",
