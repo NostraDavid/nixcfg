@@ -22,7 +22,7 @@ entry. T3 Code registers the same launcher for its agents. Avoid setting a fixed
 working directory or pooling a single connection across different checkouts.
 
 Home Manager enables automatic indexing and watching, disables the web UI and
-limits each index worker to 2048 MiB. The launcher restores these settings after
+limits each index worker to 1024 MiB. The launcher restores these settings after
 a cache reset. On the first MCP connection it selects the Git root, including
 for a session in a subdirectory. Outside Git it starts in inspection mode. Each
 checkout gets its own local database. The default automatic index limit is

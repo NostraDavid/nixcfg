@@ -20,7 +20,7 @@ STATE = CACHE / "nixcfg"
 DAY = 86400
 SETTINGS = {
     "ui_enabled": "false",
-    "index_max_rss_mb": "2048",
+    "index_max_rss_mb": "1024",
     "auto_watch": "true",
     "watcher_enabled": "true",
     "ignore_worktrees": "false",
