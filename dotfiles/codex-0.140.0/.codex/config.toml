@@ -92,6 +92,12 @@ args = ["-c", 'exec "$HOME/.local/bin/mcp-codebase-memory" "$@"', "codebase-memo
 command = "/bin/sh"
 args = ["-c", 'exec "$HOME/.local/bin/mcp-agent-memory" "$@"', "agent-memory"]
 
+[mcp_servers.agent-memory.tools.engrim_recall]
+approval_mode = "approve"
+
+[mcp_servers.agent-memory.tools.engrim_context]
+approval_mode = "approve"
+
 [mcp_servers.nixos]
 command = "/bin/sh"
 args = ["-c", 'exec "$HOME/.local/bin/mcp-nixos" "$@"', "nixos"]
@@ -549,4 +555,10 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/david/dev/NostraDavid/videos/trunk"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/NostraDavid/db-experiment"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/Thaumatorium/proxmox-infra"]
 trust_level = "trusted"
