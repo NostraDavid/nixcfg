@@ -56,6 +56,14 @@ in
     appimageTools.wrapType2 {
       inherit pname version src meta;
 
+      # T3's Node backend needs the host trust bundle for private forges.
+      # The FHS wrapper mounts the host's /etc/ssl at the same path.
+      extraPreBwrapCmds = ''
+        if [[ -r /etc/ssl/certs/ca-certificates.crt ]]; then
+          export NODE_EXTRA_CA_CERTS="''${NODE_EXTRA_CA_CERTS:-/etc/ssl/certs/ca-certificates.crt}"
+        fi
+      '';
+
       extraInstallCommands = ''
         install -Dm644 ${contents}/t3code.desktop "$out/share/applications/t3code.desktop"
         substituteInPlace "$out/share/applications/t3code.desktop" \
