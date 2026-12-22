@@ -71,6 +71,10 @@
           "features/desktop-apps/_home.nix"
         ],
         [
+          "features/desktop-runtime/default.nix",
+          "features/desktop-runtime/_site.nix"
+        ],
+        [
           "features/development/default.nix",
           "features/development/_cloud.nix"
         ],
@@ -213,6 +217,7 @@
           "features/darwin-speech/default.nix",
           "features/desktop-apps/_home.nix",
           "features/desktop-apps/default.nix",
+          "features/desktop-runtime/_site.nix",
           "features/desktop-runtime/default.nix",
           "features/development/_cloud.nix",
           "features/development/_core.nix",
@@ -313,6 +318,7 @@
         "features/darwin-speech/default.nix",
         "features/desktop-apps/_home.nix",
         "features/desktop-apps/default.nix",
+        "features/desktop-runtime/_site.nix",
         "features/desktop-runtime/default.nix",
         "features/development/_cloud.nix",
         "features/development/_core.nix",
@@ -664,6 +670,10 @@
           "features/codex-browser/_home.nix"
         ],
         [
+          "features/desktop-runtime/default.nix",
+          "features/desktop-runtime/_site.nix"
+        ],
+        [
           "features/dotfiles/default.nix",
           "features/dotfiles/_worktrunk.nix"
         ],
@@ -742,6 +752,7 @@
         "system": [
           "features/boot/default.nix",
           "features/cachix/default.nix",
+          "features/desktop-runtime/_site.nix",
           "features/desktop-runtime/default.nix",
           "features/fonts/default.nix",
           "features/hyprland/default.nix",
@@ -764,6 +775,7 @@
         "features/codex-browser/_home.nix",
         "features/codex-browser/default.nix",
         "features/common-tooling/default.nix",
+        "features/desktop-runtime/_site.nix",
         "features/desktop-runtime/default.nix",
         "features/dotfiles/_worktrunk.nix",
         "features/dotfiles/default.nix",
@@ -1252,6 +1264,10 @@
           "features/desktop-apps/_home.nix"
         ],
         [
+          "features/desktop-runtime/default.nix",
+          "features/desktop-runtime/_site.nix"
+        ],
+        [
           "features/development/default.nix",
           "features/development/_core.nix"
         ],
@@ -1479,6 +1495,7 @@
         "system": [
           "features/boot/default.nix",
           "features/cachix/default.nix",
+          "features/desktop-runtime/_site.nix",
           "features/desktop-runtime/default.nix",
           "features/fonts/default.nix",
           "features/gaming/default.nix",
@@ -1513,6 +1530,7 @@
         "features/containers/default.nix",
         "features/desktop-apps/_home.nix",
         "features/desktop-apps/default.nix",
+        "features/desktop-runtime/_site.nix",
         "features/desktop-runtime/default.nix",
         "features/development/_core.nix",
         "features/development/_gamedev-forge.nix",
@@ -1990,6 +2008,10 @@
           "features/desktop-apps/_home.nix"
         ],
         [
+          "features/desktop-runtime/default.nix",
+          "features/desktop-runtime/_site.nix"
+        ],
+        [
           "features/development/default.nix",
           "features/development/_core.nix"
         ],
@@ -2177,6 +2199,7 @@
         "system": [
           "features/boot/default.nix",
           "features/cachix/default.nix",
+          "features/desktop-runtime/_site.nix",
           "features/desktop-runtime/default.nix",
           "features/fonts/default.nix",
           "features/i18n/default.nix",
@@ -2210,6 +2233,7 @@
         "features/containers/default.nix",
         "features/desktop-apps/_home.nix",
         "features/desktop-apps/default.nix",
+        "features/desktop-runtime/_site.nix",
         "features/desktop-runtime/default.nix",
         "features/development/_core.nix",
         "features/development/_mantle.nix",
@@ -2763,6 +2787,10 @@
           "features/desktop-apps/_home.nix"
         ],
         [
+          "features/desktop-runtime/default.nix",
+          "features/desktop-runtime/_site.nix"
+        ],
+        [
           "features/development/default.nix",
           "features/development/_core.nix"
         ],
@@ -3007,6 +3035,7 @@
         "system": [
           "features/boot/default.nix",
           "features/cachix/default.nix",
+          "features/desktop-runtime/_site.nix",
           "features/desktop-runtime/default.nix",
           "features/fonts/default.nix",
           "features/gaming/default.nix",
@@ -3044,6 +3073,7 @@
         "features/containers/default.nix",
         "features/desktop-apps/_home.nix",
         "features/desktop-apps/default.nix",
+        "features/desktop-runtime/_site.nix",
         "features/desktop-runtime/default.nix",
         "features/development/_core.nix",
         "features/development/_gamedev-forge.nix",
@@ -4711,11 +4741,32 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 86,
+      "lines": 46,
+      "merge_into": "features/desktop-runtime/default.nix",
+      "parents": [
+        "features/desktop-runtime/default.nix"
+      ],
+      "path": "features/desktop-runtime/_site.nix",
+      "sha256": "4f9a4ec9d8bc89c8215c8779bd594425aee9fa01c3e3d3b054015aeaa682aacb",
+      "status": "used"
+    },
+    {
+      "children": [
+        "features/desktop-runtime/_site.nix"
+      ],
+      "contexts": [
+        "wiring:Registered Den aspects",
+        "NixOS:bragi",
+        "NixOS:donar",
+        "NixOS:frigg",
+        "NixOS:wodan"
+      ],
+      "kind": "feature",
+      "lines": 87,
       "merge_into": null,
       "parents": [],
       "path": "features/desktop-runtime/default.nix",
-      "sha256": "f8a9ca552c72925e89fea9e19e4740ed841a9206f333f78d61b33414e9470bd3",
+      "sha256": "105194a97786c22d47ec90c935d6305eaa6d09daba8288a636a0d5f242003ad2",
       "status": "used"
     },
     {
@@ -5537,11 +5588,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 70,
+      "lines": 71,
       "merge_into": null,
       "parents": [],
       "path": "features/openbao-backup/default.nix",
-      "sha256": "4ffe1709929d0b2349af799a5ed08243fca6374fe6d2fde228f800ce4b2e03dc",
+      "sha256": "76a87b994ab262115a1f1f8ae0898c533c49428eda2430c122d078e55f23a179",
       "status": "used"
     },
     {
@@ -5572,11 +5623,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 35,
+      "lines": 46,
       "merge_into": null,
       "parents": [],
       "path": "features/pihole-tls/default.nix",
-      "sha256": "b4724b28e332b1470a171fada5510ec620ef211452978e7ee6897edf3f8f633b",
+      "sha256": "91af2434ff9cc9fe96cf5bcabe18a3bd012722ae51ef64d249c11713a5a6a0e9",
       "status": "used"
     },
     {
@@ -6211,11 +6262,11 @@
         "optional:loki + workstation"
       ],
       "kind": "infrastructure",
-      "lines": 94,
+      "lines": 103,
       "merge_into": null,
       "parents": [],
       "path": "flake.nix",
-      "sha256": "27a73d679407b05c84e0e0297ea90b14a1defa0e5d40134761c7b69c92b9c109",
+      "sha256": "a3a26c7ce49a3661d5dcfac2f7ac3028850764f0a2df7822da528dcca5c515be",
       "status": "optional-only"
     },
     {

@@ -30,12 +30,13 @@ synchronizes Azure DevOps repositories. All default to `~/dev`. Run
 command options.
 
 `repos forgejo clone` opens your browser to authorize repository discovery on
-`forgejo.example.invalid` using `git-credential-oauth`. No client registration
-is needed while Forgejo's built-in Git OAuth client is enabled (the default).
-Browser consent grants the token your full Forgejo account permissions. The
-command holds the access token only in memory for repository discovery, then
-discards it. Git clone and fetch still use SSH. `--dry-run` still opens the
-browser for discovery, but does not clone, fetch, or write repositories.
+the personal Forgejo host from `infra/workstations/dotfiles/client_ids` using
+`git-credential-oauth`. No client registration is needed while Forgejo's
+built-in Git OAuth client is enabled (the default). Browser consent grants the
+token your full Forgejo account permissions. The command holds the access token
+only in memory for repository discovery, then discards it. Git clone and fetch
+still use SSH. `--dry-run` still opens the browser for discovery, but does not
+clone, fetch, or write repositories.
 
 Until your next normal Nix activation, run this from the Nix configuration
 checkout to put the helper on `PATH`:

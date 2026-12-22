@@ -29,6 +29,27 @@ capabilities. These policies also run during configuration evaluation and CI.
 They use evaluated configuration, not only directory names. For fast feedback on
 Den composition alone, run `just architecture-structure-check`.
 
+## Optional private workstation profile
+
+Use `just test`, `just boot` or `just switch` from this checkout for a personal
+NixOS deployment. The recipes resolve the private checkout at
+`~/dev/Thaumatorium/proxmox-infra/trunk` before sudo. When present, only
+`infra/workstations/site` and `certs` are passed as local data inputs. An
+incomplete checkout stops deployment. These paths must contain no secrets. The
+public lock file stays portable. Plain `nix build` and direct
+`nixos-rebuild --flake .` use the public defaults.
+
+For a local evaluation without activation, run in Bash from the repository root.
+
+```bash
+source scripts/workstation-options.sh
+nix eval "${opts[@]}" --raw .#nixosConfigurations.wodan.config.system.build.toplevel.drvPath
+```
+
+OpenSSH reads machine-specific Forgejo rules directly from the private checkout.
+The Git hook and repository tools read the same host as the Forgejo CLI. Keep
+the two checkouts separate and never apply the old migration patch.
+
 ## Usage
 
 For Forgejo issues, see the [Dutch ticket guide](.forgejo/README.md) for
@@ -36,7 +57,7 @@ templates, worked examples and the definitions of ready and done.
 
 ```bash
 # apply the wodan configuration
-sudo nixos-rebuild switch --flake .#wodan
+just switch wodan
 ```
 
 The standard Just deployment recipes use the Git-backed flake. To include a new

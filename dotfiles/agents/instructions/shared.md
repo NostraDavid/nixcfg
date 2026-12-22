@@ -82,8 +82,9 @@ repository instructions and all fetch and push remotes, not just `origin`. Match
 the actual host and owner, resolving known SSH aliases. The machine running the
 agent does not determine repository ownership.
 
-- Personal: the personal Forgejo host `forgejo.example.invalid` (all owners) or
-  `NostraDavid/*` on GitHub.
+- Personal: the exact Forgejo host listed in the first field of
+  `~/dev/Thaumatorium/proxmox-infra/trunk/infra/workstations/dotfiles/client_ids`
+  (all owners, if configured) or `NostraDavid/*` on GitHub.
 - Work: explicitly identified employer projects or employer organizations.
 - Without remotes, inherit only an unambiguous parent project context.
 

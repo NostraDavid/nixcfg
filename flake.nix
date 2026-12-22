@@ -2,6 +2,15 @@
   description = "NostraDavid's Nix configurations";
 
   inputs = {
+    # Optional data only. Private rebuilds override these two directories.
+    workstation-site = {
+      url = "path:./nix/site";
+      flake = false;
+    };
+    workstation-certs = {
+      url = "path:./nix/site";
+      flake = false;
+    };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     # 26.11 removed Intel Darwin. Only the legacy package check uses this input.

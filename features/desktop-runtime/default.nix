@@ -1,6 +1,7 @@
 _: {
   den.aspects.desktop-runtime = {
     nixos.imports = [
+      ./_site.nix
       ({main-user, ...}: {
         nix.settings.experimental-features = [
           "nix-command"

@@ -15,7 +15,7 @@ checks run `fj` calls serially to avoid competing OAuth refreshes.
 
 ```sh
 fj repo labels "$repo" view
-fj org label list -H forgejo.example.invalid "$owner"
+fj org label list -H "$host" "$owner"
 fj milestone search -r "$repo" --state open
 ```
 

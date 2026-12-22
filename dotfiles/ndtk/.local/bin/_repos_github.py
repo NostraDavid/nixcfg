@@ -43,6 +43,14 @@ from repo_timestamps import (
     refresh_repository_tree,
 )
 
+SITE = Path.home() / "dev/Thaumatorium/proxmox-infra/trunk/infra/workstations/dotfiles"
+CLIENT_IDS = SITE / "client_ids"
+FORGEJO_HOST = (
+    CLIENT_IDS.read_text().split()[0]
+    if CLIENT_IDS.is_file()
+    else "forgejo.example.invalid"
+)
+
 ALL_TAG_REFSPEC = "+refs/tags/*:refs/tags/*"
 DEFAULT_BRANCHES = ("master",)
 DEFAULT_INITIAL_BRANCH = "master"
@@ -251,8 +259,7 @@ def repo_path_part(repo_url: str) -> str:
     if parsed.scheme:
         path = parsed.path.strip("/")
         if (
-            parsed.hostname
-            in {"github.com", "www.github.com", "forgejo.example.invalid"}
+            parsed.hostname in {"github.com", "www.github.com", FORGEJO_HOST}
             and path.count("/") >= 1
         ):
             return path
@@ -744,7 +751,7 @@ def select_remote(bare_dir: Path, repo_url: str, *, dry_run: bool) -> tuple[str,
         return "origin", False
 
     host = url_host(repo_url)
-    providers = {"github.com": "github", "forgejo.example.invalid": "forgejo"}
+    providers = {"github.com": "github", FORGEJO_HOST: "forgejo"}
     if origin_url and (
         {url_host(origin_url), host} != providers.keys()
         or repo_path_part(origin_url).casefold() != repo_path_part(repo_url).casefold()
@@ -1237,7 +1244,7 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
 
         def test_second_provider_preserves_origin(self) -> None:
             github = "git@github.com:NostraDavid/repo.git"
-            forgejo = "ssh://forgejo@forgejo.example.invalid:2222/nostradavid/repo.git"
+            forgejo = f"ssh://forgejo@{FORGEJO_HOST}:2222/nostradavid/repo.git"
             for origin, incoming, remote in (
                 (github, forgejo, "forgejo"),
                 (forgejo, github, "github"),

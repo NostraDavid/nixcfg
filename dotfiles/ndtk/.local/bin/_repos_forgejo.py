@@ -24,7 +24,13 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path.home() / ".local" / "bin"))
 import _repos_github as repos
 
-HOST = "forgejo.example.invalid"
+HOST = repos.FORGEJO_HOST
+CLIENT_FILE = repos.SITE / "discovery-client-id"
+CLIENT_ID = (
+    CLIENT_FILE.read_text().strip()
+    if CLIENT_FILE.is_file()
+    else "00000000-0000-4000-8000-000000000001"
+)
 ORIGIN = f"https://{HOST}"
 API = f"{ORIGIN}/api/v1/user/repos"
 OAUTH_HELPER = "git-credential-oauth"
@@ -41,7 +47,7 @@ def discovery_token() -> str:
         if not key.startswith("GIT_") and key != "FORGEJO_TOKEN"
     }
     config = (
-        ("oauthClientId", "00000000-0000-4000-8000-000000000001"),
+        ("oauthClientId", CLIENT_ID),
         ("oauthAuthURL", "/login/oauth/authorize"),
         ("oauthTokenURL", "/login/oauth/access_token"),
     )
@@ -180,7 +186,7 @@ def run_tests(verbose: bool) -> int:
             self.assertFalse(cwd.exists())
             helper.assert_called_once_with(
                 ["git-credential-oauth", "get"],
-                input=b"protocol=https\nhost=forgejo.example.invalid\n\n",
+                input=f"protocol=https\nhost={HOST}\n\n".encode("ascii"),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 cwd=cwd,
@@ -191,11 +197,11 @@ def run_tests(verbose: bool) -> int:
                     "GIT_CONFIG_GLOBAL": os.devnull,
                     "GIT_CONFIG_NOSYSTEM": "1",
                     "GIT_CONFIG_COUNT": "3",
-                    "GIT_CONFIG_KEY_0": "credential.https://forgejo.example.invalid.oauthClientId",
-                    "GIT_CONFIG_VALUE_0": "00000000-0000-4000-8000-000000000001",
-                    "GIT_CONFIG_KEY_1": "credential.https://forgejo.example.invalid.oauthAuthURL",
+                    "GIT_CONFIG_KEY_0": f"credential.https://{HOST}.oauthClientId",
+                    "GIT_CONFIG_VALUE_0": CLIENT_ID,
+                    "GIT_CONFIG_KEY_1": f"credential.https://{HOST}.oauthAuthURL",
                     "GIT_CONFIG_VALUE_1": "/login/oauth/authorize",
-                    "GIT_CONFIG_KEY_2": "credential.https://forgejo.example.invalid.oauthTokenURL",
+                    "GIT_CONFIG_KEY_2": f"credential.https://{HOST}.oauthTokenURL",
                     "GIT_CONFIG_VALUE_2": "/login/oauth/access_token",
                 },
                 check=False,
@@ -309,8 +315,8 @@ def run_tests(verbose: bool) -> int:
 
         def test_repository_url_must_use_ssh(self) -> None:
             for url in (
-                "https://forgejo.example.invalid/owner/repo.git",
-                "forgejo.example.invalid::owner/repo.git",
+                f"https://{HOST}/owner/repo.git",
+                f"{HOST}::owner/repo.git",
             ):
                 with (
                     self.subTest(url=url),
@@ -323,9 +329,7 @@ def run_tests(verbose: bool) -> int:
                     repository_urls("fixture-token")
 
         def test_pagination(self) -> None:
-            record = {
-                "ssh_url": "ssh://forgejo@forgejo.example.invalid:2222/owner/repo.git"
-            }
+            record = {"ssh_url": f"ssh://forgejo@{HOST}:2222/owner/repo.git"}
             pages = [io.BytesIO(json.dumps([record] * 50).encode()), io.BytesIO(b"[]")]
             with mock.patch(f"{__name__}.build_opener") as opener:
                 request = opener.return_value.open

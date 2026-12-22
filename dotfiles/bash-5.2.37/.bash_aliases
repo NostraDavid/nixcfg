@@ -32,7 +32,12 @@ alias lg='lazygit'
 forgejo_f() {
     # Give the bare login shortcut a host without changing other fj commands.
     if [[ $# -eq 2 && $1 == auth && $2 == login ]]; then
-        set -- "$@" --host forgejo.example.invalid
+        local host=forgejo.example.invalid
+        local ids="$HOME/dev/Thaumatorium/proxmox-infra/trunk/infra/workstations/dotfiles/client_ids"
+        if [[ -r $ids ]]; then
+            read -r host _ <"$ids" || return 1
+        fi
+        set -- "$@" --host "$host"
     fi
     command fj "$@"
 }

@@ -1,5 +1,6 @@
 _: {
   den.aspects.openbao-backup.homeManager = {
+    inputs,
     lib,
     pkgs,
     ...
@@ -7,7 +8,7 @@ _: {
     maintenance = pkgs.writeShellApplication {
       name = "openbao-maintain";
       runtimeInputs = [pkgs.python3 pkgs.age pkgs.openssh];
-      text = ''exec python3 ${../../scripts/openbao-maintain.py} "$@"'';
+      text = ''exec env NIXCFG_SITE=${inputs.workstation-site}/settings.json python3 ${../../scripts/openbao-maintain.py} "$@"'';
     };
     service = command: {
       Unit = {

@@ -7,13 +7,15 @@ description: Draft, create or update personal Forgejo issues and their sidebar m
 
 ## Establish the destination
 
-Use only `forgejo.example.invalid` and personal project context. Check
-repository instructions and all fetch and push URLs (`git remote -v`). Match the
-actual host and owner, not the remote name: `origin` may fetch from GitHub and
-push to both forges. Use the matching Forgejo owner and repository, without
-`.git` or the SSH port. Set `repo` to `forgejo.example.invalid/OWNER/NAME` and
-qualify every `fj` call. If the target is ambiguous or conflicts with the
-request, ask before contacting a tracker. Stop for work projects.
+Read `host` from the first field of
+`~/dev/Thaumatorium/proxmox-infra/trunk/infra/workstations/dotfiles/client_ids`.
+Use only that exact host and personal project context. Check repository
+instructions and all fetch and push URLs (`git remote -v`). Match the actual
+host and owner, not the remote name: `origin` may fetch from GitHub and push to
+both forges. Use the matching Forgejo owner and repository, without `.git` or
+the SSH port. Set `repo` to `$host/OWNER/NAME` and qualify every `fj` call. If
+the target is ambiguous or conflicts with the request, ask before contacting a
+tracker. Stop for work projects.
 
 Distinguish a new ticket, a revision and a sidebar-only request. An issue
 provided as context is not an edit target. For an update, read the named issue
@@ -68,7 +70,7 @@ issue to read. Mark unchecked tracker details as unverified.
 
 ## Review before publication
 
-1. Verify the account with `fj whoami -H forgejo.example.invalid`. Git SSH and
+1. Verify the account with `fj whoami -H $host`. Git SSH and
    `repos forgejo clone` do not establish an `fj` login. If unavailable, keep
    the drafts and let the user handle login.
 2. For new issues, check `fj issue templates -r "$repo"` for available templates

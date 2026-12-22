@@ -19,13 +19,22 @@ import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
 
-NAMES = ("dns.invalid", "pihole.example.invalid", "192.0.2.102")
-SOURCE = "https://192.0.2.113/pihole-tls/server.crt"
+SITE = (
+    json.loads(Path(os.environ["NIXCFG_SITE"]).read_text())
+    if "NIXCFG_SITE" in os.environ
+    else {}
+)
+
+ADDRESS = SITE.get("pihole", "192.0.2.102")
+CERTS = SITE.get("certs", "192.0.2.113")
+STATUS = SITE.get("statusFile", "example-net-tls-status.json")
+NAMES = (*SITE.get("dnsNames", ["dns.invalid", "pihole.example.invalid"]), ADDRESS)
+SOURCE = f"https://{CERTS}/pihole-tls/server.crt"
 AUTHORITY = Path("/srv/certs/caddy/.local/share/caddy/pki/authorities/local")
 PUBLIC = Path("/srv/certs/certificates/pihole-tls/server.crt")
 TARGET = Path("/etc/pihole/tls.pem")
 PREVIOUS = Path("/var/lib/pihole-tls/previous.pem")
-GUEST_STATUS = Path("/var/www/html/admin/example-net-tls-status.json")
+GUEST_STATUS = Path("/var/www/html/admin") / STATUS
 
 
 def run(*command: str, data: bytes | None = None, timeout: int = 30) -> bytes:
@@ -86,7 +95,7 @@ def verify(
         raise ValueError("Expected a public certificate only")
     run("openssl", "x509", "-checkend", str(days * 86400), "-noout", data=certificate)
     for name in NAMES:
-        option = "-verify_ip" if name == "192.0.2.102" else "-verify_hostname"
+        option = "-verify_ip" if name == ADDRESS else "-verify_hostname"
         run(
             "openssl",
             "verify",
@@ -124,7 +133,7 @@ def publish(request: Path) -> None:
             "basicConstraints=critical,CA:FALSE\n"
             "keyUsage=critical,digitalSignature\n"
             "extendedKeyUsage=serverAuth\n"
-            "subjectAltName=DNS:dns.invalid,DNS:pihole.example.invalid,IP:192.0.2.102\n"
+            f"subjectAltName=DNS:{NAMES[0]},DNS:{NAMES[1]},IP:{ADDRESS}\n"
         )
         serial = "0x" + os.urandom(16).hex()
         certificate = run(
@@ -187,9 +196,9 @@ def healthy(ca: Path, certificate: bytes, address: str) -> float:
 def inspect(ca: Path) -> float:
     certificate = download(ca)
     verify(certificate, ca, days=21)
-    check_status(ca, "https://192.0.2.113/pihole-tls/published.json", 48 * 3600)
-    check_status(ca, "https://192.0.2.102/admin/example-net-tls-status.json", 48 * 3600)
-    return healthy(ca, certificate, "192.0.2.102")
+    check_status(ca, f"https://{CERTS}/pihole-tls/published.json", 48 * 3600)
+    check_status(ca, f"https://{ADDRESS}/admin/{STATUS}", 48 * 3600)
+    return healthy(ca, certificate, ADDRESS)
 
 
 def report(ca: Path) -> None:
@@ -310,7 +319,7 @@ def main() -> None:
         report(args.ca)
     else:
         inspect(args.ca)
-        check_status(args.ca, "https://192.0.2.113/pihole-tls/status.json", 7200)
+        check_status(args.ca, f"https://{CERTS}/pihole-tls/status.json", 7200)
         print("Pi-hole serves the current published certificate; HTTPS is healthy")
 
 

@@ -12,9 +12,15 @@ import tempfile
 import time
 from pathlib import Path
 
-VAULT = "david@192.0.2.112"
-CERTS = "david@192.0.2.113"
-HOMEPAGE = "david@192.0.2.103"
+SITE = (
+    json.loads(Path(os.environ["NIXCFG_SITE"]).read_text())
+    if "NIXCFG_SITE" in os.environ
+    else {}
+)
+
+VAULT = "david@" + SITE.get("openbao", "192.0.2.112")
+CERTS = "david@" + SITE.get("certs", "192.0.2.113")
+HOMEPAGE = "david@" + SITE.get("homepage", "192.0.2.103")
 SSH = [
     shutil.which("ssh") or "/usr/bin/ssh",
     "-F",

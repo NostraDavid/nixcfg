@@ -7,10 +7,16 @@ case "${2-}" in
     ;;
 esac
 
+host=forgejo.example.invalid
+ids="$HOME/dev/Thaumatorium/proxmox-infra/trunk/infra/workstations/dotfiles/client_ids"
+if [ -r "$ids" ]; then
+    read -r host _ < "$ids" || exit 1
+fi
+
 # Forgejo's SSH endpoint lacks git-lfs-authenticate; use its HTTPS LFS API.
 case "${2-}" in
-ssh://forgejo@forgejo.example.invalid:2222/nostradavid/*.git)
-    set -- "$1" "https://forgejo.example.invalid/nostradavid/${2##*/}"
+ssh://forgejo@"$host":2222/nostradavid/*.git)
+    set -- "$1" "https://$host/nostradavid/${2##*/}"
     ;;
 esac
 

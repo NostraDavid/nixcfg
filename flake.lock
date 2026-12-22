@@ -508,7 +508,9 @@
         "polars-skills": "polars-skills",
         "ponytail-skills": "ponytail-skills",
         "pstack-skills": "pstack-skills",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "workstation-certs": "workstation-certs",
+        "workstation-site": "workstation-site"
       }
     },
     "sops-nix": {
@@ -545,6 +547,30 @@
         "repo": "default",
         "type": "github"
       }
+    },
+    "workstation-certs": {
+      "flake": false,
+      "locked": {
+        "path": "./nix/site",
+        "type": "path"
+      },
+      "original": {
+        "path": "./nix/site",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "workstation-site": {
+      "flake": false,
+      "locked": {
+        "path": "./nix/site",
+        "type": "path"
+      },
+      "original": {
+        "path": "./nix/site",
+        "type": "path"
+      },
+      "parent": []
     }
   },
   "root": "root",
