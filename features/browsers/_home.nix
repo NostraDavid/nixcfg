@@ -1,6 +1,6 @@
 {stable, ...}: let
   # Firefox's NVIDIA VA-API driver fails to initialize inside the RDD sandbox.
-  firefoxExec = "env -u MOZ_DRM_DEVICE -u MOZ_ENABLE_WAYLAND MOZ_X11_EGL=1 LIBVA_DRIVER_NAME=nvidia MOZ_DISABLE_RDD_SANDBOX=1 firefox-esr";
+  firefoxExec = "env -u MOZ_DRM_DEVICE -u MOZ_ENABLE_WAYLAND MOZ_X11_EGL=1 LIBVA_DRIVER_NAME=nvidia MOZ_DISABLE_RDD_SANDBOX=1 firefox-esr --name firefox-esr";
 in {
   home.packages = [
     stable.lynx # Terminal web browser
@@ -35,7 +35,7 @@ in {
     ];
     startupNotify = true;
     settings = {
-      StartupWMClass = "firefox";
+      StartupWMClass = "firefox-esr";
       Actions = "new-private-window;new-window;profile-manager-window";
     };
     actions = {
