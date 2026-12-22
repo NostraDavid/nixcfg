@@ -8,6 +8,13 @@ repos:
 
   - repo: local
     hooks:
+      - id: public-tree
+        name: check public tree for internal infrastructure
+        entry: bash checks/public-tree.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: check-module-map
         name: check module map analysis
         entry: python3 checks/test-module-map.py

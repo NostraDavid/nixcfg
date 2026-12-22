@@ -188,6 +188,7 @@ in {
         ".config/opencode/skills/playwright-cli"
       ] (_: {source = "${local.playwright-cli}/share/skills/playwright-cli";})
       // {
+        ".ssh/config".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/openssh/wodan/.ssh/config";
         ".config/wezterm/wezterm.lua".enable = false;
         ".config/herdr/session.json".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/herdr-0.9.5/wodan/.config/herdr/session.json";
       };

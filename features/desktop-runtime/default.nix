@@ -12,6 +12,12 @@ _: {
           hosts = {};
         };
 
+        # OpenSSH expands ~ at connection time. The private inventory stays out of the store.
+        programs.ssh.extraConfig = ''
+          Match localuser david
+            UserKnownHostsFile ~/.ssh/known_hosts ~/.ssh/known_hosts2 ~/dev/Thaumatorium/proxmox-infra/trunk/infra/inventory/known_hosts
+          Host *
+        '';
         time.timeZone = "Europe/Amsterdam";
 
         services = {

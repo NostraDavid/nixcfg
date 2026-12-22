@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check public tree
+        run: bash checks/public-tree.sh
       - uses: DeterminateSystems/nix-installer-action@v20
       - name: Check Wodan VEX conditions
         run: nix eval --impure --json --file checks/vex.nix

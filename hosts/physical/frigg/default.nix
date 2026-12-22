@@ -58,6 +58,8 @@
       };
     };
     homeManager = {
+      config,
+      repoRoot,
       local,
       stable,
       ...
@@ -77,6 +79,7 @@
       home = {
         username = "david";
         homeDirectory = "/home/david";
+        file.".ssh/config".source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/dotfiles/openssh/frigg/.ssh/config";
         stateVersion = "25.05";
         packages = [
           local.chatgpt

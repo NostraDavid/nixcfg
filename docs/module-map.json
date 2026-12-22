@@ -4711,11 +4711,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 80,
+      "lines": 86,
       "merge_into": null,
       "parents": [],
       "path": "features/desktop-runtime/default.nix",
-      "sha256": "ac82dea476149880f5ab8a07dc22e7220b6a55469136257da72e0a03c4e27f5f",
+      "sha256": "f8a9ca552c72925e89fea9e19e4740ed841a9206f333f78d61b33414e9470bd3",
       "status": "used"
     },
     {
@@ -5168,11 +5168,11 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 81,
+      "lines": 73,
       "merge_into": null,
       "parents": [],
       "path": "features/internal-pki/default.nix",
-      "sha256": "90e72f58a999901774e0eab5fdb4df00efc4c97e2d8aa42bfa1b539255988edd",
+      "sha256": "444e6f855a5217b8456ea4b15748af9302f2920fcb1773b7b2aa14837cbefc4a",
       "status": "used"
     },
     {
@@ -5572,11 +5572,11 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 34,
+      "lines": 35,
       "merge_into": null,
       "parents": [],
       "path": "features/pihole-tls/default.nix",
-      "sha256": "caa021593518564794c0f94cfbde29aca13a06e8fd4b36a0fdf830153fad5f6b",
+      "sha256": "b4724b28e332b1470a171fada5510ec620ef211452978e7ee6897edf3f8f633b",
       "status": "used"
     },
     {
@@ -6273,7 +6273,7 @@
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/donar/default.nix",
-      "sha256": "73630e70781121d440df3a3c8cc5a57b7c6854bbe9ae49a9350a25d873260f20",
+      "sha256": "9df7258f4b8f120595ad89da4368c3ae24db5cad665e26b35c6107bf52f5083c",
       "status": "used"
     },
     {
@@ -6300,11 +6300,11 @@
         "NixOS:frigg"
       ],
       "kind": "host",
-      "lines": 88,
+      "lines": 91,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/frigg/default.nix",
-      "sha256": "b728f22b65a1fb92edbd0ab369d0e5f6e6c27c06627573b4453314ef01500883",
+      "sha256": "c8bc78d2edb17d4ce9096f319f667a5e166d6a50aec5806dad59abf5c84d7a8c",
       "status": "used"
     },
     {
@@ -6369,22 +6369,22 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 231,
+      "lines": 252,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "49c0dd4d1d5c84a6dc9304df801e208fa4eb73d497eef4da3382cf8f932ffca9",
+      "sha256": "f08725e9cb58f825fc1be7a38cf606945618eb38995d8cd9e59f0d250e1eb8f9",
       "status": "unobserved"
     },
     {
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 56,
+      "lines": 53,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_proxmox-lab-host.nix",
-      "sha256": "1f5e51f07573c26f078cb9966d03d830131fbc2f905ac83520b9a5ace605afd7",
+      "sha256": "6241ab2c86d587b237c09beac615456064f90a794b58b4fb5fbe9ad10ed110ac",
       "status": "unobserved"
     },
     {
@@ -6412,11 +6412,11 @@
         "NixOS:wodan"
       ],
       "kind": "host",
-      "lines": 187,
+      "lines": 194,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/default.nix",
-      "sha256": "4512a310e5816db4514fd01447dda38854e0379d95888c424a812d402ddc1d4c",
+      "sha256": "1dba2bdc4d13113c2ba3d6fc7918a46e54b11dd9adaa119363a7f1146a0755cb",
       "status": "used"
     },
     {
@@ -6950,7 +6950,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "exfatprogs",
@@ -7440,12 +7440,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openresolv",
@@ -7505,7 +7505,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "procps",
@@ -7685,7 +7685,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1898"
+          "version": "1.6.1931"
         },
         {
           "name": "worktrunk",
@@ -7976,7 +7976,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1215.61830"
+          "version": "26.1218.42203"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -8226,7 +8226,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "evolution",
@@ -9651,12 +9651,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openobex",
@@ -9936,7 +9936,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "procps",
@@ -10561,7 +10561,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1898"
+          "version": "1.6.1931"
         },
         {
           "name": "witr",
@@ -11037,7 +11037,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1215.61830"
+          "version": "26.1218.42203"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -11287,7 +11287,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "evolution",
@@ -12582,12 +12582,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openobex",
@@ -12847,7 +12847,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "procps",
@@ -13412,7 +13412,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1898"
+          "version": "1.6.1931"
         },
         {
           "name": "witr",
@@ -13873,7 +13873,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "fast-resume",
@@ -14228,12 +14228,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openssl",
@@ -14278,7 +14278,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "python3",
@@ -14649,7 +14649,7 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "fast-resume",
@@ -14984,12 +14984,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openssl",
@@ -15034,7 +15034,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "python3",
@@ -15400,7 +15400,7 @@
         {
           "name": "chatgpt",
           "origin": "home:david",
-          "version": "26.1215.61830"
+          "version": "26.1218.42203"
         },
         {
           "name": "chrome-devtools-mcp",
@@ -15670,12 +15670,12 @@
         {
           "name": "espeak-ng",
           "origin": "home:david",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "espeak-ng",
           "origin": "system",
-          "version": "1.52.0-unstable-2026-12-15"
+          "version": "1.52.0-unstable-2026-12-22"
         },
         {
           "name": "evolution",
@@ -17045,12 +17045,12 @@
         {
           "name": "opencode-desktop",
           "origin": "home:david",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "opencode-v2",
           "origin": "system",
-          "version": "2.6.6"
+          "version": "2.6.7"
         },
         {
           "name": "openresolv",
@@ -17305,7 +17305,7 @@
         {
           "name": "probe",
           "origin": "home:david",
-          "version": "0.6.0-rc353"
+          "version": "0.6.0-rc356"
         },
         {
           "name": "procps",
@@ -17925,7 +17925,7 @@
         {
           "name": "wispr-flow",
           "origin": "home:david",
-          "version": "1.6.1898"
+          "version": "1.6.1931"
         },
         {
           "name": "witr",

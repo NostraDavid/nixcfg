@@ -32,12 +32,9 @@ in {
       };
       bridge = {
         stp = false;
-        mac-address = "02:00:00:00:00:01";
       };
       ipv4 = {
         method = "auto";
-        dhcp-client-id = "01:02:00:00:00:00:01";
-        route1 = "192.0.2.100/32,198.51.100.1";
       };
       ipv6.method = "auto";
     };

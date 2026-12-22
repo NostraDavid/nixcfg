@@ -4,12 +4,13 @@ _: {
       systemd.user.services = {
         pihole-tls-watch = {
           Unit = {
+            ConditionPathExists = "%h/.config/nixcfg/pihole-ca.crt";
             Description = "Check Pi-hole certificate renewal and HTTPS";
             OnFailure = ["pihole-tls-alert.service"];
           };
           Service = {
             Type = "oneshot";
-            ExecStart = "${pkgs.python3}/bin/python3 ${../../scripts/pihole-tls.py} check --ca ${../../certs/forgejo-ca.crt}";
+            ExecStart = "${pkgs.python3}/bin/python3 ${../../scripts/pihole-tls.py} check --ca %h/.config/nixcfg/pihole-ca.crt";
             Environment = "PATH=${pkgs.lib.makeBinPath [pkgs.openssl]}";
           };
         };

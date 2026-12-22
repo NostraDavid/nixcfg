@@ -102,6 +102,16 @@
           };
 
           services = {
+            # Grant the active local user access before 73-seat-late applies ACLs.
+            udev.packages = [
+              (stable.writeTextFile {
+                name = "nitrokey-3a-mini-bootloader";
+                destination = "/lib/udev/rules.d/70-nitrokey-3a-mini.rules";
+                text = ''
+                  SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="20a0", ATTRS{idProduct}=="42e8", TAG+="uaccess"
+                '';
+              })
+            ];
             orca.enable = false;
             openssh.enable = lib.mkForce false;
             xserver.xkb.options = "caps:escape_shifted_compose,lv3:ralt_switch_multikey,compose:ralt,compose:rctrl,mod_led:compose";
@@ -157,9 +167,6 @@
 
           # Firefox audio processes reach RTKit's default of 15 alongside PipeWire.
           security.rtkit.args = ["--processes-per-user-max=24"];
-          security.pki.certificateFiles = [
-            ./certs/pihole.crt
-          ];
         };
         homeManager = {
           imports = [

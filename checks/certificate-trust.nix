@@ -35,7 +35,6 @@ in
       CA_REPAIR_SCRIPT = ../scripts/repair-python-ca.py;
       CA_OLD_CERTIFI = oldCertifi;
       CA_CHAINS = chains;
-      CA_PRIVATE_ROOT = ../certs/freeipa.crt;
       CA_NODE_PACKAGE = pkgs.nodejs_24;
       CA_BUNDLES = builtins.concatStringsSep " " [
         (toString flake.nixosConfigurations.wodan.config.environment.etc."ssl/certs/ca-certificates.crt".source)
@@ -48,9 +47,12 @@ in
       ${unstable.uv}/bin/uv venv --offline --python ${pkgs.python3Ca}/bin/python "$TMPDIR/uv-venv"
       ${profile}/bin/python3 -m venv "$TMPDIR/venv"
       export CA_SEEDED_PIP="$TMPDIR/venv"
+      # Keep the test CA confined to the disposable build directory.
+      export CA_PRIVATE_ROOT="$TMPDIR/test-root.pem"
+      openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+        -subj /CN=fixture.invalid -addext basicConstraints=critical,CA:TRUE \
+        -keyout "$TMPDIR/test-key.pem" -out "$CA_PRIVATE_ROOT"
       python3 ${./test-ca-trust.py}
-      openssl verify -no-CApath -no-CAstore \
-        -CAfile ${flake.nixosConfigurations.wodan.config.environment.etc."ssl/certs/ca-certificates.crt".source} \
-        ${../certs/freeipa.crt} ${../certs/forgejo-ca.crt}
+      openssl verify -no-CApath -no-CAstore -CAfile "$CA_PRIVATE_ROOT" "$CA_PRIVATE_ROOT"
       touch "$out"
     ''

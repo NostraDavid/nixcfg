@@ -16,15 +16,7 @@ _: let
   };
 in {
   den.aspects.internal-pki = {
-    nixos.imports = [
-      pki
-      {
-        security.pki.certificateFiles = [
-          ../../certs/freeipa.crt
-          ../../certs/forgejo-ca.crt
-        ];
-      }
-    ];
+    nixos.imports = [pki];
     darwin = {pkgs, ...}: {
       imports = [pki];
       system.activationScripts.postActivation.text = ''
