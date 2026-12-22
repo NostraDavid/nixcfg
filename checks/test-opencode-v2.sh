@@ -98,17 +98,17 @@ assert.deepEqual(Object.keys(config.providers).sort(), ["openai", provider]);
 for (const model of ["gpt-6.2-astra", "gpt-6.2-sol"]) {
     assert.deepEqual(config.providers.openai.models[model].limit, { context: 1000000, input: 872000, output: 128000 });
 }
-assert.equal(source.model, "openai/gpt-6.3-astra#xhigh");
+assert.equal(source.model, "openai/gpt-6.3-astra#low");
 assert.deepEqual(config.model, config.agents.master.model);
 assert.deepEqual(config.agents.master.model, {
     providerID: "openai",
     model: "gpt-6.3-astra",
-    variant: "xhigh",
+    variant: "low",
 });
 assert.deepEqual(config.agents.slave.model, {
     providerID: "openai",
     model: "gpt-6.3-astra",
-    variant: "medium",
+    variant: "low",
 });
 assert.deepEqual(config.policies.filter(rule => rule.action === "provider.use"), [
     { action: "provider.use", resource: "*", effect: "deny" },

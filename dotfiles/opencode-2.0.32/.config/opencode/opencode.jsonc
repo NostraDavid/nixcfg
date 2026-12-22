@@ -4,7 +4,7 @@
     "master": {
       "description": "Primary orchestrator. Owns decisions, delegates bounded implementation work, and reviews every result.",
       "mode": "primary",
-      "model": "openai/gpt-6.3-astra#xhigh",
+      "model": "openai/gpt-6.3-astra#low",
       "permissions": [
         {
           "action": "subagent",
@@ -22,7 +22,7 @@
     "slave": {
       "description": "Fast execution subagent for bounded implementation, investigation, and verification directed by master.",
       "mode": "subagent",
-      "model": "openai/gpt-6.3-astra#medium",
+      "model": "openai/gpt-6.3-astra#low",
       "permissions": [
         {
           "action": "subagent",
@@ -122,7 +122,7 @@
       }
     }
   },
-  "model": "openai/gpt-6.3-astra#xhigh",
+  "model": "openai/gpt-6.3-astra#low",
   "permissions": [
     {
       "action": "*",
