@@ -7,6 +7,10 @@ and certificate chain, not just a successful TLS connection. See
 `docs/service-https.md` and `docs/internal-pki.md`. Client trust and server
 publication live in separate checkouts.
 
+Read `docs/network-topology.md` in the verified infrastructure checkout for the
+measured map of both subnets, their guests and the traffic path. Treat the port
+column there as a measurement, not a promise.
+
 Read the private routing examples in `infra/workstations/dotfiles/routes.md`
 inside the verified infrastructure checkout.
 
