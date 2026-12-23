@@ -4508,11 +4508,11 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 90,
+      "lines": 91,
       "merge_into": null,
       "parents": [],
       "path": "features/common-tooling/default.nix",
-      "sha256": "a595f2314b17987cd37c7cba82cc8619ebd8489b53417c7be1eae0ffc91db0c1",
+      "sha256": "b9b9d8c97d0a9451dce2a4c26b755c9edc87aaa7a7366ee3ffaa96ba86b90cc5",
       "status": "used"
     },
     {
@@ -4704,13 +4704,13 @@
         "NixOS:wodan"
       ],
       "kind": "feature",
-      "lines": 22,
+      "lines": 23,
       "merge_into": "features/desktop-apps/default.nix",
       "parents": [
         "features/desktop-apps/default.nix"
       ],
       "path": "features/desktop-apps/_home.nix",
-      "sha256": "e34fd262541c189cc10f03a6d6505163b4f3f5d2040001e96cfa59b5fdc6a7f2",
+      "sha256": "e8f99acdd46dd08e75bdcd4b2c269bd09a03eb1d817677a00b1004445872d252",
       "status": "used"
     },
     {
@@ -6413,7 +6413,7 @@
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_audit.nix",
-      "sha256": "8936cbfbfd7540e6f378a3ac0e37b741508d1ca75c5a90831e55c855068cfaa4",
+      "sha256": "759cb096b0467b395f52aad9cd968cd7a2373834a0ca1acf49b9ec6f6760bafc",
       "status": "used"
     },
     {
@@ -7542,6 +7542,11 @@
           "name": "playwright-mcp",
           "origin": "home:david",
           "version": "0.0.84"
+        },
+        {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
         },
         {
           "name": "polkit",
@@ -9520,6 +9525,11 @@
           "version": "2.45.1"
         },
         {
+          "name": "nextcloud-client",
+          "origin": "home:david",
+          "version": "35.0.5"
+        },
+        {
           "name": "nix",
           "origin": "system",
           "version": "2.35.6"
@@ -9943,6 +9953,11 @@
           "name": "podman-docker-compat",
           "origin": "system",
           "version": ""
+        },
+        {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
         },
         {
           "name": "polkit",
@@ -12476,6 +12491,11 @@
           "version": "2.45.1"
         },
         {
+          "name": "nextcloud-client",
+          "origin": "home:david",
+          "version": "35.0.5"
+        },
+        {
           "name": "nix",
           "origin": "system",
           "version": "2.35.6"
@@ -12859,6 +12879,11 @@
           "name": "podman-docker-compat",
           "origin": "system",
           "version": ""
+        },
+        {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
         },
         {
           "name": "polkit",
@@ -14322,6 +14347,11 @@
           "version": "0.0.84"
         },
         {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
+        },
+        {
           "name": "posting",
           "origin": "home:david",
           "version": "2.11.2"
@@ -15076,6 +15106,11 @@
           "name": "playwright-mcp",
           "origin": "home:david",
           "version": "0.0.84"
+        },
+        {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
         },
         {
           "name": "posting",
@@ -16914,6 +16949,11 @@
           "version": "2.45.1"
         },
         {
+          "name": "nextcloud-client",
+          "origin": "home:david",
+          "version": "35.0.5"
+        },
+        {
           "name": "nix",
           "origin": "system",
           "version": "2.35.6"
@@ -17307,6 +17347,11 @@
           "name": "pocket-tts",
           "origin": "home:david",
           "version": "4.0.1"
+        },
+        {
+          "name": "polars-cli",
+          "origin": "home:david",
+          "version": "0.10.0"
         },
         {
           "name": "polkit",

@@ -52,6 +52,11 @@ the pinned unstable nixpkgs for the host platform. The database directory is
 
 - `mlr` (Miller), `csvkit`, `jq`, `xmllint`, `xq`, `yq`, `duckdb`, `sqlite3`,
   and `zsv` are in the NixOS terminal profile.
+- `polars` runs SQL over data files with the Polars engine and no Python. It
+  reads local and remote Parquet, CSV, NDJSON and Arrow IPC files, and writes
+  table, CSV, NDJSON, Parquet or Arrow output. The shared `common-tooling`
+  aspect supplies it on all six physical hosts. Its x86-64 builds need AVX2, FMA
+  and BMI2, so it stops with `Illegal instruction` on older x86-64 CPUs.
 - The workstation add-on adds `kcat`, `parquet-tools`, `xan`, and `psql`.
 - Use `fd` or `find` to search paths on demand. Prefer `rg` for repository
   content and FSearch for graphical file searches where installed.

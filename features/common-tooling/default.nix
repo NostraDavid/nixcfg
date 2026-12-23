@@ -63,6 +63,7 @@ _: {
             unstable.nix-tree # Explore Nix dependency trees
             unstable.nvd # Compare Nix package versions between generations
             unstable.ov # Page through text with search and table navigation
+            local.polars-cli # Run SQL over data files with the Polars engine
             unstable.posting # Send HTTP requests from a terminal interface
             unstable.shfmt # Format shell scripts
             unstable.sqruff # Lint and format SQL

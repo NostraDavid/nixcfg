@@ -47,12 +47,12 @@ Dependencies, service-only packages, manual installations and external work prof
 
 | Machine | Unique configured package names |
 | --- | ---: |
-| bragi | 190 |
-| donar | 586 |
-| frigg | 542 |
-| loki | 159 |
-| mimir2 | 148 |
-| wodan | 561 |
+| bragi | 191 |
+| donar | 588 |
+| frigg | 544 |
+| loki | 160 |
+| mimir2 | 149 |
+| wodan | 563 |
 
 ## Entry points
 
@@ -351,7 +351,7 @@ before merging. These checks do not establish semantic redundancy.
 | [features/darwin-keyboard/_darwin.nix](../features/darwin-keyboard/_darwin.nix) | 50 | features/darwin-keyboard/default.nix |
 | [features/darwin-keyboard/_home.nix](../features/darwin-keyboard/_home.nix) | 8 | features/darwin-keyboard/default.nix |
 | [features/darwin-speech/_home.nix](../features/darwin-speech/_home.nix) | 31 | features/darwin-speech/default.nix |
-| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | 22 | features/desktop-apps/default.nix |
+| [features/desktop-apps/_home.nix](../features/desktop-apps/_home.nix) | 23 | features/desktop-apps/default.nix |
 | [features/desktop-runtime/_site.nix](../features/desktop-runtime/_site.nix) | 46 | features/desktop-runtime/default.nix |
 | [features/development/_core.nix](../features/development/_core.nix) | 46 | features/development/default.nix |
 | [features/dotfiles/_worktrunk.nix](../features/dotfiles/_worktrunk.nix) | 51 | features/dotfiles/default.nix |
