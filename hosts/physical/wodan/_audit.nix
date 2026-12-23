@@ -19,7 +19,7 @@ in {
   home.packages = [audit];
   systemd.user.services =
     units (name: _: {
-      Unit.OnFailure = ["wodan-audit-alert@%n.service"];
+      Unit.OnFailure = lib.optionals (name != "inventory") ["wodan-audit-alert@%n.service"];
       Service = {
         Type = "oneshot";
         ExecStart = "${lib.getExe audit} ${name}";

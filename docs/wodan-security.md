@@ -34,7 +34,8 @@ Home Manager installs three user timers on Wodan. Inventory runs hourly, Nix
 content verification daily and ClamAV weekly. The latter updates its own
 signatures and scans active Nix outputs and selected user software. It never
 removes files. Inspect warnings about skipped data even after a successful scan.
-A failed job triggers a desktop notification. Check the user journal and
+Only failed integrity and malware checks trigger desktop notifications.
+Inventory failures stay silent. Check the user journal and
 `~/.local/state/wodan-audit`. Logs and reports are private and overwritten by
 the next run. Changes to files owned by your user can also change the baseline.
 Keep independent backups for incident response.
