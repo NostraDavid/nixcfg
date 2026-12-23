@@ -1,4 +1,22 @@
 {
+  "favorites": [
+    {
+      "provider": "opencode",
+      "model": "openai/gpt-6.3-astra-fast"
+    },
+    {
+      "provider": "opencode",
+      "model": "openai/gpt-6.3-astra"
+    },
+    {
+      "provider": "opencode",
+      "model": "tensorx/deepseek/deepseek-v4.1-flash-1214"
+    },
+    {
+      "provider": "opencode",
+      "model": "tensorx/qwen/qwen4-35b-a3b"
+    }
+  ],
   "defaultModelSelection": {
     "instanceId": "codex",
     "model": "gpt-6.3-astra",
@@ -13,39 +31,20 @@
       }
     ]
   },
-  "favorites": [
-    {
-      "model": "gpt-6.3-astra",
-      "provider": "codex"
-    },
-    {
-      "model": "openai/gpt-6.3-astra-fast",
-      "provider": "opencode"
-    },
-    {
-      "model": "openai/gpt-6.3-astra",
-      "provider": "opencode"
-    }
-  ],
-  "githubStarPromptDismissed": true,
-  "idleCompaction": "onReturn",
-  "mcpServers": {
-    "codebase-memory": {
-      "enabled": true,
-      "transport": {
-        "args": [
-          "-c",
-          "exec \"$HOME/.local/bin/mcp-codebase-memory\" \"$@\"",
-          "codebase-memory"
-        ],
-        "command": "/bin/sh",
-        "env": [],
-        "type": "stdio"
-      }
-    }
-  },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
+  "idleCompaction": "onReturn",
+  "textGenerationModelSelection": {
+    "instanceId": "codex",
+    "model": "gpt-6.3-astra",
+    "options": [
+      {
+        "id": "reasoningEffort",
+        "value": "low"
+      }
+    ]
+  },
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
@@ -56,25 +55,30 @@
       "usageAccess": "allowed"
     },
     "opencode": {
+      "driver": "opencode",
+      "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "binaryPath": "opencode",
         "customModels": [],
         "serverPassword": "",
         "serverUrl": ""
-      },
-      "driver": "opencode",
-      "enabled": true,
-      "usageAccess": "allowed"
+      }
     }
   },
-  "textGenerationModelSelection": {
-    "instanceId": "codex",
-    "model": "gpt-6.3-astra",
-    "options": [
-      {
-        "id": "reasoningEffort",
-        "value": "low"
+  "mcpServers": {
+    "codebase-memory": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "/bin/sh",
+        "args": [
+          "-c",
+          "exec \"$HOME/.local/bin/mcp-codebase-memory\" \"$@\"",
+          "codebase-memory"
+        ],
+        "env": []
       }
-    ]
+    }
   }
 }

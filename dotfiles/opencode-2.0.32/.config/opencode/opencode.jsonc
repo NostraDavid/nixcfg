@@ -333,25 +333,25 @@
         "baseURL": "https://api.tensorx.ai/v1"
       },
       "models": {
-        "deepseek/deepseek-v4.1-flash-1017": {
-          "name": "DeepSeek V4.1 Flash 1017",
+        "deepseek/deepseek-v4.1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash 1214",
           "limit": {
             "context": 1048576,
-            "output": 16384
+            "output": 64000
           }
         },
-        "qwen/qwen3.8-flash-next": {
-          "name": "Qwen3.8 Flash Next",
+        "qwen/qwen4-35b-a3b": {
+          "name": "Qwen4 35B A3B",
           "limit": {
-            "context": 262144,
-            "output": 16384
+            "context": 1048576,
+            "output": 64000
           }
         },
         "z-ai/glm-5.3-flash": {
           "name": "GLM 5.3 Flash",
           "limit": {
             "context": 1048576,
-            "output": 16384
+            "output": 64000
           }
         }
       }

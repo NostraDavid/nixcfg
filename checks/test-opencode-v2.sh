@@ -117,7 +117,7 @@ assert.deepEqual(config.policies.filter(rule => rule.action === "provider.use"),
 ]);
 assert.equal(config.providers.tensorx.package, "aisdk:@ai-sdk/openai-compatible");
 assert.deepEqual(Object.keys(config.providers.tensorx.models).sort(), [
-    "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-flash-next", "z-ai/glm-5.3-flash",
+    "deepseek/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b", "z-ai/glm-5.3-flash",
 ]);
 assert.equal(config.providers.tensorx.settings.baseURL, "https://api.tensorx.ai/v1");
 const expectedServers = ["agent-memory", "chrome-devtools", "chromium-live", "codebase-memory", "dbhub", "hex", "nixos", "openaiDeveloperDocs", "playwright"];
