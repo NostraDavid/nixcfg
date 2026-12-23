@@ -349,4 +349,55 @@ class ArchitectureTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    import os
+    import sys
+    import time
+    from collections.abc import Iterator
+    from concurrent.futures import ThreadPoolExecutor
+
+    if sys.argv[1:]:
+        unittest.main()
+
+    # Every case shells out to its own Nix evaluation, so run them together.
+    def flatten(suite: unittest.TestSuite) -> Iterator[unittest.TestCase]:
+        for item in suite:
+            if isinstance(item, unittest.TestSuite):
+                yield from flatten(item)
+            else:
+                yield item
+
+    loader = unittest.TestLoader()
+    cases = list(flatten(loader.loadTestsFromModule(sys.modules[__name__])))
+
+    def run(case: unittest.TestCase) -> unittest.TestResult:
+        result = unittest.TestResult()
+        case(result)
+        return result
+
+    jobs = int(os.environ.get("ARCH_TEST_JOBS", "8"))
+    started = time.perf_counter()
+    if jobs > 1 and len(cases) > 1:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(cases))) as pool:
+            results = list(pool.map(run, cases))
+    else:
+        results = [run(case) for case in cases]
+    elapsed = time.perf_counter() - started
+
+    failures = [item for result in results for item in result.failures]
+    errors = [item for result in results for item in result.errors]
+    unexpected = [item for result in results for item in result.unexpectedSuccesses]
+
+    for label, items in (
+        ("FAIL", failures),
+        ("ERROR", errors),
+        ("UNEXPECTED SUCCESS", unexpected),
+    ):
+        for case, detail in items:
+            print(f"{label}: {case}\n{detail}", file=sys.stderr)
+
+    ran = sum(result.testsRun for result in results)
+    print(f"\nRan {ran} tests in {elapsed:.3f}s")
+    if failures or errors or unexpected:
+        print("FAILED", file=sys.stderr)
+        raise SystemExit(1)
+    print("OK")

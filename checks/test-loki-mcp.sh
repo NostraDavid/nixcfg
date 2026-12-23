@@ -7,12 +7,16 @@ trap 'rm -rf "$tmp"' EXIT
 nix eval --impure --json --file "$root/checks/loki-mcp.nix" checks
 nix eval --impure --json --file "$root/checks/loki-mcp.nix" servers >"$tmp/servers.json"
 nix eval --impure --json --file "$root/checks/loki-mcp.nix" fixtureServers >"$tmp/fixture-servers.json"
-python=$(nix build --impure --file "$root/checks/loki-mcp.nix" python --no-link --print-out-paths)
-wrappers=$(nix build --impure --file "$root/checks/loki-mcp.nix" clientWrappers --no-link --print-out-paths)
-real_codex=$(nix build --impure --file "$root/checks/loki-mcp.nix" realCodex --no-link --print-out-paths)
-real_opencode="$(nix build --impure --file "$root/checks/loki-mcp.nix" realOpenCode --no-link --print-out-paths)/bin/opencode"
-native_launchers=$(nix build --impure --file "$root/checks/loki-mcp.nix" wodanLaunchers --no-link --print-out-paths)
-nix build --impure --file "$root/checks/loki-mcp.nix" testCodebaseMemory --no-link
+# One Nix process per attribute re-evaluated the whole flake each time.
+nix build --impure --file "$root/checks/loki-mcp.nix" \
+    python clientWrappers realCodex realOpenCode wodanLaunchers testCodebaseMemory \
+    --no-link --print-out-paths >"$tmp/built.txt"
+mapfile -t built <"$tmp/built.txt"
+python=${built[0]}
+wrappers=${built[1]}
+real_codex=${built[2]}
+real_opencode="${built[3]}/bin/opencode"
+native_launchers=${built[4]}
 # Keep Sway's Unix socket path short and test the packaged commands in isolation.
 mkdir -m 700 "$tmp/runtime"
 env -i HOME="$tmp" XDG_DATA_HOME="$tmp" XDG_RUNTIME_DIR="$tmp/runtime" PATH=/nonexistent \
