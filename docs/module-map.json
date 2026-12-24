@@ -6420,11 +6420,11 @@
       "children": [],
       "contexts": [],
       "kind": "host",
-      "lines": 252,
+      "lines": 248,
       "merge_into": null,
       "parents": [],
       "path": "hosts/physical/wodan/_home.nix",
-      "sha256": "f08725e9cb58f825fc1be7a38cf606945618eb38995d8cd9e59f0d250e1eb8f9",
+      "sha256": "17f604eef305ba2feeded7807b15cd93d7475f319ec21bc3e4e125b54542a247",
       "status": "unobserved"
     },
     {
