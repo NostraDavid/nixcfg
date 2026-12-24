@@ -19,6 +19,7 @@ pandacode)
     repo=aicodeking/pandacode
     systems=(x86_64-linux aarch64-linux aarch64-darwin)
     ;;
+supergif) repo=jordanful/supergif ;;
 *)
     echo "Unsupported package: $package" >&2
     exit 1
@@ -88,6 +89,12 @@ for system in "${systems[@]}"; do
         x86_64-linux) asset=PandaCode-Linux-x86_64.AppImage ;;
         aarch64-linux) asset=PandaCode-Linux-aarch64.AppImage ;;
         aarch64-darwin) asset=PandaCode-macOS-arm64.app.tar.gz ;;
+        esac
+        ;;
+    supergif)
+        case "$system" in
+        *-linux) asset="supergif-v${version}-${system%-linux}-unknown-linux-musl.tar.gz" ;;
+        *-darwin) asset="supergif-v${version}-${system%-darwin}-apple-darwin.tar.gz" ;;
         esac
         ;;
     esac

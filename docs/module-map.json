@@ -4508,11 +4508,11 @@
         "optional:loki + workstation"
       ],
       "kind": "feature",
-      "lines": 92,
+      "lines": 93,
       "merge_into": null,
       "parents": [],
       "path": "features/common-tooling/default.nix",
-      "sha256": "0e3729e92ee5a890fe8fc1bc7a84adc49f2a92f4e7af009fca187cdafb31595c",
+      "sha256": "05853c0b416f6e9406c7fa14d7b7641fc1b8842b6974bbb34686e131159a5f57",
       "status": "used"
     },
     {
@@ -7659,6 +7659,11 @@
           "version": "1.6.0"
         },
         {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
+        },
+        {
           "name": "systemd",
           "origin": "system",
           "version": "262.2"
@@ -10363,6 +10368,11 @@
           "name": "superfile",
           "origin": "system",
           "version": "1.6.0"
+        },
+        {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
         },
         {
           "name": "svgo",
@@ -13261,6 +13271,11 @@
           "version": "1.6.0"
         },
         {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
+        },
+        {
           "name": "svgo",
           "origin": "home:david",
           "version": "4.1.0"
@@ -14437,6 +14452,11 @@
           "version": "1.6.0"
         },
         {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
+        },
+        {
           "name": "t3code",
           "origin": "home:david",
           "version": "0.1.17"
@@ -15206,6 +15226,11 @@
           "name": "superfile",
           "origin": "home:david",
           "version": "1.6.0"
+        },
+        {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
         },
         {
           "name": "terminus-font-ttf",
@@ -17787,6 +17812,11 @@
           "name": "superfile",
           "origin": "system",
           "version": "1.6.0"
+        },
+        {
+          "name": "supergif",
+          "origin": "home:david",
+          "version": "0.1.1"
         },
         {
           "name": "svgo",
