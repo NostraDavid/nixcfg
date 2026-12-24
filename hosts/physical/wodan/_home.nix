@@ -74,22 +74,18 @@ in {
     };
 
     plasma = {
-      # Always causes brightness flicker on the PG27UCDM desktop. Match the
-      # monitor by its EDID name so a different screen can reuse the port.
-      startup.startupScript.pg27ucdm-vrr = {
+      # Automatic VRR blanks a screen while taking a screenshot under KWin
+      # Wayland on NVIDIA; Always flickers the PG27UCDM desktop. Keep VRR off
+      # on every connected output.
+      startup.startupScript.vrr-off = {
         runAlways = true;
         text = let
           kscreen = "${stable.kdePackages.libkscreen}/bin/kscreen-doctor";
         in ''
-          for connector in /sys/class/drm/card*-*; do
-            ${stable.gnugrep}/bin/grep -aqs 'PG27UCDM$' "$connector/edid" || continue
-            output="''${connector#*-}"
-            # KScreen reports Automatic as 2. Avoid reapplying an unchanged layout.
-            if ${kscreen} -j | ${lib.getExe stable.jq} -e --arg output "$output" '
-              any(.outputs[]; .name == $output and .connected and .enabled and .vrrPolicy != 2)
-            ' >/dev/null; then
-              ${kscreen} "output.$output.vrrpolicy.automatic"
-            fi
+          for output in $(${kscreen} -j | ${lib.getExe stable.jq} -r '
+            .outputs[] | select(.connected and .enabled and .vrrPolicy != 0) | .name
+          '); do
+            ${kscreen} "output.$output.vrrpolicy.never"
           done
         '';
       };
