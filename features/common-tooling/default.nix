@@ -59,6 +59,7 @@ _: {
             unstable.mise # Manage development tools and environments
             unstable.more # Page through terminal output
             unstable.most # Page through terminal output with color and multiple windows
+            local.nagini # Verify Python programs with the Viper backend
             unstable.nix-index # Find packages that provide files
             unstable.nix-tree # Explore Nix dependency trees
             unstable.nvd # Compare Nix package versions between generations
