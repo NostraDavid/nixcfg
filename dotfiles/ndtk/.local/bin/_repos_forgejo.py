@@ -351,7 +351,6 @@ class SyncTests(unittest.TestCase):
         urls = ["first", "second"]
         with (
             mock.patch.object(sys, "argv", ["repos", "clone", "--dry-run"]),
-            mock.patch.dict(os.environ, {"GIT_CONFIG_COUNT": "0"}),
             mock.patch(f"{__name__}.discovery_token"),
             mock.patch(f"{__name__}.repository_urls", return_value=urls),
             mock.patch.object(
@@ -365,8 +364,6 @@ class SyncTests(unittest.TestCase):
             calls.attach_mock(sync, "sync")
             calls.attach_mock(pool, "pool")
             self.assertEqual(main(), 1)
-            self.assertEqual(os.environ["GIT_CONFIG_KEY_0"], "lfs.ssh.automultiplex")
-            self.assertEqual(os.environ["GIT_CONFIG_VALUE_0"], "false")
             self.assertEqual(calls.mock_calls[0][0], "sync")
             self.assertEqual(sync.call_args.args[0], "first")
             self.assertEqual(
@@ -635,15 +632,6 @@ def main() -> int:
 
         if not urls:
             return 0
-        # Git LFS otherwise opens a private SSH master and prompts again inside Git.
-        count = int(os.environ.get("GIT_CONFIG_COUNT", "0"))
-        os.environ.update(
-            {
-                "GIT_CONFIG_COUNT": str(count + 1),
-                f"GIT_CONFIG_KEY_{count}": "lfs.ssh.automultiplex",
-                f"GIT_CONFIG_VALUE_{count}": "false",
-            }
-        )
         # Let OpenSSH establish its persistent connection before workers race to unlock the key.
         results = [sync(urls[0])]
         with concurrent.futures.ThreadPoolExecutor(

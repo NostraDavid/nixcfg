@@ -56,6 +56,12 @@ class GitConfigTests(unittest.TestCase):
         path.write_text("#!/bin/sh\n" + body + "\n")
         path.chmod(0o755)
 
+    def test_lfs_ssh_default_allows_repository_override(self) -> None:
+        key = "lfs.ssh.automultiplex"
+        self.assertEqual(self.git("config", "--bool", key), "false")
+        self.git("config", "--local", key, "true")
+        self.assertEqual(self.git("config", "--bool", key), "true")
+
     def test_pre_commit_branch_rules_and_config_formats(self) -> None:
         hook = str(CONFIG / "hooks/pre-commit")
         self.executable(self.bin / "prek", 'printf "%s\\n" "$*"; exit 7')
