@@ -38,6 +38,9 @@ only in memory for repository discovery, then discards it. Git clone and fetch
 still use SSH. `--dry-run` still opens the browser for discovery, but does not
 clone, fetch, or write repositories.
 
+Empty Forgejo repositories get an initial commit on `master` with an empty
+`README.md` during the first non-dry-run sync.
+
 Until your next normal Nix activation, run this from the Nix configuration
 checkout to put the helper on `PATH`:
 

@@ -396,8 +396,11 @@ def initialize_empty_remote_repo(repo_url: str, trace: RepoTrace) -> tuple[bool,
             reason = (init_proc.stderr or init_proc.stdout or "git init failed").strip()
             return False, reason
 
-        (tmp_path / ".gitignore").write_text("")
-        add_proc = run_git(["add", ".gitignore"], tmp_path, capture=True)
+        initial_file = (
+            "README.md" if url_host(repo_url) == FORGEJO_HOST else ".gitignore"
+        )
+        (tmp_path / initial_file).write_text("")
+        add_proc = run_git(["add", initial_file], tmp_path, capture=True)
         if add_proc.returncode != 0:
             reason = (add_proc.stderr or add_proc.stdout or "git add failed").strip()
             return False, reason
