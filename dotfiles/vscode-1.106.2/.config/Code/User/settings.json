@@ -530,7 +530,7 @@
     "*.csv": "duckdb.dataFileViewer",
     "*.db": "sqlite-viewer.option",
     "*.ipynb": "jupyter-notebook",
-    "*.md": "default",
+    "*.md": "vscode.markdown.editor",
     "*.parquet": "duckdb.dataFileViewer",
     "*.tsv": "duckdb.dataFileViewer",
     "*.xlsx": "duckdb.dataFileViewer",
@@ -552,5 +552,6 @@
     "**/dbt_project.yaml"
   ],
   "yaml.maxItemsComputed": 10000,
-  "zig.zls.enabled": "on"
+  "zig.zls.enabled": "on",
+  "nagini.paths.boogieExecutable": "/home/david/.local/bin/nagini"
 }

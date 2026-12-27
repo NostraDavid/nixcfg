@@ -97,8 +97,8 @@ log directory. The checkout keeps the console output and individual package logs
 for its most recent upgrade. The next upgrade replaces those logs.
 
 Bulk Cachix pushes skip ACLI, Supergif and the upstream builds of uv and
-mdschema. Supergif has no published code license or tagged releases. Its source
-revision stays pinned during `just pkgs`. On Wodan, `just pkgs` and
+mdschema. Supergif has no published code license, so its prebuilt release is
+still kept out of bulk Cachix pushes. On Wodan, `just pkgs` and
 `just cachix-push-all` also apply the host's package filter. Use
 `just pkg-update <package>` or `just cachix-push <package>` to request a package
 explicitly.

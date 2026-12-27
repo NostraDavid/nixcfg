@@ -59,6 +59,7 @@ _: {
             unstable.mise # Manage development tools and environments
             unstable.more # Page through terminal output
             unstable.most # Page through terminal output with color and multiple windows
+            local.nagini # Verify Python programs with the Viper backend
             unstable.nix-index # Find packages that provide files
             unstable.nix-tree # Explore Nix dependency trees
             unstable.nvd # Compare Nix package versions between generations
@@ -67,6 +68,7 @@ _: {
             unstable.posting # Send HTTP requests from a terminal interface
             unstable.shfmt # Format shell scripts
             unstable.sqruff # Lint and format SQL
+            local.supergif # Convert videos to animated GIFs
             unstable.watchexec # Run commands when files change
             unstable.yazi # Browse files in a terminal
             unstable.zellij # Manage terminal panes and sessions

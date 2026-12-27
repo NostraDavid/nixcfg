@@ -47,12 +47,12 @@ Dependencies, service-only packages, manual installations and external work prof
 
 | Machine | Unique configured package names |
 | --- | ---: |
-| bragi | 191 |
-| donar | 588 |
-| frigg | 544 |
-| loki | 160 |
-| mimir2 | 149 |
-| wodan | 563 |
+| bragi | 193 |
+| donar | 590 |
+| frigg | 546 |
+| loki | 162 |
+| mimir2 | 151 |
+| wodan | 565 |
 
 ## Entry points
 

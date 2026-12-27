@@ -1,5 +1,6 @@
-# uv rejects an empty value inherited from terminal environments.
+# uv, NumPy and fontconfig reject empty values inherited from terminal environments.
 [[ -n ${UV_PYTHON_DOWNLOADS-} ]] || unset UV_PYTHON_DOWNLOADS
+[[ -n ${SOURCE_DATE_EPOCH-} ]] || unset SOURCE_DATE_EPOCH
 
 # PATH helpers (avoid duplicates when shells inherit an existing PATH).
 path_prepend() {

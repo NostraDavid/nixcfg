@@ -1,54 +1,76 @@
 {
-  lib,
-  rustPlatform,
-  fetchFromGitHub,
-  python3,
+  fetchurl,
   ffmpeg,
-}:
-rustPlatform.buildRustPackage {
-  pname = "supergif";
-  version = "0-unstable-2026-12-18";
-
-  # Upstream has no tagged releases or prebuilt encoder.
-  src = fetchFromGitHub {
-    owner = "jordanful";
-    repo = "supergif";
-    rev = "31dacd9e7d06c1c2782381bd546f999ddae2fc10";
-    hash = "sha256-VrEBmfQ9bAbEgGmKMY0Jx1HLVcpVRxm6vOKZC0XVkQo=";
+  lib,
+  makeWrapper,
+  python3,
+  stdenvNoCC,
+}: let
+  assets = {
+    x86_64-linux = {
+      target = "x86_64-unknown-linux-musl";
+      hash = "sha256-V+Zjc0i2U4i3eeeR7w+EzfYOJG8jWpq6tf8f+0GtSgQ=";
+    };
+    aarch64-linux = {
+      target = "aarch64-unknown-linux-musl";
+      hash = "sha256-BI/cH7iDZJPaooSS01wVRPbbLe/BjtnoZzbaZzmjzSI=";
+    };
+    x86_64-darwin = {
+      target = "x86_64-apple-darwin";
+      hash = "sha256-imO/BFlGVhpZgMXJ1W+Rjxbjnlgc+pfEuGIuolIQ/g0=";
+    };
+    aarch64-darwin = {
+      target = "aarch64-apple-darwin";
+      hash = "sha256-KJaRivXn3dMdUra/3UCpzlYlrc+FdJLiX7MA87xvTPg=";
+    };
   };
-  cargoHash = "sha256-tSVAZXWFBEqTNpGtokXtEFYGawD3qdKlSOr2UYRAFho=";
+  system = stdenvNoCC.hostPlatform.system;
+  asset = assets.${system} or (throw "supergif: unsupported system ${system}");
+in
+  stdenvNoCC.mkDerivation (finalAttrs: {
+    pname = "supergif";
+    version = "0.1.1";
 
-  buildInputs = [python3];
+    src = fetchurl {
+      url = "https://github.com/jordanful/supergif/releases/download/v${finalAttrs.version}/supergif-v${finalAttrs.version}-${asset.target}.tar.gz";
+      inherit (asset) hash;
+    };
 
-  # The public CLI decodes video before invoking the raw RGB encoder.
-  postInstall = ''
-    mkdir -p "$out/libexec"
-    mv "$out/bin/supergif" "$out/libexec/supergif"
-    install -m755 supergif "$out/bin/supergif"
-    substituteInPlace "$out/bin/supergif" \
-      --replace-fail 'target/release/supergif' '../libexec/supergif' \
-      --replace-fail '"ffmpeg"' '"${lib.getExe ffmpeg}"' \
-      --replace-fail '"ffprobe"' '"${lib.getExe' ffmpeg "ffprobe"}"'
-  '';
+    nativeBuildInputs = [makeWrapper];
+    sourceRoot = "supergif-v${finalAttrs.version}-${asset.target}";
+    dontBuild = true;
+    # Keep the prebuilt encoder bytes intact.
+    dontFixup = true;
 
-  doInstallCheck = true;
-  nativeInstallCheckInputs = [ffmpeg];
-  installCheckPhase = ''
-    runHook preInstallCheck
-    ffmpeg -v error -f lavfi -i testsrc=size=64x48:rate=5 -frames:v 3 -c:v ffv1 input.mkv
-    "$out/bin/supergif" --width 32 input.mkv output.gif
-    ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames \
-      -of csv=p=0 output.gif | grep -Fx 'gif,32,24,3'
-    runHook postInstallCheck
-  '';
+    # The release CLI is a Python script that resolves the encoder next to itself.
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 supergif "$out/libexec/supergif/supergif"
+      install -Dm755 supergif-encoder "$out/libexec/supergif/supergif-encoder"
+      makeWrapper ${python3}/bin/python3 "$out/bin/supergif" \
+        --add-flags "$out/libexec/supergif/supergif" \
+        --prefix PATH : ${lib.makeBinPath [ffmpeg]}
+      runHook postInstall
+    '';
 
-  passthru.updateSkipReason = "Upstream has no tagged releases yet.";
+    doInstallCheck = true;
+    nativeInstallCheckInputs = [ffmpeg];
+    installCheckPhase = ''
+      runHook preInstallCheck
+      ffmpeg -v error -f lavfi -i testsrc=size=64x48:rate=5 -frames:v 3 -c:v ffv1 input.mkv
+      "$out/bin/supergif" --width 32 input.mkv output.gif
+      ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames \
+        -of csv=p=0 output.gif | grep -Fx 'gif,32,24,3'
+      runHook postInstallCheck
+    '';
 
-  meta = {
-    description = "Convert videos to animated GIFs using a rate-distortion optimized encoder";
-    homepage = "https://github.com/jordanful/supergif";
-    license = lib.licenses.unfree; # Upstream does not specify a code license.
-    mainProgram = "supergif";
-    platforms = lib.platforms.unix;
-  };
-}
+    meta = {
+      description = "Convert videos to animated GIFs using a rate-distortion optimized encoder";
+      homepage = "https://github.com/jordanful/supergif";
+      changelog = "https://github.com/jordanful/supergif/releases/tag/v${finalAttrs.version}";
+      license = lib.licenses.unfree; # Upstream does not specify a code license.
+      mainProgram = "supergif";
+      platforms = builtins.attrNames assets;
+      sourceProvenance = [lib.sourceTypes.binaryNativeCode];
+    };
+  })
