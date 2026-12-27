@@ -23,6 +23,7 @@ in {
     (forceAll {
       ".local/bin/delta".source = lib.getExe unstable.delta;
       ".local/bin/clip".source = mk "${dot}/ndtk/.local/bin/clip.sh";
+      ".local/bin/t3".source = mk "${config.home.homeDirectory}/.t3/bin/t3";
       ".local/bin/zellij-scrollback".source = mk "${dot}/ndtk/.local/bin/zellij-scrollback.sh";
       ".local/bin/zellij-workspace".source = mk "${dot}/ndtk/.local/bin/zellij-workspace.py";
       "AGENTS.md".source = mk "${dot}/agents/instructions/AGENTS.md";
