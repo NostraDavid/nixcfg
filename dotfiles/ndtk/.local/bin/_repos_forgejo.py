@@ -338,9 +338,38 @@ def run_tests(verbose: bool) -> int:
                 self.assertEqual(request.call_count, 2)
 
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Tests)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(SyncTests))
     suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(ForgejoRemoteTests))
     result = unittest.TextTestRunner(verbosity=2 if verbose else 1).run(suite)
     return 0 if result.wasSuccessful() else 1
+
+
+class SyncTests(unittest.TestCase):
+    def test_first_repo_finishes_before_parallel_sync(self) -> None:
+        from unittest import mock  # noqa: PLC0415 - used only by test
+
+        urls = ["first", "second"]
+        with (
+            mock.patch.object(sys, "argv", ["repos", "clone", "--dry-run"]),
+            mock.patch(f"{__name__}.discovery_token"),
+            mock.patch(f"{__name__}.repository_urls", return_value=urls),
+            mock.patch.object(
+                repos,
+                "clone_or_update_repo",
+                return_value=("first", False, "error"),
+            ) as sync,
+            mock.patch.object(concurrent.futures, "ThreadPoolExecutor") as pool,
+        ):
+            calls = mock.Mock()
+            calls.attach_mock(sync, "sync")
+            calls.attach_mock(pool, "pool")
+            self.assertEqual(main(), 1)
+            self.assertEqual(calls.mock_calls[0][0], "sync")
+            self.assertEqual(sync.call_args.args[0], "first")
+            self.assertEqual(
+                pool.return_value.__enter__.return_value.map.call_args.args[1],
+                ["second"],
+            )
 
 
 class ForgejoRemoteTests(unittest.TestCase):
@@ -548,25 +577,28 @@ def main() -> int:
         target = args.target_dir.expanduser()
         if not args.dry_run:
             target.mkdir(parents=True, exist_ok=True)
+
+        def sync(url: str) -> tuple[str, bool, str]:
+            return repos.clone_or_update_repo(
+                url,
+                target,
+                None if args.all_branches else repos.parse_csv(args.branches),
+                repos.parse_csv(args.tags),
+                args.all_tags,
+                args.worktrees,
+                args.prune_worktrees,
+                args.fetch_timeout,
+                args.dry_run,
+            )
+
+        if not urls:
+            return 0
+        # Let OpenSSH establish its persistent connection before workers race to unlock the key.
+        results = [sync(urls[0])]
         with concurrent.futures.ThreadPoolExecutor(
             max_workers=repos.detect_jobs(args.jobs)
         ) as executor:
-            results = list(
-                executor.map(
-                    lambda url: repos.clone_or_update_repo(
-                        url,
-                        target,
-                        None if args.all_branches else repos.parse_csv(args.branches),
-                        repos.parse_csv(args.tags),
-                        args.all_tags,
-                        args.worktrees,
-                        args.prune_worktrees,
-                        args.fetch_timeout,
-                        args.dry_run,
-                    ),
-                    urls,
-                )
-            )
+            results.extend(executor.map(sync, urls[1:]))
         return int(any(not result[1] for result in results))
     except Exception as exc:  # noqa: BLE001 - report worker failures
         print(f"Forgejo sync failed: {exc}", file=sys.stderr)
