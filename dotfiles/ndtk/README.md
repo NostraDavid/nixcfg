@@ -58,10 +58,13 @@ availability without testing the token against Azure.
 
 GitHub and Forgejo repositories with the same owner and name share a local
 repository, ignoring case. The first provider supplies `origin` and its worktree
-upstream. The other provider adds a `github` or `forgejo` remote and fetches it;
-it does not change existing push URLs or update worktrees from that remote.
-Check that matching names refer to the same project before syncing both
-providers.
+upstream. The other provider adds a `github` or `forgejo` remote and fetches it.
+With GitHub as `origin`, `repos forgejo clone` also fast-forwards an existing
+`trunk` on `master` or `main` from the matching Forgejo branch. Divergence
+reports an error for that repository. Topic branches, upstream settings and push
+URLs stay unchanged. No commits are pushed between providers. Use
+`--no-worktrees` to fetch only. Check that matching names refer to the same
+project before syncing both providers.
 
 If an existing repository has no URL for `origin`, the sync uses its `forgejo`
 or `github` remote when the host, owner and repository name match the requested

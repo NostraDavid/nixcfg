@@ -418,6 +418,45 @@ class ForgejoRemoteTests(unittest.TestCase):
         )
         return ok, reason
 
+    def test_secondary_forgejo_fast_forwards_without_switching_upstream(self) -> None:
+        self.git(self.bare, "remote", "rename", "forgejo", "origin")
+        self.git(
+            self.bare, "remote", "set-url", "origin", "git@github.com:owner/repo.git"
+        )
+        self.git(self.bare, "fetch", "origin")
+        self.git(
+            self.bare,
+            "worktree",
+            "add",
+            "-b",
+            "master",
+            str(self.trunk),
+            "origin/master",
+        )
+        self.git(self.source, "commit", "--allow-empty", "-qm", "forgejo ahead")
+        original = self.git(self.trunk, "rev-parse", "HEAD")
+        _, ok, reason = repos.clone_or_update_repo(
+            self.url, self.root, ["master"], [], True, False, False, 30
+        )
+        self.assertTrue(ok, reason)
+        self.assertEqual(self.git(self.trunk, "rev-parse", "HEAD"), original)
+        ok, reason = self.sync()
+        self.assertTrue(ok, reason)
+        self.assertEqual(
+            self.git(self.trunk, "rev-parse", "HEAD"),
+            self.git(self.source, "rev-parse", "HEAD"),
+        )
+        self.assertEqual(
+            self.git(self.trunk, "rev-parse", "--abbrev-ref", "@{u}"), "origin/master"
+        )
+        self.git(self.trunk, "commit", "--allow-empty", "-qm", "local")
+        before = self.git(self.trunk, "rev-parse", "HEAD")
+        self.git(self.source, "commit", "--allow-empty", "-qm", "diverged")
+        ok, reason = self.sync()
+        self.assertFalse(ok)
+        self.assertIn("forgejo/master", reason)
+        self.assertEqual(self.git(self.trunk, "rev-parse", "HEAD"), before)
+
     def test_named_remote_and_retry_after_failed_origin_fetch(self) -> None:
         ok, reason = self.sync()
         self.assertTrue(ok, reason)

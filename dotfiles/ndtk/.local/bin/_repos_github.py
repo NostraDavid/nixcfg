@@ -738,7 +738,7 @@ def urls_equivalent(a: str, b: str) -> bool:
 
 
 def select_remote(bare_dir: Path, repo_url: str, *, dry_run: bool) -> tuple[str, bool]:
-    """Return the matching remote and whether it is a fetch-only second provider."""
+    """Return the matching remote and whether it is a secondary provider."""
     origin = run_git(["remote", "get-url", "origin"], bare_dir, capture=True)
     origin_url = origin.stdout.strip()
     # Git reports the literal name for an origin with fetch rules but no URL.
@@ -829,14 +829,14 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
         elif not bare_dir.exists() and (repo_root / "worktree.git").exists():
             bare_dir = repo_root / "worktree.git"
 
-        remote, fetch_only = "origin", False
+        remote, secondary = "origin", False
         if bare_dir.exists():
             if not is_managed_repo(bare_dir):
                 return fail_repo_trace(
                     trace_ctx, f"{bare_dir} exists but is not a bare git repo"
                 )
             try:
-                remote, fetch_only = select_remote(bare_dir, repo_url, dry_run=dry_run)
+                remote, secondary = select_remote(bare_dir, repo_url, dry_run=dry_run)
             except ValueError as exc:
                 return fail_repo_trace(trace_ctx, str(exc))
 
@@ -854,16 +854,46 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             trace_ctx.add_action(f"would {action} {bare_dir} via {remote}")
             return succeed_repo_trace(trace_ctx, f"dry-run: would {action}")
 
-        if fetch_only:
-            fetched = run_git(
-                ["fetch", remote], bare_dir, capture=True, timeout=fetch_timeout
+        if secondary:
+            checkout = (
+                read_trunk(repo_root)
+                if remote == "forgejo" and sync_worktrees
+                else None
             )
+            fetch = ["fetch", remote]
+            if checkout and checkout.branch in {"main", "master"}:
+                # Prune only Forgejo branch refs so a deleted branch cannot advance trunk.
+                fetch = [
+                    "fetch",
+                    "--prune",
+                    "--no-prune-tags",
+                    remote,
+                    branch_fetch_refspec("*", remote),
+                ]
+            fetched = run_git(fetch, bare_dir, capture=True, timeout=fetch_timeout)
             if fetched.returncode != 0:
                 return fail_repo_trace(
                     trace_ctx, (fetched.stderr or fetched.stdout).strip()
                 )
+            if checkout and checkout.branch in {"main", "master"}:
+                branch = checkout.branch
+                ref = f"refs/remotes/{remote}/{branch}"
+                exists = run_git(
+                    ["show-ref", "--verify", "--quiet", ref], bare_dir, capture=True
+                )
+                if exists.returncode == 0:
+                    if not update_checkout(
+                        checkout.path, upstream=ref, expected_branch=branch
+                    ):
+                        return fail_repo_trace(
+                            trace_ctx,
+                            f"cannot fast-forward trunk from {remote}/{branch}; see checkout warnings",
+                        )
+                    trace_ctx.add_action(f"checked trunk against {remote}/{branch}")
+                elif exists.returncode != 1:
+                    return fail_repo_trace(trace_ctx, f"cannot check {ref}")
             return succeed_repo_trace(
-                trace_ctx, f"{remote} fetched; worktrees follow origin"
+                trace_ctx, f"{remote} fetched; upstream unchanged"
             )
         if not bare_dir.exists():
             bare_dir.parent.mkdir(parents=True, exist_ok=True)
