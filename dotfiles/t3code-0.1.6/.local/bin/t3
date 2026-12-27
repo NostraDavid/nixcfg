@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $OSTYPE != linux* ]]; then
+    exec "$HOME/.t3/bin/t3" "$@"
+fi
+
+# On NixOS only the desktop wrapper provides Electron's shared libraries.
+# Resolve the CLI inside that same AppImage, even before the first GUI launch.
+export T3CODE_CLI_PATH="$HOME/.local/bin/t3"
+export T3CODE_HOME="${T3CODE_HOME:-$HOME/.t3}"
+export ELECTRON_RUN_AS_NODE=1
+app=$(t3code -p 'process.execPath')
+exec t3code "${app%/*}/resources/app.asar/apps/server/dist/bin.mjs" "$@"
