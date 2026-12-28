@@ -52,6 +52,7 @@ FORGEJO_HOST = (
 )
 
 ALL_TAG_REFSPEC = "+refs/tags/*:refs/tags/*"
+FORGEJO_ONLY = {"nostradavid/ctb"}
 DEFAULT_BRANCHES = ("master",)
 DEFAULT_INITIAL_BRANCH = "master"
 DEFAULT_FETCH_TIMEOUT = 300
@@ -737,8 +738,34 @@ def urls_equivalent(a: str, b: str) -> bool:
     )
 
 
+def require_forgejo_origin(bare_dir: Path, repo_url: str) -> None:
+    remotes = run_git(["remote"], bare_dir, capture=True)
+    if remotes.returncode or remotes.stdout.split() != ["origin"]:
+        raise ValueError(
+            f"{bare_dir}: Forgejo-only; keep only the Forgejo remote named origin"
+        )
+    for flags in ([], ["--push"]):
+        urls = run_git(
+            ["remote", "get-url", *flags, "--all", "origin"], bare_dir, capture=True
+        )
+        if urls.returncode or urls.stdout.splitlines() != [repo_url]:
+            raise ValueError(
+                f"{bare_dir}: Forgejo-only; origin fetch and push must both use {repo_url}"
+            )
+
+
 def select_remote(bare_dir: Path, repo_url: str, *, dry_run: bool) -> tuple[str, bool]:
     """Return the matching remote and whether it is a secondary provider."""
+    if repo_path_part(repo_url).casefold() in FORGEJO_ONLY:
+        require_forgejo_origin(bare_dir, repo_url)
+        return "origin", False
+
+    return select_shared_remote(bare_dir, repo_url, dry_run=dry_run)
+
+
+def select_shared_remote(
+    bare_dir: Path, repo_url: str, *, dry_run: bool
+) -> tuple[str, bool]:
     origin = run_git(["remote", "get-url", "origin"], bare_dir, capture=True)
     origin_url = origin.stdout.strip()
     # Git reports the literal name for an origin with fetch rules but no URL.
@@ -817,6 +844,11 @@ def clone_or_update_repo(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915, PLR
             prune_worktrees=prune_worktrees_flag,
             fetch_timeout_seconds=fetch_timeout,
         )
+        if (
+            org_and_repo.casefold() in FORGEJO_ONLY
+            and url_host(repo_url) != FORGEJO_HOST
+        ):
+            return succeed_repo_trace(trace_ctx, "skipped: Forgejo-only repository")
         repo_root = existing_repo_path(target_dir, org_and_repo)
         bare_dir = repo_root / BARE_REPO_DIR
         ok, reason = prepare_bare_layout(repo_root, dry_run=dry_run)
@@ -1324,6 +1356,52 @@ def run_tests(verbose: bool) -> int:  # noqa: C901 - keep the existing safety an
                 "main",
                 "release",
             ]
+
+        def test_forgejo_only_skips_github_before_creating_checkout(self) -> None:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                root = Path(tmp_dir) / "missing"
+                for dry_run in (False, True):
+                    _, ok, reason = clone_or_update_repo(
+                        "git@github.com:NostraDavid/CTB.git",
+                        root,
+                        [],
+                        [],
+                        False,
+                        True,
+                        False,
+                        DEFAULT_FETCH_TIMEOUT,
+                        dry_run,
+                    )
+                    self.assertTrue(ok)
+                    self.assertIn("Forgejo-only", reason)
+                    self.assertFalse(root.exists())
+
+        def test_forgejo_only_rejects_secondary_remotes_and_push_overrides(
+            self,
+        ) -> None:
+            url = f"ssh://forgejo@{FORGEJO_HOST}:2222/nostradavid/ctb.git"
+            github = "git@github.com:NostraDavid/ctb.git"
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                bare = Path(tmp_dir)
+
+                def git(*args: str) -> None:
+                    run_git(list(args), bare, capture=True).check_returncode()
+
+                git("init", "--bare")
+                git("remote", "add", "origin", github)
+                with self.assertRaisesRegex(ValueError, "Forgejo-only"):
+                    select_remote(bare, url, dry_run=False)
+                git("remote", "set-url", "origin", url)
+                self.assertEqual(
+                    select_remote(bare, url, dry_run=True), ("origin", False)
+                )
+                git("remote", "add", "github", github)
+                with self.assertRaisesRegex(ValueError, "Forgejo-only"):
+                    select_remote(bare, url, dry_run=False)
+                git("remote", "remove", "github")
+                git("remote", "set-url", "--push", "origin", github)
+                with self.assertRaisesRegex(ValueError, "Forgejo-only"):
+                    select_remote(bare, url, dry_run=True)
 
         def test_clone_or_update_dry_run_never_runs_git(self) -> None:
             with (

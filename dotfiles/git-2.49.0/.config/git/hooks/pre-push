@@ -1,5 +1,10 @@
 #!/bin/sh
 
+if printf '%s\n' "${2-}" | grep -Eiq '(^|[/@])(ssh\.)?github\.com(:[0-9]+)?[:/]nostradavid/ctb(\.git)?/?$'; then
+    printf '%s\n' 'Push blocked: NostraDavid/ctb is Forgejo-only. Check git remote -v.' >&2
+    exit 1
+fi
+
 # Azure Repos are handled without the shared Git LFS pre-push step.
 case "${2-}" in
 *dev.azure.com/* | *dev.azure.com:* | *.visualstudio.com/* | *.visualstudio.com:*)
