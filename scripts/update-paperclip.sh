@@ -27,11 +27,22 @@ mkdir "$tmp/source"
 tar -xOf "$src" package/package.json |
     jq --argjson overrides "$overrides" '.overrides = $overrides' >"$tmp/source/package.json"
 cp "$pkg_dir/package-lock.json" "$tmp/source/package-lock.json"
-"$node/bin/npm" install --package-lock-only --ignore-scripts --no-audit --no-fund \
-    --prefix "$tmp/source" --cache "$tmp/npm-cache"
+# npm discovers optional dependencies inside new bundles on the second pass.
+npm_lock=("$node/bin/npm" install --package-lock-only --ignore-scripts --no-audit --no-fund
+    --prefix "$tmp/source" --cache "$tmp/npm-cache")
+"${npm_lock[@]}"
+"${npm_lock[@]}" --prefer-offline
 # shortcut: repairs npm's bundled Claude SDK omissions; remove when npm/cli#9821 is fixed.
 jq '
-    . as $lock
+    # The server declares 3.2.0 but ships 3.3.0. Otherwise offline npm ci
+    # requests a registry manifest for the version it cannot install.
+    "node_modules/@paperclipai/server" as $server
+    | .packages[$server + "/node_modules/tar-stream"] as $tar
+    | if $tar.inBundle == true and $tar.version == "3.3.0"
+         and .packages[$server].dependencies["tar-stream"] == "3.2.0"
+      then .packages[$server].dependencies["tar-stream"] = $tar.version
+      else . end
+    | . as $lock
     | "node_modules/@paperclipai/server/node_modules/@agentclientprotocol/claude-agent-acp" as $adapter
     | "node_modules/@anthropic-ai/claude-agent-sdk" as $sdk
     | if $lock.packages[$sdk].version != null

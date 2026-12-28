@@ -32,11 +32,11 @@
 in
   buildNpmPackage (finalAttrs: {
     pname = "paperclip";
-    version = "2026.1207.0";
+    version = "2026.1221.0";
 
     src = fetchurl {
       url = "https://registry.npmjs.org/paperclipai/-/paperclipai-${finalAttrs.version}.tgz";
-      hash = "sha256-S6GuaCs3GUB2408236B/nkJKyk2K6aC7s2YhddHHU3o=";
+      hash = "sha256-TmH7tTEpg9l23qw0eaTAZ0EmxIDjTnUKulGbqO3iss8=";
     };
     sourceRoot = "package";
 
@@ -47,7 +47,7 @@ in
       cp ${./package-lock.json} package-lock.json
     '';
 
-    npmDepsHash = "sha256-GgLWu/zZZ4QdHR/0CcH3TM2GjJBvWHOtlswnvH/vOsc=";
+    npmDepsHash = "sha256-FMjce6XWX+cgCI9EW32DYfDrRKR1Ws1eLw5G0d3+AFA=";
     npmFlags = ["--omit=dev"];
     npmRebuildFlags = ["--ignore-scripts"];
     dontNpmBuild = true;

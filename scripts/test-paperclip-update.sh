@@ -29,6 +29,12 @@ case "$*" in
     'build .#paperclip --no-link')
         [[ "${TEST_FAILURE:-}" != build ]] || exit 17
         jq -e '.packages["node_modules/uuid"].version == "11.1.1"' "$TEST_REPO/pkgs/paperclip/package-lock.json" >/dev/null
+        if [[ "${TEST_FAILURE:-}" == optional ]]; then
+            jq -e '
+                .packages["node_modules/fsevents"].version == "2.3.3"
+                and .packages["node_modules/@paperclipai/server"].dependencies["tar-stream"] == "3.3.0"
+            ' "$TEST_REPO/pkgs/paperclip/package-lock.json" >/dev/null
+        fi
         if [[ "${TEST_FAILURE:-}" == bundle ]]; then
             jq -e '
                 .packages as $p
@@ -51,13 +57,24 @@ source="$2"
 jq -e '.overrides.svix.uuid == "11.1.1"' "$source/package.json" >/dev/null
 jq -e '.existingUserChange' "$source/package-lock.json" >/dev/null
 [[ "${TEST_FAILURE:-}" != npm ]] || exit 17
+if [[ "${TEST_FAILURE:-}" == optional ]]; then
+    jq '
+        if .packages["node_modules/@paperclipai/server"] then
+            .packages["node_modules/fsevents"].version = "2.3.3"
+        else
+            .packages["node_modules/@paperclipai/server"].dependencies["tar-stream"] = "3.2.0"
+            | .packages["node_modules/@paperclipai/server/node_modules/tar-stream"] = {inBundle:true, version:"3.3.0"}
+        end
+    ' "$source/package-lock.json" >"$source/optional.json"
+    mv "$source/optional.json" "$source/package-lock.json"
+fi
 jq '.packages["node_modules/uuid"].version = "11.1.1"' "$source/package-lock.json" >"$source/updated.json"
 mv "$source/updated.json" "$source/package-lock.json"
 EOF
 chmod +x "$tmp/bin/nix" "$tmp/node/bin/npm"
 export PATH="$tmp/bin:$PATH"
 cd "$TEST_REPO"
-for failure in none source npm build bundle; do
+for failure in none source npm build bundle optional; do
     printf '# existing user changes\n' >pkgs/paperclip/default.nix
     printf '{"existingUserChange":true,"packages":{"node_modules/uuid":{"version":"10.0.0"}}}\n' >pkgs/paperclip/package-lock.json
     if [[ "$failure" == bundle ]]; then
@@ -82,7 +99,7 @@ for failure in none source npm build bundle; do
     cp pkgs/paperclip/package-lock.json "$tmp/before.json"
     status=0
     NIXCFG_SKIP_UNCHANGED=1 TEST_FAILURE="$failure" bash "$repo_root/scripts/update-paperclip.sh" >"$tmp/output" 2>&1 || status=$?
-    if [[ "$failure" == none || "$failure" == bundle ]]; then
+    if [[ "$failure" == none || "$failure" == bundle || "$failure" == optional ]]; then
         [[ "$status" == 0 ]]
         jq -e '.packages["node_modules/uuid"].version == "11.1.1"' pkgs/paperclip/package-lock.json >/dev/null
         rg -q '^# dependencies updated$' pkgs/paperclip/default.nix
