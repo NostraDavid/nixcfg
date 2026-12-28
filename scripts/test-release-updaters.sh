@@ -34,7 +34,7 @@ for package in ponytail-skills ponytail-codex; do
 done
 cp "${repo_root}/flake.nix" "${TEST_REPO}/flake.nix"
 cp "${repo_root}/pkgs/semble/default.nix" "${TEST_REPO}/pkgs/semble/"
-for package in cmux-tui ctx vscode; do
+for package in cmux-tui ctx vscode nagini polars-cli; do
     mkdir -p "$TEST_REPO/pkgs/$package"
     cp "$repo_root/pkgs/$package/default.nix" "$TEST_REPO/pkgs/$package/"
     cp "$repo_root/scripts/update-$package.sh" "$TEST_REPO/scripts/"
@@ -75,6 +75,19 @@ elif [[ "$*" == *registry.npmjs.org/@opencode%2fcli-* ]]; then
     hash="sha512-$(printf '%086s' '' | tr ' ' A)=="
     if [[ "${TEST_OPENCODE_BAD_HASH:-0}" == 1 ]]; then hash=invalid; fi
     printf '{"name":"@opencode/cli-%s","version":"%s","dist":{"integrity":"%s"}}\n' "$target" "$version" "$hash"
+elif [[ "$*" == *pypi.org/pypi/nagini/json || "$*" == *pypi.org/pypi/polars-cli/json ]]; then
+    jq -n --argjson yanked "${TEST_YANKED:-false}" '
+        {info:{version:"9.8.7"}, urls: [
+            "nagini-9.8.7-py3-none-any.whl",
+            "polars_cli-9.8.7-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "polars_cli-9.8.7-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+            "polars_cli-9.8.7-py3-none-macosx_10_14_x86_64.whl",
+            "polars_cli-9.8.7-py3-none-macosx_11_0_arm64.whl"
+        ] | to_entries | map({
+            filename:.value, packagetype:"bdist_wheel", yanked:($yanked and (.key == 0 or .key == 4)),
+            url:("https://files.pythonhosted.org/packages/ab/" + .value),
+            digests:{sha256:("0"*63 + ([0,.key-1]|max|tostring))}
+        })}'
 elif [[ "$*" == *pypi.org/pypi/semble/json* ]]; then
     printf '{"info":{"version":"0.10.0"},"urls":[
         {"packagetype":"sdist","yanked":false,"url":"https://files.pythonhosted.org/semble-0.10.0.tar.gz"},
@@ -343,6 +356,35 @@ x86_64-darwin I
 aarch64-darwin M
 EOF
 rg -qxF 'build .#cv4pve-cli --no-link' "${TEST_REPO}/builds.log"
+
+for package in nagini polars-cli; do
+    recipe="$TEST_REPO/pkgs/$package/default.nix"
+    updater="$TEST_REPO/scripts/update-$package.sh"
+    for failure in TEST_YANKED=true TEST_BUILD_FAILURE=1; do
+        if env "$failure" "$updater" >"$test_root/update.log" 2>&1; then
+            echo "Expected $package to reject $failure" >&2
+            exit 1
+        fi
+        cmp "$repo_root/pkgs/$package/default.nix" "$recipe"
+    done
+    TEST_DISTINCT_DIGESTS=1 "$updater" >/dev/null
+    rg -qF 'version = "9.8.7";' "$recipe"
+    rg -qxF "build .#$package --no-link" "$TEST_REPO/builds.log"
+    NIXCFG_SKIP_UNCHANGED=1 TEST_DISTINCT_DIGESTS=1 TEST_BUILD_FAILURE=1 "$updater" >/dev/null
+done
+cmp <(sed '/pname = "nagini";/,$d' "$repo_root/pkgs/nagini/default.nix") \
+    <(sed '/pname = "nagini";/,$d' "$TEST_REPO/pkgs/nagini/default.nix")
+rg -q 'hash = "sha256-A{43}=";' "$TEST_REPO/pkgs/nagini/default.nix"
+polars="$TEST_REPO/pkgs/polars-cli/default.nix"
+[[ $(rg -c 'polars_cli-9.8.7-py3-none-' "$polars") == 4 ]]
+while read -r system ending; do
+    sed -n "/^    $system = {/,/^    };/p" "$polars" | rg -q "hash = \"sha256-A{42}$ending=\";"
+done <<'EOF'
+x86_64-linux A
+aarch64-linux E
+x86_64-darwin I
+aarch64-darwin M
+EOF
 
 if TEST_SEMBLE_YANKED=true "${TEST_REPO}/scripts/update-semble.sh" >/dev/null 2>&1; then
     echo 'Expected Semble to reject the withdrawn wheel' >&2
