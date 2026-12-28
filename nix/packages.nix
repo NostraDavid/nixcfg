@@ -146,6 +146,19 @@
                 patches = (old.patches or []) ++ [../pkgs/glances-test-readiness.patch];
               })
             else package;
+          # Cargo 1.100 moved test binaries. Drop once unstable includes nixpkgs#607359.
+          riffdiff =
+            if prev.riffdiff.version == "3.7.0" && prev.lib.versionAtLeast prev.cargo.version "1.100" && (prev.riffdiff.patches or []) == []
+            then
+              prev.riffdiff.overrideAttrs (_: {
+                patches = [
+                  (prev.fetchpatch {
+                    url = "https://github.com/walles/riff/commit/3aea9582fe2b3e116cbf777b4b3f3ebf2dacd052.patch";
+                    hash = "sha256-M7Apd63NOVE9DtnhuNWS6sznefuEvtcW90JvcMTzL1M=";
+                  })
+                ];
+              })
+            else prev.riffdiff;
           # Structured wrapper arguments must contain one argument per element.
           sbomnix = prev.sbomnix.overrideAttrs (old: {
             makeWrapperArgs = prev.lib.concatMap (prev.lib.splitString " ") old.makeWrapperArgs;
