@@ -69,6 +69,21 @@
         inputs.plasma-manager.homeModules.plasma-manager
         inputs.codex-desktop-linux.homeManagerModules.default
       ];
+      systemd.user.services.t3-wodan = {
+        Unit.Description = "Forward the local T3 Code connection to Wodan over SSH";
+        Service = {
+          ExecStart = builtins.concatStringsSep " " [
+            "${stable.openssh}/bin/ssh -NT"
+            "-o BatchMode=yes -o StrictHostKeyChecking=yes"
+            "-o ExitOnForwardFailure=yes -o ConnectTimeout=10"
+            "-o ServerAliveInterval=15 -o ServerAliveCountMax=3"
+            "-L 127.0.0.1:13773:127.0.0.1:3773 t3-wodan"
+          ];
+          Restart = "always";
+          RestartSec = 15;
+        };
+        Install.WantedBy = ["default.target"];
+      };
       programs = {
         home-manager.enable = true;
         google-chrome = {
