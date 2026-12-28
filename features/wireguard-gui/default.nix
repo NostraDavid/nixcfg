@@ -33,6 +33,7 @@ _: {
         };
 
         security.polkit.enable = true;
+        security.polkit.enablePkexecWrapper = true;
         environment.etc."polkit-1/rules.d/49-wireguard-gui.rules".source = "${local.wireguard-gui}/share/polkit-1/rules.d/49-wireguard-gui.rules";
 
         system.activationScripts.wireguard-gui-helper = ''
