@@ -137,6 +137,10 @@ args = ["-c", 'exec "$HOME/.local/bin/mcp-hex" "$@"', "hex"]
 enabled = false
 default_tools_approval_mode = "prompt"
 
+[mcp_servers.cua_repl]
+command = "/nix/store/q5i78pjwn1fvcyfgz71013dnqvdbwhz8-chatgpt-26.1218.42203/lib/chatgpt/ChatGPT"
+enabled = false
+
 [notice]
 hide_rate_limit_model_nudge = true
 
@@ -146,7 +150,7 @@ hide_rate_limit_model_nudge = true
 [plugins]
 
 [plugins."chrome@openai-bundled"]
-enabled = false
+enabled = true
 
 [plugins."documents@openai-primary-runtime"]
 enabled = true
@@ -186,6 +190,9 @@ enabled = true
 
 [plugins."unified-computer-use@openai-bundled"]
 enabled = false
+
+[plugins."plan@openai-bundled"]
+enabled = true
 
 [tui]
 screen_reader_detection_done = true
@@ -561,4 +568,10 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/david/dev/Thaumatorium/proxmox-infra"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/NostraDavid/grinch-incremental"]
+trust_level = "trusted"
+
+[projects."/home/david/dev/POwerEmpire/kinderspel"]
 trust_level = "trusted"

@@ -39,14 +39,20 @@ custom=$(NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER='custom browser' NODE_REPL_INST
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tomllib
 
 root, tmp, wrappers, real_codex, real_opencode = map(Path, sys.argv[1:])
 source_config = (root / "dotfiles/codex-0.140.0/.codex/config.toml").read_text()
-assert "/nix/store/" not in source_config, "Keep Codex's Nix store paths in ~/.local/bin wrappers."
 settings = tomllib.loads(source_config)
+# Codex rewrites this disabled launcher when the ChatGPT desktop app starts.
+cua = settings["mcp_servers"].get("cua_repl", {})
+command = cua.get("command", "")
+if cua.get("enabled") is False and re.fullmatch(r"/nix/store/[a-z0-9]{32}-chatgpt-[^/]+/lib/chatgpt/ChatGPT", command):
+    source_config = source_config.replace(command, "", 1)
+assert "/nix/store/" not in source_config, "Keep Codex's Nix store paths in ~/.local/bin wrappers."
 graph = settings["mcp_servers"]["codebase-memory"]
 assert graph["command"] == "/bin/sh"
 assert graph["args"] == ["-c", 'exec "$HOME/.local/bin/mcp-codebase-memory" "$@"', "codebase-memory"]
