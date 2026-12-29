@@ -35,23 +35,15 @@
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
-  "textGenerationModelSelection": {
-    "instanceId": "codex",
-    "model": "gpt-6.3-astra",
-    "options": [
-      {
-        "id": "reasoningEffort",
-        "value": "low"
-      }
-    ]
-  },
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
+      "enabled": false,
       "usageAccess": "allowed"
     },
     "codex": {
       "driver": "codex",
+      "enabled": false,
       "usageAccess": "allowed"
     },
     "opencode": {
