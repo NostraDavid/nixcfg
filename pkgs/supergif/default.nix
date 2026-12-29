@@ -9,19 +9,19 @@
   assets = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-V+Zjc0i2U4i3eeeR7w+EzfYOJG8jWpq6tf8f+0GtSgQ=";
+      hash = "sha256-4pIJn6h9aGhIudWSxa8bfUdRVnXXrShqgG6/uXycPwk=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-BI/cH7iDZJPaooSS01wVRPbbLe/BjtnoZzbaZzmjzSI=";
+      hash = "sha256-qHJKvOGQ8OiyuaFmiUwxDj195fpYGQwvwcc1X34Oo3s=";
     };
     x86_64-darwin = {
       target = "x86_64-apple-darwin";
-      hash = "sha256-imO/BFlGVhpZgMXJ1W+Rjxbjnlgc+pfEuGIuolIQ/g0=";
+      hash = "sha256-7HBInia+WVylFut3cJiAFwQA6LF8y6XHhdT4mqtTq/o=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-KJaRivXn3dMdUra/3UCpzlYlrc+FdJLiX7MA87xvTPg=";
+      hash = "sha256-v4mJ4QZZ76XZmLZx7CKdWnF56gZOlLLqo5hOWa2zpvk=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
@@ -29,7 +29,7 @@
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "supergif";
-    version = "0.1.1";
+    version = "0.1.2";
 
     src = fetchurl {
       url = "https://github.com/jordanful/supergif/releases/download/v${finalAttrs.version}/supergif-v${finalAttrs.version}-${asset.target}.tar.gz";

@@ -6,11 +6,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "engram";
-  version = "3.8.0";
+  version = "3.9.0";
 
   src = fetchurl {
     url = "https://github.com/Gentleman-Programming/engram/releases/download/v${finalAttrs.version}/engram_${finalAttrs.version}_linux_amd64.tar.gz";
-    hash = "sha256-4hUBmQBeu1uBd+rik0l/Xp55iJGzHhoQ0axcaOCldzg=";
+    hash = "sha256-quo4PQyZ58E0cYx5Mmx0iJFnLROHtuQsHkKe0Aqj65g=";
   };
 
   sourceRoot = ".";
