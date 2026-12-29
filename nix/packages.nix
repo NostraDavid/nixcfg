@@ -121,6 +121,14 @@
       overlays = [
         overlay-ca-security
         (_final: prev: {
+          # devenv's Nix 2.35 fork needs libgit2 1.x. Drop after nixpkgs 8ce2e123.
+          devenv =
+            if prev.devenv.version == "2.4.0"
+            then
+              prev.devenv.override {
+                nixVersions = prev.nixVersions // {nixComponents_git = prev.nixVersions.nixComponents_2_35;};
+              }
+            else prev.devenv;
           glances = let
             version = "4.5.9";
             # Backport the switch from python-jose to PyJWT for older nixpkgs pins.
